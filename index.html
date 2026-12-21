@@ -600,6 +600,13 @@
     </div>
   </div>
 
+  <div id="skyMobileOrderRow" class="hidden" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:0;cursor:pointer;" onclick="onToggleSkyMobileOrder()">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">🛵 <span>SkyMobile Order (+$15)</span></div>
+      <div class="switch" id="skyMobileOrderSw"></div>
+    </div>
+  </div>
+
   <div id="afterHoursRow" class="hidden" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:0;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
       <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">🕐 <span>After-Hours</span></div>
@@ -610,13 +617,6 @@
       <option value="15">Evening (6PM–9PM) — +$15</option>
       <option value="40">Late night (9PM–12AM) — +$40</option>
     </select>
-  </div>
-
-  <div id="skyMobileOrderRow" class="hidden" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:0;cursor:pointer;" onclick="onToggleSkyMobileOrder()">
-    <div style="display:flex;align-items:center;justify-content:space-between;">
-      <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">🛵 <span>SkyMobile Order (+$15)</span></div>
-      <div class="switch" id="skyMobileOrderSw"></div>
-    </div>
   </div>
 
   <div id="factoryScreenBadge" class="hidden" style="text-align:center;margin-bottom:8px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.04em;"></div>
