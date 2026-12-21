@@ -600,6 +600,24 @@
     </div>
   </div>
 
+  <div id="mobileToggleRow" class="toggle-row" onclick="onToggleMobile()">
+    <div class="toggle-text"><div class="tl" id="mobileToggleLabel">Mobile repair service?</div></div>
+    <div class="switch" id="mobileSw"></div>
+  </div>
+  <div id="mobileCard" class="mobile-fee-card hidden">
+    <div class="addr-row">
+      <label class="field-label" for="cxAddrInput">Customer Address</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="text" id="cxAddrInput" placeholder="e.g. 123 Main St, Brooklyn, NY" style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;font-family:inherit;outline:none;" oninput="onCxAddrInput()" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'" />
+        <button onclick="openAddrInMaps(el('cxAddrInput').value)" style="padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0;" title="Open in Maps">📍</button>
+        <button onclick="shareCxAddress()" style="padding:10px 14px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;">⬆ Share</button>
+      </div>
+      <div id="addrStatus" style="font-size:12px;color:var(--muted);margin-top:6px;min-height:16px;"></div>
+    </div>
+    <div class="miles-row" style="margin-top:10px;"><label class="field-label" for="milesInput">Distance (miles)</label><input type="number" id="milesInput" placeholder="0" min="0" step="0.1" oninput="onMilesChange()" style="max-width:130px;" /></div>
+    <div id="feeBadge" class="fee-badge hidden"><span id="feeBadgeLabel">Mobile service fee</span><span id="feeAmt"></span></div>
+  </div>
+
   <div id="skyMobileOrderRow" class="hidden" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:0;cursor:pointer;" onclick="onToggleSkyMobileOrder()">
     <div style="display:flex;align-items:center;justify-content:space-between;">
       <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">🛵 <span>SkyMobile Order (+$15)</span></div>
@@ -641,24 +659,6 @@
   <div id="quoteNotesRow" class="hidden" style="margin-bottom:0;">
     <label class="field-label" style="margin-bottom:6px;display:block;">Notes</label>
     <textarea id="quoteNotes" placeholder="Add a message to include in the quote sent to the customer..." rows="2" style="width:100%;box-sizing:border-box;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:inherit;resize:vertical;font-size:13px;outline:none;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'"></textarea>
-  </div>
-
-  <div id="mobileToggleRow" class="toggle-row" onclick="onToggleMobile()">
-    <div class="toggle-text"><div class="tl" id="mobileToggleLabel">Mobile repair service?</div></div>
-    <div class="switch" id="mobileSw"></div>
-  </div>
-  <div id="mobileCard" class="mobile-fee-card hidden">
-    <div class="addr-row">
-      <label class="field-label" for="cxAddrInput">Customer Address</label>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input type="text" id="cxAddrInput" placeholder="e.g. 123 Main St, Brooklyn, NY" style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;font-family:inherit;outline:none;" oninput="onCxAddrInput()" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'" />
-        <button onclick="openAddrInMaps(el('cxAddrInput').value)" style="padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0;" title="Open in Maps">📍</button>
-        <button onclick="shareCxAddress()" style="padding:10px 14px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;">⬆ Share</button>
-      </div>
-      <div id="addrStatus" style="font-size:12px;color:var(--muted);margin-top:6px;min-height:16px;"></div>
-    </div>
-    <div class="miles-row" style="margin-top:10px;"><label class="field-label" for="milesInput">Distance (miles)</label><input type="number" id="milesInput" placeholder="0" min="0" step="0.1" oninput="onMilesChange()" style="max-width:130px;" /></div>
-    <div id="feeBadge" class="fee-badge hidden"><span id="feeBadgeLabel">Mobile service fee</span><span id="feeAmt"></span></div>
   </div>
 
   <div id="secondToggle" class="toggle-row hidden" onclick="onToggle2nd()">
@@ -1720,6 +1720,7 @@ function onRepairChange() {
   manualIphoneMode1 = false;
   var _pcs = el('partCostIphoneStd'); if (_pcs) _pcs.value = '';
   var _pcp = el('partCostIphonePre'); if (_pcp) _pcp.value = '';
+  var _b1r = el('tierBtn1Man'); if (_b1r) _b1r.textContent = '✏️ Enter cost manually';
   ['costCard','quoteCard','secondToggle'].forEach(id => el(id).classList.add('hidden'));
   ['iphoneSection','glassSection','deviceSection','freeSection'].forEach(id => el(id).classList.add('hidden'));
   el('battSubRow1').classList.add('hidden'); clearBtns('#battSubRow1');
@@ -1767,12 +1768,19 @@ function updateTierPrices2() {
 }
 function selectTier1(t) {
   if (t === 'manual') {
+    if (manualIphoneMode1) {
+      manualIphoneMode1 = false;
+      if (el('manualCostRow1')) el('manualCostRow1').classList.add('hidden');
+      var _b1 = el('tierBtn1Man'); if (_b1) _b1.textContent = '✏️ Enter cost manually';
+      selectTier1(tier1 || 'standard'); return;
+    }
     manualIphoneMode1 = true;
     if (!tier1 || tier1 === 'manual') tier1 = 'standard';
     if (el('tierOpt1Std')) el('tierOpt1Std').classList.toggle('active', tier1 === 'standard');
     if (el('tierOpt1Pre')) el('tierOpt1Pre').classList.toggle('active', tier1 === 'premium');
     if (el('manualCostRow1')) el('manualCostRow1').classList.remove('hidden');
     if (el('stockRow1')) el('stockRow1').classList.add('hidden');
+    var _b1 = el('tierBtn1Man'); if (_b1) _b1.textContent = '▴ Collapse';
     onManualCost1Change(); return;
   }
   tier1 = t;
@@ -1800,12 +1808,19 @@ function selectTier1(t) {
 }
 function selectTier2(t) {
   if (t === 'manual') {
+    if (manualIphoneMode2) {
+      manualIphoneMode2 = false;
+      if (el('manualCostRow2')) el('manualCostRow2').classList.add('hidden');
+      var _b2 = el('tierBtn2Man'); if (_b2) _b2.textContent = '✏️ Enter cost manually';
+      selectTier2(tier2 || 'standard'); return;
+    }
     manualIphoneMode2 = true;
     if (!tier2 || tier2 === 'manual') tier2 = 'standard';
     if (el('tierOpt2Std')) el('tierOpt2Std').classList.toggle('active', tier2 === 'standard');
     if (el('tierOpt2Pre')) el('tierOpt2Pre').classList.toggle('active', tier2 === 'premium');
     if (el('manualCostRow2')) el('manualCostRow2').classList.remove('hidden');
     if (el('stockRow2')) el('stockRow2').classList.add('hidden');
+    var _b2 = el('tierBtn2Man'); if (_b2) _b2.textContent = '▴ Collapse';
     onManualCost2Change(); return;
   }
   tier2 = t;
@@ -2855,7 +2870,7 @@ function haversineMiles(lat1, lon1, lat2, lon2) {
 
 function isAuth() { return authd; }
 var authd = !!(authPass || isOwner);
-if (authd) { ['neighborhoodRow','afterHoursRow'].forEach(function(id){ var e=el(id); if(e) e.classList.remove('hidden'); }); }
+if (authd) { ['neighborhoodRow','afterHoursRow','skyMobileOrderRow'].forEach(function(id){ var e=el(id); if(e) e.classList.remove('hidden'); }); }
 
 function onAuthBtnClick() {
   if (authd) {
