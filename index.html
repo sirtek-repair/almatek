@@ -522,9 +522,9 @@
           </div>
         </div>
         <button id="tierBtn1Man" onclick="selectTier1('manual')" style="margin-top:10px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);color:var(--accent);font-size:12px;font-weight:500;cursor:pointer;padding:7px 14px;font-family:inherit;border-radius:8px;letter-spacing:0.02em;display:inline-flex;align-items:center;gap:6px;">✏️ Enter cost manually</button>
-        <div id="manualCostRow1" class="hidden" style="margin-top:8px;">
-          <input type="number" id="partCostIphone" placeholder="$0" min="0" step="1" oninput="onCost1Change()" />
-          <p class="hint">Round up to whole dollar</p>
+        <div id="manualCostRow1" class="hidden" style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">STD COST</div><input type="number" id="partCostIphoneStd" placeholder="$0" min="0" step="1" oninput="onManualCost1Change()" style="width:100%;box-sizing:border-box;" /></div>
+          <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">PREM COST</div><input type="number" id="partCostIphonePre" placeholder="$0" min="0" step="1" oninput="onManualCost1Change()" style="width:100%;box-sizing:border-box;" /></div>
         </div>
         <div class="stock-row hidden" id="stockRow1" style="margin-top:8px;display:flex;align-items:center;gap:8px;">
           <span class="stock-badge" id="stockBadge1"></span>
@@ -610,6 +610,13 @@
       <option value="15">Evening (6PM–9PM) — +$15</option>
       <option value="40">Late night (9PM–12AM) — +$40</option>
     </select>
+  </div>
+
+  <div id="skyMobileOrderRow" class="hidden" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:0;cursor:pointer;" onclick="onToggleSkyMobileOrder()">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">🛵 <span>SkyMobile Order (+$15)</span></div>
+      <div class="switch" id="skyMobileOrderSw"></div>
+    </div>
   </div>
 
   <div id="factoryScreenBadge" class="hidden" style="text-align:center;margin-bottom:8px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.04em;"></div>
@@ -704,9 +711,9 @@
             </div>
           </div>
           <button id="tierBtn2Man" onclick="selectTier2('manual')" style="margin-top:10px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);color:var(--accent);font-size:12px;font-weight:500;cursor:pointer;padding:7px 14px;font-family:inherit;border-radius:8px;letter-spacing:0.02em;display:inline-flex;align-items:center;gap:6px;">✏️ Enter cost manually</button>
-          <div id="manualCostRow2" class="hidden" style="margin-top:8px;">
-            <input type="number" id="partCostIphone2" placeholder="$0" min="0" step="1" oninput="onCost2Change()" />
-            <p class="hint">Round up to whole dollar</p>
+          <div id="manualCostRow2" class="hidden" style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">STD COST</div><input type="number" id="partCostIphoneStd2" placeholder="$0" min="0" step="1" oninput="onManualCost2Change()" style="width:100%;box-sizing:border-box;" /></div>
+            <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">PREM COST</div><input type="number" id="partCostIphonePre2" placeholder="$0" min="0" step="1" oninput="onManualCost2Change()" style="width:100%;box-sizing:border-box;" /></div>
           </div>
           <div class="stock-row hidden" id="stockRow2" style="margin-top:8px;display:flex;align-items:center;gap:8px;">
             <span class="stock-badge" id="stockBadge2"></span>
@@ -1653,6 +1660,7 @@ function updateFactoryScreenBadge(model) {
 }
 
 let type1='', type2='', cost1=0, cost2=0, model1='', tier1='', model2='', tier2='', mode1='select', mode2='select', secondOpen=false, mobileOpen=false, mobileFee=0, afterHoursFee=0, selectedTimeWindow='';
+var manualIphoneMode1=false, manualIphoneMode2=false, skyMobileOrderFee=0;
 const el = id => document.getElementById(id);
 
 function fullPrice(cost, type) { return cost * (1 + MARKUP_PCT / 100) + LABOR[type]; }
@@ -1709,6 +1717,9 @@ function getPrice2() {
 
 function onRepairChange() {
   type1 = el('repairType').value; cost1=0; model1=''; tier1=''; resetMobile(); resetSecond();
+  manualIphoneMode1 = false;
+  var _pcs = el('partCostIphoneStd'); if (_pcs) _pcs.value = '';
+  var _pcp = el('partCostIphonePre'); if (_pcp) _pcp.value = '';
   ['costCard','quoteCard','secondToggle'].forEach(id => el(id).classList.add('hidden'));
   ['iphoneSection','glassSection','deviceSection','freeSection'].forEach(id => el(id).classList.add('hidden'));
   el('battSubRow1').classList.add('hidden'); clearBtns('#battSubRow1');
@@ -1755,39 +1766,69 @@ function updateTierPrices2() {
   else { ['stockRow2Std','stockRow2Pre'].forEach(function(id) { var r = el(id); if (r) r.classList.add('hidden'); }); }
 }
 function selectTier1(t) {
+  if (t === 'manual') {
+    manualIphoneMode1 = true;
+    if (!tier1 || tier1 === 'manual') tier1 = 'standard';
+    if (el('tierOpt1Std')) el('tierOpt1Std').classList.toggle('active', tier1 === 'standard');
+    if (el('tierOpt1Pre')) el('tierOpt1Pre').classList.toggle('active', tier1 === 'premium');
+    if (el('manualCostRow1')) el('manualCostRow1').classList.remove('hidden');
+    if (el('stockRow1')) el('stockRow1').classList.add('hidden');
+    onManualCost1Change(); return;
+  }
   tier1 = t;
-  var isManual = t === 'manual';
   if (el('tierOpt1Std')) el('tierOpt1Std').classList.toggle('active', t === 'standard');
   if (el('tierOpt1Pre')) el('tierOpt1Pre').classList.toggle('active', t === 'premium');
-  if (!isManual) {
+  if (manualIphoneMode1) {
+    if (el('manualCostRow1')) el('manualCostRow1').classList.remove('hidden');
+    var ms = parseFloat((el('partCostIphoneStd') ? el('partCostIphoneStd').value : '') || '0') || 0;
+    var mp = parseFloat((el('partCostIphonePre') ? el('partCostIphonePre').value : '') || '0') || 0;
+    cost1 = t === 'premium' ? mp : ms;
+    if (el('stockRow1')) el('stockRow1').classList.add('hidden');
+  } else {
     cost1 = model1 ? ((spLookup(model1) || {})[t] || 0) : 0;
     var noPrice = cost1 === 0 && model1;
     if (el('manualCostRow1')) el('manualCostRow1').classList.toggle('hidden', !noPrice);
-    if (noPrice) cost1 = parseFloat((el('partCostIphone') ? el('partCostIphone').value : '') || '0') || 0;
-  } else {
-    if (el('manualCostRow1')) el('manualCostRow1').classList.remove('hidden');
-    cost1 = parseFloat((el('partCostIphone') ? el('partCostIphone').value : '') || '0') || 0;
+    if (noPrice) {
+      var ns = parseFloat((el('partCostIphoneStd') ? el('partCostIphoneStd').value : '') || '0') || 0;
+      var np = parseFloat((el('partCostIphonePre') ? el('partCostIphonePre').value : '') || '0') || 0;
+      cost1 = t === 'premium' ? np : ns;
+    }
+    if (model1 && type1 === 'iphone_screen') showStockBadge('1', model1, t);
+    else { var r = el('stockRow1'); if (r) r.classList.add('hidden'); }
   }
-  if (model1 && type1 === 'iphone_screen' && !isManual) showStockBadge('1', model1, t);
-  else { var r = el('stockRow1'); if (r) r.classList.add('hidden'); }
   tryRenderQuote();
 }
 function selectTier2(t) {
+  if (t === 'manual') {
+    manualIphoneMode2 = true;
+    if (!tier2 || tier2 === 'manual') tier2 = 'standard';
+    if (el('tierOpt2Std')) el('tierOpt2Std').classList.toggle('active', tier2 === 'standard');
+    if (el('tierOpt2Pre')) el('tierOpt2Pre').classList.toggle('active', tier2 === 'premium');
+    if (el('manualCostRow2')) el('manualCostRow2').classList.remove('hidden');
+    if (el('stockRow2')) el('stockRow2').classList.add('hidden');
+    onManualCost2Change(); return;
+  }
   tier2 = t;
-  var isManual = t === 'manual';
   if (el('tierOpt2Std')) el('tierOpt2Std').classList.toggle('active', t === 'standard');
   if (el('tierOpt2Pre')) el('tierOpt2Pre').classList.toggle('active', t === 'premium');
-  if (!isManual) {
+  if (manualIphoneMode2) {
+    if (el('manualCostRow2')) el('manualCostRow2').classList.remove('hidden');
+    var ms2 = parseFloat((el('partCostIphoneStd2') ? el('partCostIphoneStd2').value : '') || '0') || 0;
+    var mp2 = parseFloat((el('partCostIphonePre2') ? el('partCostIphonePre2').value : '') || '0') || 0;
+    cost2 = t === 'premium' ? mp2 : ms2;
+    if (el('stockRow2')) el('stockRow2').classList.add('hidden');
+  } else {
     cost2 = model2 ? ((spLookup(model2) || {})[t] || 0) : 0;
     var noPrice2 = cost2 === 0 && model2;
     if (el('manualCostRow2')) el('manualCostRow2').classList.toggle('hidden', !noPrice2);
-    if (noPrice2) cost2 = parseFloat((el('partCostIphone2') ? el('partCostIphone2').value : '') || '0') || 0;
-  } else {
-    if (el('manualCostRow2')) el('manualCostRow2').classList.remove('hidden');
-    cost2 = parseFloat((el('partCostIphone2') ? el('partCostIphone2').value : '') || '0') || 0;
+    if (noPrice2) {
+      var ns2 = parseFloat((el('partCostIphoneStd2') ? el('partCostIphoneStd2').value : '') || '0') || 0;
+      var np2 = parseFloat((el('partCostIphonePre2') ? el('partCostIphonePre2').value : '') || '0') || 0;
+      cost2 = t === 'premium' ? np2 : ns2;
+    }
+    if (model2 && type2 === 'iphone_screen') showStockBadge('2', model2, t);
+    else { var r2 = el('stockRow2'); if (r2) r2.classList.add('hidden'); }
   }
-  if (model2 && type2 === 'iphone_screen' && !isManual) showStockBadge('2', model2, t);
-  else { var r2 = el('stockRow2'); if (r2) r2.classList.add('hidden'); }
   renderDeal();
 }
 
@@ -1826,8 +1867,27 @@ function onDeviceSelect2(subtype, btn) {
   renderDeal();
 }
 
-function onCost1Change() { const inputId = type1==='iphone_screen' ? 'partCostIphone' : 'partCost'; cost1 = parseFloat(el(inputId).value) || 0; tryRenderQuote(); }
-function onCost2Change() { const inputId = type2==='iphone_screen' ? 'partCostIphone2' : 'partCost2'; cost2 = parseFloat(el(inputId).value) || 0; renderDeal(); }
+function onCost1Change() { cost1 = parseFloat((el('partCost') || {}).value || '0') || 0; tryRenderQuote(); }
+function onCost2Change() { cost2 = parseFloat((el('partCost2') || {}).value || '0') || 0; renderDeal(); }
+function onManualCost1Change() {
+  var ms = parseFloat((el('partCostIphoneStd') ? el('partCostIphoneStd').value : '') || '0') || 0;
+  var mp = parseFloat((el('partCostIphonePre') ? el('partCostIphonePre').value : '') || '0') || 0;
+  cost1 = tier1 === 'premium' ? mp : ms;
+  tryRenderQuote();
+}
+function onManualCost2Change() {
+  var ms2 = parseFloat((el('partCostIphoneStd2') ? el('partCostIphoneStd2').value : '') || '0') || 0;
+  var mp2 = parseFloat((el('partCostIphonePre2') ? el('partCostIphonePre2').value : '') || '0') || 0;
+  cost2 = tier2 === 'premium' ? mp2 : ms2;
+  renderDeal();
+}
+function onToggleSkyMobileOrder() {
+  skyMobileOrderFee = skyMobileOrderFee > 0 ? 0 : 15;
+  var sw = el('skyMobileOrderSw');
+  if (sw) sw.classList.toggle('on', skyMobileOrderFee > 0);
+  tryRenderQuote();
+  if (secondOpen) renderDeal();
+}
 function copyNbrAsk(btn) {
   var text = "Hey! Two quick questions before I get your quote together 🙂\n\n1. Are you looking for someone to come to you, or would you be okay meeting at one of our spots?\n\n2. What neighborhood are you located in?";
   var orig = btn.textContent;
@@ -1870,12 +1930,12 @@ function autoSetAfterHours() {
 
 function tryRenderQuote() {
   const p = getPrice1(); if (p <= 0) { hideQuote(); return; }
-  const total = withTax(p + afterHoursFee + mobileFee);
+  const total = withTax(p + afterHoursFee + mobileFee + skyMobileOrderFee);
   if (isAuth()) { el('quoteAmt').textContent = '$' + total; el('quoteAmt').className = 'qa'; el('taxIncludedLine').classList.remove('hidden'); const sub = el('mobileSubline'); if (mobileOpen) { sub.textContent = 'includes mobile service'; sub.classList.remove('hidden'); } else { sub.textContent = ''; sub.classList.add('hidden'); } }
   else { el('quoteAmt').textContent = 'part + tax + ❤️'; el('quoteAmt').className = 'qa demo-price'; el('taxIncludedLine').classList.add('hidden'); const sub = el('mobileSubline'); if (mobileOpen) { sub.innerHTML = ''; sub.classList.remove('hidden'); requestAnimationFrame(function(){ sub.innerHTML = '+ <span class="coffee-emoji">☕</span>'; }); } else { sub.innerHTML = ''; sub.classList.add('hidden'); } }
   el('quoteCard').classList.remove('hidden'); el('quoteNotesRow').classList.remove('hidden'); el('mobileToggleRow').classList.remove('hidden'); el('secondToggle').classList.remove('hidden');
-  if (isAuth()) { el('neighborhoodRow').classList.remove('hidden'); el('afterHoursRow').classList.remove('hidden'); }
-  else { el('neighborhoodRow').classList.add('hidden'); el('afterHoursRow').classList.add('hidden'); }
+  if (isAuth()) { el('neighborhoodRow').classList.remove('hidden'); el('afterHoursRow').classList.remove('hidden'); el('skyMobileOrderRow').classList.remove('hidden'); }
+  else { el('neighborhoodRow').classList.add('hidden'); el('afterHoursRow').classList.add('hidden'); el('skyMobileOrderRow').classList.add('hidden'); }
   if (secondOpen) renderDeal();
 }
 function hideQuote() { el('quoteCard').classList.add('hidden'); el('quoteNotesRow').classList.add('hidden'); el('secondToggle').classList.add('hidden'); var b = el('factoryScreenBadge'); if (b && !model1) b.classList.add('hidden'); }
@@ -1911,7 +1971,7 @@ function detectTicketFlow() {
 }
 function showAddToTicketModal() {
   var price = getPrice1(), p2 = secondOpen ? getPrice2() : 0;
-  var total = p2 > 0 ? withTax(price + afterHoursFee + mobileFee) + Math.ceil(withTax(p2) / 2) : withTax(price + afterHoursFee + mobileFee);
+  var total = p2 > 0 ? withTax(price + afterHoursFee + mobileFee + skyMobileOrderFee) + Math.ceil(withTax(p2) / 2) : withTax(price + afterHoursFee + mobileFee + skyMobileOrderFee);
   var typeLabel = ATL_TYPE_LABELS[type1] || type1;
   var rows = [];
   if (model1) rows.push('<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Device</span><span style="font-weight:600;">' + model1 + '</span></div>');
@@ -1943,7 +2003,7 @@ function showNewTicketManual() {
 }
 function showAddToLeadModal() {
   var price = getPrice1(), p2 = secondOpen ? getPrice2() : 0;
-  var total = p2 > 0 ? withTax(price + afterHoursFee + mobileFee) + Math.ceil(withTax(p2) / 2) : withTax(price + afterHoursFee + mobileFee);
+  var total = p2 > 0 ? withTax(price + afterHoursFee + mobileFee + skyMobileOrderFee) + Math.ceil(withTax(p2) / 2) : withTax(price + afterHoursFee + mobileFee + skyMobileOrderFee);
   var typeLabel = ATL_TYPE_LABELS[type1] || type1;
   var rows = [];
   if (model1) rows.push('<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Device</span><span style="font-weight:600;">' + model1 + '</span></div>');
@@ -1989,7 +2049,7 @@ function saveTicketFromQuote() {
   var manualTotal = parseFloat((el('attManualTotal') ? el('attManualTotal').value : '0') || '0') || 0;
   var discounted2 = p2 > 0 ? Math.ceil(withTax(p2) / 2) : 0;
   var total = price > 0
-    ? (p2 > 0 ? withTax(price + afterHoursFee + mobileFee) + discounted2 : withTax(price + afterHoursFee + mobileFee))
+    ? (p2 > 0 ? withTax(price + afterHoursFee + mobileFee + skyMobileOrderFee) + discounted2 : withTax(price + afterHoursFee + mobileFee + skyMobileOrderFee))
     : manualTotal;
   var typeLabel = ATL_TYPE_LABELS[type1] || type1;
   var label2 = p2 > 0 ? (ATL_TYPE_LABELS[type2]||type2) + (tier2 && tier2!=='manual' ? ' · '+tier2.charAt(0).toUpperCase()+tier2.slice(1) : '') : '';
@@ -2045,7 +2105,7 @@ function on2ndRepairChange() {
 }
 function renderDeal() {
   const p1=getPrice1(), p2=getPrice2(); if (p1<=0 || p2<=0) return;
-  const fullTotal = withTax(p1+p2+afterHoursFee+mobileFee), discounted2 = Math.ceil(withTax(p2)/2), dealTotal = withTax(p1+afterHoursFee+mobileFee)+discounted2, savings = fullTotal-dealTotal;
+  const fullTotal = withTax(p1+p2+afterHoursFee+mobileFee+skyMobileOrderFee), discounted2 = Math.ceil(withTax(p2)/2), dealTotal = withTax(p1+afterHoursFee+mobileFee+skyMobileOrderFee)+discounted2, savings = fullTotal-dealTotal;
   el('normalTotal').textContent=isAuth() ? '$'+fullTotal : 'part + tax + ❤️'; el('dealTotal').textContent=isAuth() ? '$'+dealTotal : 'part + tax + ❤️';
   el('savingsPill').textContent=isAuth() ? 'Saving $'+savings : 'They save 🤝'; el('dealResult').classList.remove('hidden');
 }
@@ -3360,13 +3420,13 @@ function buildQuoteText() {
     lines.push('We\'ll get everything fixed in one visit so you\'re back up and running.');
   } else if (hasSecond) {
     // ── Two-repair combo deal ──────────────────────────────────
-    var full1 = withTax(p1 + afterHoursFee + mobileFee), full2 = withTax(p2), fullTotal = withTax(p1 + p2 + afterHoursFee + mobileFee);
-    var discounted2 = Math.ceil(withTax(p2) / 2), dealTotal = withTax(p1 + afterHoursFee + mobileFee) + discounted2;
+    var full1 = withTax(p1 + afterHoursFee + mobileFee + skyMobileOrderFee), full2 = withTax(p2), fullTotal = withTax(p1 + p2 + afterHoursFee + mobileFee + skyMobileOrderFee);
+    var discounted2 = Math.ceil(withTax(p2) / 2), dealTotal = withTax(p1 + afterHoursFee + mobileFee + skyMobileOrderFee) + discounted2;
     var savings = fullTotal - dealTotal;
 
     lines.push('Great news — since we\'re already in your device, we can bundle both repairs and save you money!');
     lines.push('');
-    lines.push('Repair 1 — ' + label1 + model1Label + tier1Label + ': $' + withTax(p1 + afterHoursFee + mobileFee) + (mobileFee > 0 ? ' · includes mobile service' : ''));
+    lines.push('Repair 1 — ' + label1 + model1Label + tier1Label + ': $' + withTax(p1 + afterHoursFee + mobileFee + skyMobileOrderFee) + (mobileFee > 0 ? ' · includes mobile service' : ''));
     lines.push('Repair 2 — ' + label2 + model2Label + tier2Label + ': normally $' + full2 + ', but with the combo deal only $' + discounted2 + ' (50% off)');
     lines.push('');
     lines.push('Regular price for both: $' + fullTotal);
@@ -3381,10 +3441,10 @@ function buildQuoteText() {
     if (hasStd && hasPrem) {
       lines.push('For your ' + model1 + ', we have two options available:');
       lines.push('');
-      lines.push('STANDARD — $' + withTax(fullPrice(prices.standard,'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + mobileFee));
+      lines.push('STANDARD — $' + withTax(fullPrice(prices.standard,'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + mobileFee + skyMobileOrderFee));
       lines.push('LCD screen that looks & functions just like the original. The frame is slightly thicker than stock, but most people don\'t notice. Great option if you\'re upgrading soon or keeping your phone under a year.');
       lines.push('');
-      lines.push('PREMIUM — $' + withTax(fullPrice(prices.premium,'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + mobileFee));
+      lines.push('PREMIUM — $' + withTax(fullPrice(prices.premium,'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + mobileFee + skyMobileOrderFee));
       lines.push('Soft OLED screen (OEM-quality) — same exact specs as the original Apple screen. Thinner frame, perfect fit. Best option if you\'re keeping your phone 2+ years.');
       lines.push('');
       lines.push('Both come with a warranty' + (mobileFee > 0 ? ' and include mobile service' : '') + '. Which works better for you?');
@@ -3392,7 +3452,7 @@ function buildQuoteText() {
       lines.push('We\'ll get everything fixed in one visit so you\'re back up and running.');
     } else {
       var opt = hasPrem ? 'premium' : 'standard', price = prices[opt];
-      lines.push(model1 + ' — ' + opt.charAt(0).toUpperCase() + opt.slice(1) + ' screen repair — $' + withTax(fullPrice(price,'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + mobileFee) + (mobileFee > 0 ? ', mobile service included' : ''));
+      lines.push(model1 + ' — ' + opt.charAt(0).toUpperCase() + opt.slice(1) + ' screen repair — $' + withTax(fullPrice(price,'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + mobileFee + skyMobileOrderFee) + (mobileFee > 0 ? ', mobile service included' : ''));
       lines.push('Comes with a warranty. We\'ll get everything fixed in one visit so you\'re back up and running.');
     }
   } else if (tier1 === 'manual') {
@@ -3404,33 +3464,33 @@ function buildQuoteText() {
       lines.push('For your ' + model1 + ', we have the following options available:');
       lines.push('');
       if (manHasStd) {
-        lines.push('STANDARD — $' + withTax(fullPrice(manPrices.standard,'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + mobileFee));
+        lines.push('STANDARD — $' + withTax(fullPrice(manPrices.standard,'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + mobileFee + skyMobileOrderFee));
         lines.push('LCD screen that looks & functions just like the original. The frame is slightly thicker than stock, but most people don\'t notice. Great option if you\'re upgrading soon or keeping your phone under a year.');
         lines.push('');
       }
       if (manHasPrem) {
-        lines.push('PREMIUM — $' + withTax(fullPrice(manPrices.premium,'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + mobileFee));
+        lines.push('PREMIUM — $' + withTax(fullPrice(manPrices.premium,'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + mobileFee + skyMobileOrderFee));
         lines.push('Soft OLED screen (OEM-quality) — same exact specs as the original Apple screen. Thinner frame, perfect fit. Best option if you\'re keeping your phone 2+ years.');
         lines.push('');
       }
-      lines.push('EXPEDITED SAME-DAY SPECIAL ORDER — $' + withTax(p1 + afterHoursFee + mobileFee) + (mobileFee > 0 ? ', includes mobile service' : ''));
+      lines.push('EXPEDITED SAME-DAY SPECIAL ORDER — $' + withTax(p1 + afterHoursFee + mobileFee + skyMobileOrderFee) + (mobileFee > 0 ? ', includes mobile service' : ''));
       lines.push('We\'ll source the part specifically for you and have it completed the same day. Comes with a warranty.');
       lines.push('');
       lines.push('All options come with a warranty' + (mobileFee > 0 ? ' and include mobile service' : '') + '. Which works best for you?');
     } else {
       lines.push('Good news — we can get your ' + itemLabel + ' done today as a same-day special order.');
       lines.push('');
-      lines.push('Expedited same-day special order — $' + withTax(p1 + afterHoursFee + mobileFee) + (mobileFee > 0 ? ', includes mobile service' : ''));
+      lines.push('Expedited same-day special order — $' + withTax(p1 + afterHoursFee + mobileFee + skyMobileOrderFee) + (mobileFee > 0 ? ', includes mobile service' : ''));
       lines.push('We\'ll source the part specifically for you and have it completed the same day. Comes with a warranty.');
     }
     lines.push('');
     lines.push('We\'ll get everything fixed in one visit so you\'re back up and running.');
   } else if (type1 === 'kimi' || type1 === 'skymobile' || type1 === 'king') {
     // ── B2B repair — clean quote, no tax/warranty/mobile-service language ──
-    lines.push('Device' + model1Label + ' repair — $' + withTax(p1 + afterHoursFee + mobileFee));
+    lines.push('Device' + model1Label + ' repair — $' + withTax(p1 + afterHoursFee + mobileFee + skyMobileOrderFee));
   } else {
     // ── Single non-screen repair ───────────────────────────────
-    lines.push(label1 + model1Label + tier1Label + ' repair — $' + withTax(p1 + afterHoursFee + mobileFee) + (mobileFee > 0 ? ', includes mobile service' : ''));
+    lines.push(label1 + model1Label + tier1Label + ' repair — $' + withTax(p1 + afterHoursFee + mobileFee + skyMobileOrderFee) + (mobileFee > 0 ? ', includes mobile service' : ''));
     if (type1 !== 'back_glass') lines.push('Comes with a warranty. We\'ll get everything fixed in one visit so you\'re back up and running.');
   }
   return lines.join('\r\n');
