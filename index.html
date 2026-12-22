@@ -597,6 +597,7 @@
         <option value="5">Williamsburg</option>
       </select>
       <button onclick="copyNbrAsk(this)" title="Copy ask-the-customer message" style="padding:9px 12px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);color:var(--accent);border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0;">📋 Ask</button>
+      <button onclick="copyDiagMsg(this)" title="Copy diagnostic message" style="padding:9px 12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);color:#f59e0b;border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0;">📋 Diag</button>
     </div>
   </div>
 
@@ -1902,6 +1903,14 @@ function onToggleSkyMobileOrder() {
   if (sw) sw.classList.toggle('on', skyMobileOrderFee > 0);
   tryRenderQuote();
   if (secondOpen) renderDeal();
+}
+function copyDiagMsg(btn) {
+  var text = "Hi, this is Repaired Collective! Thanks for the details. Since the issue could be a few different things, we start with a $100 diagnostic to find out exactly what's wrong. Then we text you a repair quote. Your $100 is already credited in that quote, so the price we send is your final total, with nothing extra on top. You can approve or decline. If you decline, you only pay the $100 diagnostic. Want to set up a drop-off or pickup?";
+  var orig = btn.textContent;
+  function done() { btn.textContent = '✓ Copied'; setTimeout(function() { btn.textContent = orig; }, 1500); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(function() { var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done(); });
+  } else { var ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done(); }
 }
 function copyNbrAsk(btn) {
   var text = "Hey! Two quick questions before I get your quote together 🙂\n\n1. Are you looking for someone to come to you, or would you be okay meeting at one of our spots?\n\n2. What neighborhood are you located in?";
