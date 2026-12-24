@@ -239,15 +239,36 @@
     .hidden { display: none !important; }
     .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
     
-    .auth-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px); }
-    .auth-box { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px 28px; max-width: 320px; width: 90%; text-align: center; }
-    .auth-box h2 { font-size: 22px; font-weight: normal; margin-bottom: 6px; }
-    .auth-box p { color: var(--muted); font-size: 13px; margin-bottom: 20px; line-height: 1.5; }
-    .auth-box input { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px; color: var(--text); font-size: 16px; font-family: inherit; outline: none; text-align: center; letter-spacing: 0.12em; margin-bottom: 12px; }
-    .auth-box input:focus { border-color: var(--accent); }
-    .auth-box .auth-submit { width: 100%; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 400; font-family: inherit; cursor: pointer; border: none; background: var(--accent); color: #fff; }
+    .auth-overlay { position: fixed; inset: 0; background: rgba(5,5,8,0.92); z-index: 1000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+    .auth-box { background: linear-gradient(145deg, #1a1a1f, #111115); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; padding: 44px 32px 36px; max-width: 340px; width: 92%; text-align: center; box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(59,130,246,0.1); }
+    .auth-box h2 { font-size: 24px; font-weight: 300; margin-bottom: 6px; letter-spacing: 0.01em; }
+    .auth-box p { color: var(--muted); font-size: 13px; margin-bottom: 24px; line-height: 1.5; }
+    .auth-box input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px 16px; color: var(--text); font-size: 16px; font-family: inherit; outline: none; text-align: center; letter-spacing: 0.15em; margin-bottom: 14px; transition: border-color 0.15s; }
+    .auth-box input:focus { border-color: var(--accent); background: rgba(59,130,246,0.06); }
+    .auth-box .auth-submit { width: 100%; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer; border: none; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; letter-spacing: 0.03em; box-shadow: 0 4px 16px rgba(59,130,246,0.35); transition: opacity 0.15s; }
+    .auth-box .auth-submit:active { opacity: 0.85; }
     .auth-error { color: #ef4444; font-size: 13px; margin-top: 8px; min-height: 18px; }
-    .auth-dismiss { background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; margin-top: 12px; font-family: inherit; text-decoration: underline; }
+    .auth-dismiss { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; margin-top: 16px; font-family: inherit; opacity: 0.6; letter-spacing: 0.03em; display: block; }
+    /* ── Profile button & dropdown ── */
+    #profileBtn { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px 6px 6px; cursor: pointer; font-family: inherit; transition: border-color 0.15s; z-index: 10; }
+    #profileBtn:hover { border-color: #52525b; }
+    #profileAvatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+    #profileName { font-size: 12px; color: var(--muted); font-weight: 400; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #profileDropdown { position: absolute; top: calc(100% + 8px); right: 0; z-index: 300; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 8px; min-width: 200px; box-shadow: 0 12px 36px rgba(0,0,0,0.5); display: none; }
+    #profileDropdown.open { display: flex; flex-direction: column; gap: 2px; }
+    .pdrop-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; font-size: 13px; color: var(--text); cursor: pointer; background: none; border: none; font-family: inherit; width: 100%; text-align: left; transition: background 0.1s; text-decoration: none; }
+    .pdrop-item:hover { background: var(--surface2); }
+    .pdrop-item.danger { color: #ef4444; }
+    .pdrop-item .pdrop-icon { width: 20px; text-align: center; flex-shrink: 0; }
+    .pdrop-sep { height: 1px; background: var(--border); margin: 4px 0; }
+    .calc-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 7px 13px; color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; letter-spacing: 0.03em; transition: all 0.15s; }
+    .calc-btn:hover { border-color: var(--accent); color: var(--text); }
+    .calc-btn svg { flex-shrink: 0; }
+    #modifiersCard { padding: 0; overflow: hidden; }
+    #modifiersCard .toggle-row { border-radius: 0; border: none; border-bottom: 1px solid var(--border); margin-bottom: 0; }
+    #modifiersCard .toggle-row:last-child { border-bottom: none; }
+    #modifiersCard .mobile-fee-card { border-radius: 0; border: none; border-bottom: 1px solid var(--border); margin-bottom: 0; }
+    .qcard-calc-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 5px 10px; color: #fff; font-size: 11px; cursor: pointer; font-family: inherit; }
     .auth-setup-toggle { background: none; border: none; color: var(--muted); font-size: 11px; cursor: pointer; margin-top: 16px; font-family: inherit; opacity: 0.6; display: block; width: 100%; }
     .auth-setup-toggle:hover { opacity: 1; }
     .auth-setup-box { margin-top: 12px; text-align: left; background: var(--surface2); border-radius: 10px; padding: 12px; }
@@ -401,9 +422,9 @@
 <!-- Auth Modal -->
 <div id="authOverlay" class="auth-overlay hidden">
   <div class="auth-box">
-    <img src="line-logo.jpg" width="56" height="56" style="display:block;margin:0 auto 10px;border-radius:12px;" alt="AlmaTek" />
-    <h2><span class="brand">AlmaTek</span> <em>access</em></h2>
-    <p>enter your password to unlock features.</p>
+    <img src="line-logo.jpg" width="64" height="64" style="display:block;margin:0 auto 16px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.08);" alt="AlmaTek" />
+    <h2><span class="brand" style="font-weight:200;letter-spacing:0.08em;">ALMATEK</span></h2>
+    <p style="font-size:12px;letter-spacing:0.04em;text-transform:lowercase;">sign in to continue</p>
     <input type="password" id="authInput" placeholder="Password" onkeydown="if(event.key==='Enter') tryAuth()" autocomplete="off" />
     <button class="auth-submit" onclick="tryAuth()">Unlock</button>
     <div class="auth-error" id="authError"></div>
@@ -447,6 +468,25 @@
 <div class="container">
 
   <header>
+    <!-- Profile button (top-right, absolute) -->
+    <div style="position:relative;">
+      <button id="profileBtn" onclick="toggleProfileDropdown(event)" aria-label="Profile menu">
+        <div id="profileAvatar">?</div>
+        <span id="profileName">Sign In</span>
+      </button>
+      <div id="profileDropdown">
+        <div id="pdropUserInfo" style="padding:10px 12px 8px;border-bottom:1px solid var(--border);margin-bottom:4px;display:none;">
+          <div style="font-size:13px;font-weight:600;color:var(--text)" id="pdropUserName"></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Team Member</div>
+        </div>
+        <button class="pdrop-item auth-only" id="pdropReviewBedstuy" onclick="onReviewClick(this,'bedstuy');closeProfileDropdown()"><span class="pdrop-icon">⭐</span> BedStuy Review Link</button>
+        <button class="pdrop-item auth-only" id="pdropReviewDumbo" onclick="onReviewClick(this,'dumbo');closeProfileDropdown()"><span class="pdrop-icon">⭐</span> Dumbo Review Link</button>
+        <div class="pdrop-sep auth-only"></div>
+        <button class="pdrop-item auth-only" onclick="showChangePass();closeProfileDropdown()"><span class="pdrop-icon">🔑</span> Change Password</button>
+        <button class="pdrop-item danger auth-only" onclick="onAuthBtnClick();closeProfileDropdown()"><span class="pdrop-icon">🚪</span> Log Out</button>
+        <button class="pdrop-item" id="pdropSignIn" onclick="onAuthBtnClick();closeProfileDropdown()" style="color:var(--accent);"><span class="pdrop-icon">🔒</span> Sign In</button>
+      </div>
+    </div>
     <img src="line-logo.jpg" width="48" height="48" style="display:block;margin:0 auto 6px;border-radius:10px;" alt="AlmaTek" />
     <h1>AlmaTek</h1>
     <div id="demoModeLabel" style="font-style:italic;font-size:13px;color:var(--muted);margin-top:2px;margin-bottom:4px;">Demo Mode</div>
@@ -493,13 +533,13 @@
           </div>
         </div>
       </div>
-      <button class="hlink" id="repairedBtn" onclick="copyLink(this, 'https://repairedcollective.com', 'Repaired Collective')"><span class="brand" style="font-weight:300;">Repaired</span> <span class="brand" style="font-weight:400;">Collective</span></button><a href="https://repairedcollective.com" target="_blank" rel="noopener" class="hlink" style="font-size:13px;text-decoration:none;">↗</a>
-      <button class="hlink" id="reviewBtnBedstuy" onclick="onReviewClick(this,'bedstuy')">⭐ BedStuy Review</button>
-      <button class="hlink" id="reviewBtnDumbo" onclick="onReviewClick(this,'dumbo')">⭐ Dumbo Review</button>
+      <a href="https://repairedcollective.com" target="_blank" rel="noopener" class="hlink" style="font-size:12px;text-decoration:none;" title="Open Repaired Collective website">repairedcollective.com ↗</a>
+      <button class="hlink" onclick="copyContact(this,'1048 Bedford Ave, Brooklyn NY, 11205')" title="Copy shop address">📋 Address</button>
       <span class="hlink" id="supplierDemo" style="display:none;">your part supplier</span>
-      <button class="hlink" onclick="openCalc()">🧮</button>
-      <button id="authBtn" class="demo-badge" onclick="onAuthBtnClick()">🔒 Log In</button>
-      <button id="chpassBtn" class="chpass-link" onclick="showChangePass()">Change Password</button>
+      <button class="calc-btn" onclick="openCalc()" title="Open calculator">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="11" y2="14"/><line x1="8" y1="18" x2="11" y2="18"/></svg>
+        Calc
+      </button>
     </div>
   </header>
 
@@ -613,6 +653,7 @@
     </div>
   </div>
 
+  <div id="modifiersCard" class="card hidden" style="padding:0;overflow:hidden;margin-bottom:12px;">
   <div id="neighborhoodRow" class="hidden" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:0;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
       <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">📍 <span>Neighborhood</span></div>
@@ -683,12 +724,16 @@
   </div>
 
   <div id="factoryScreenBadge" class="hidden" style="text-align:center;margin-bottom:8px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.04em;"></div>
+  </div><!-- modifiersCard -->
 
   </div><!-- quoteLeftCol -->
   <div id="quoteRightCol">
   <div id="quoteCard" class="quote-card hidden">
     <div class="ql">Quote to Customer</div>
-    <div class="qa" id="quoteAmt">$—</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
+      <div class="qa" id="quoteAmt">$—</div>
+      <button class="qcard-calc-btn" onclick="openCalc()" title="Calculator">⌨ Calc</button>
+    </div>
     <div class="qsub hidden" id="taxIncludedLine"></div>
     <div class="qsub hidden" id="mobileSubline">includes mobile service fee</div>
     <div class="qsub hidden" id="quoteStockLine"></div>
@@ -1769,6 +1814,7 @@ function onRepairChange() {
   ['costCard','quoteCard','secondToggle'].forEach(id => el(id).classList.add('hidden'));
   ['iphoneSection','glassSection','deviceSection','freeSection'].forEach(id => el(id).classList.add('hidden'));
   el('battSubRow1').classList.add('hidden'); clearBtns('#battSubRow1');
+  var mc = el('modifiersCard'); if (mc) { if (type1 && isAuth()) mc.classList.remove('hidden'); else mc.classList.add('hidden'); }
   if (!type1) return;
   el('costCard').classList.remove('hidden'); el('quoteCard').classList.add('hidden');
   if (type1 === 'iphone_screen') {
@@ -2018,6 +2064,7 @@ function tryRenderQuote() {
   if (isAuth()) { el('quoteAmt').textContent = '$' + total; el('quoteAmt').className = 'qa'; el('taxIncludedLine').classList.remove('hidden'); const sub = el('mobileSubline'); if (mobileOpen) { sub.textContent = 'includes mobile service'; sub.classList.remove('hidden'); } else { sub.textContent = ''; sub.classList.add('hidden'); } }
   else { el('quoteAmt').textContent = 'part + tax + ❤️'; el('quoteAmt').className = 'qa demo-price'; el('taxIncludedLine').classList.add('hidden'); const sub = el('mobileSubline'); if (mobileOpen) { sub.innerHTML = ''; sub.classList.remove('hidden'); requestAnimationFrame(function(){ sub.innerHTML = '+ <span class="coffee-emoji">☕</span>'; }); } else { sub.innerHTML = ''; sub.classList.add('hidden'); } }
   el('quoteCard').classList.remove('hidden'); el('quoteNotesRow').classList.remove('hidden'); el('mobileToggleRow').classList.remove('hidden'); el('secondToggle').classList.remove('hidden');
+  var mc = el('modifiersCard'); if (mc && isAuth()) mc.classList.remove('hidden');
   if (isAuth()) { el('neighborhoodRow').classList.remove('hidden'); el('afterHoursRow').classList.remove('hidden'); el('skyMobileOrderRow').classList.remove('hidden'); }
   else { el('neighborhoodRow').classList.add('hidden'); el('afterHoursRow').classList.add('hidden'); el('skyMobileOrderRow').classList.add('hidden'); }
   if (secondOpen) renderDeal();
@@ -2940,13 +2987,14 @@ function haversineMiles(lat1, lon1, lat2, lon2) {
 function isAuth() { return authd; }
 var authd = !!(authPass || isOwner);
 if (authd) { ['neighborhoodRow','afterHoursRow','skyMobileOrderRow'].forEach(function(id){ var e=el(id); if(e) e.classList.remove('hidden'); }); }
+setTimeout(updateProfileBtn, 100);
 
 function onAuthBtnClick() {
   if (authd) {
     if (confirm('Log out?')) {
       localStorage.removeItem('almatek_pass'); localStorage.removeItem('almatek_current_user'); localStorage.removeItem('almatek_is_owner'); localStorage.removeItem('almatek_user_structure');
       authPass = ''; authd = false; isOwner = false; currentUser = ''; currentUserStructure = 'standard';
-      updateAuthBtn();
+      updateAuthBtn(); updateProfileBtn();
       switchTab('quote');
     }
   } else { el('authInput').value = ''; el('authError').textContent = ''; el('authOverlay').classList.remove('hidden'); setTimeout(function() { el('authInput').focus(); }, 100); }
@@ -3070,7 +3118,7 @@ function tryAuth() {
         authPass = '_auth_'; authd = true; isOwner = true; currentUser = 'Sir'; localStorage.setItem('almatek_current_user', 'Sir');
         el('authOverlay').classList.add('hidden');
         SCREEN_PRICES = {}; loadCachedPricing();
-        updateAuthBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
+        updateAuthBtn(); updateProfileBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
         if (AT_REVIEW_TBL && apiPass) fetchReviewAskrFromAT();
         if (USERS_SCRIPT_URL) {
           sheetsCall({ action: 'getConfig' }).then(function(cfg) {
@@ -3154,7 +3202,7 @@ function onStaffLoginSuccess(pass, name, structure, data) {
   authd = true; isOwner = false; localStorage.setItem('almatek_is_owner', 'false');
   el('authOverlay').classList.add('hidden');
   SCREEN_PRICES = {}; loadCachedPricing();
-  updateAuthBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
+  updateAuthBtn(); updateProfileBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
   if (AT_REVIEW_TBL && apiPass) fetchReviewAskrFromAT();
   if (!apiPass && USERS_SCRIPT_URL) {
     sheetsCall({ action: 'getConfig' }).then(function(cfg) {
@@ -6131,6 +6179,39 @@ function buildClaudePricingContext(){
   lines.push('Formula: withTax((partCost*1.20)+labor) where withTax=ceil(x*1.12875)');
   return'\n\n'+lines.join('\n');
 }
+// ── Profile dropdown ──────────────────────────────────────────
+function toggleProfileDropdown(e) {
+  if(e)e.stopPropagation();
+  var d=el('profileDropdown');
+  if(d)d.classList.toggle('open');
+}
+function closeProfileDropdown() {
+  var d=el('profileDropdown');
+  if(d)d.classList.remove('open');
+}
+document.addEventListener('click', function(e){
+  var btn=el('profileBtn'), drop=el('profileDropdown');
+  if(btn&&drop&&!btn.contains(e.target)&&!drop.contains(e.target)) drop.classList.remove('open');
+});
+function updateProfileBtn() {
+  var avatar=el('profileAvatar'), name=el('profileName');
+  var userInfo=el('pdropUserInfo'), pdropSignIn=el('pdropSignIn'), pdropName=el('pdropUserName');
+  if(!avatar||!name) return;
+  if(authd) {
+    var initials=(currentUser||'U').trim().split(' ').map(function(w){return w[0];}).join('').toUpperCase().slice(0,2);
+    avatar.textContent=initials;
+    name.textContent=currentUser||'Staff';
+    if(userInfo){userInfo.style.display='block';}
+    if(pdropName)pdropName.textContent=currentUser||'Staff';
+    if(pdropSignIn)pdropSignIn.style.display='none';
+  } else {
+    avatar.textContent='?';
+    name.textContent='Sign In';
+    if(userInfo){userInfo.style.display='none';}
+    if(pdropSignIn)pdropSignIn.style.display='flex';
+  }
+}
+// ── End Profile dropdown ──────────────────────────────────────
 function sendClaudeMsg(){if(claudeTyping)return;var inp=el('claudeMsgInput');var key=localStorage.getItem('claudeApiKey')||'';if(!inp||!key){checkClaudeKey();return;}var text=inp.value.trim();if(!text)return;inp.value='';inp.style.height='auto';appendClaudeMsg('user',text);claudeChatHistory.push({role:'user',content:text});saveClaudeChatHistory();claudeTyping=true;var sendBtn=el('claudeSendBtn');if(sendBtn)sendBtn.style.opacity='0.5';var typingBubble=appendClaudeMsg('assistant','…');var customInstr=localStorage.getItem('claudeCustomInstructions')||'';
 var sysPrompt='You are a helpful assistant for Repaired Collective, a mobile phone repair shop in NYC. Help with repair quotes, customer communication, pricing, parts, and business operations. Be concise and practical. When quoting, use the exact customer prices from the pricing data.'+(customInstr?'\n\nOWNER INSTRUCTIONS (always follow these):\n'+customInstr:'')+buildClaudePricingContext();fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1024,system:sysPrompt,messages:claudeChatHistory})}).then(function(r){return r.json();}).then(function(d){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';var reply=(d.content&&d.content[0]&&d.content[0].text)?d.content[0].text:(d.error?('Error: '+d.error.message):'No response.');if(typingBubble)typingBubble.textContent=reply;claudeChatHistory.push({role:'assistant',content:reply});saveClaudeChatHistory();var msgs=el('claudeChatMsgs');if(msgs)msgs.scrollTop=msgs.scrollHeight;}).catch(function(e){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';if(typingBubble)typingBubble.textContent='Network error. Check your API key and connection.';});}
 </script>
