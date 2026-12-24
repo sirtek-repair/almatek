@@ -6046,8 +6046,21 @@ function shareReport() {
       </div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
+      <button onclick="toggleClaudeInstructions()" title="Custom instructions" style="background:none;border:1px solid #3f3f46;color:#71717a;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;font-family:inherit;line-height:1;">⚙</button>
       <button onclick="clearClaudeChat()" title="Clear chat" style="background:none;border:1px solid #3f3f46;color:#71717a;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;font-family:inherit;">Clear</button>
       <button onclick="toggleClaudeChat()" style="background:none;border:none;color:#71717a;font-size:22px;cursor:pointer;line-height:1;padding:0 4px;">&#x2715;</button>
+    </div>
+  </div>
+  <!-- Custom Instructions panel (hidden by default) -->
+  <div id="claudeInstructionsPanel" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+    <div style="padding:16px 20px 10px;flex-shrink:0;">
+      <div style="font-size:13px;font-weight:600;color:#fafafa;margin-bottom:4px;">Custom Instructions</div>
+      <div style="font-size:12px;color:#71717a;line-height:1.5;">Saved permanently. Included in every message — add pricing for services not in your sheet, preferred quote formats, anything Claude should always know.</div>
+    </div>
+    <textarea id="claudeCustomInstructions" placeholder="e.g. Battery replacement is $89 for most iPhones. Always include warranty in quotes. Format quotes with model, service, and total on separate lines…" style="flex:1;margin:0 16px;background:#27272a;border:1px solid #3f3f46;border-radius:12px;padding:14px;color:#fafafa;font-size:14px;font-family:inherit;outline:none;resize:none;line-height:1.6;" onfocus="this.style.borderColor='#3b82f6'" onblur="this.style.borderColor='#3f3f46'"></textarea>
+    <div style="padding:12px 16px;display:flex;gap:8px;flex-shrink:0;">
+      <button onclick="saveClaudeInstructions()" style="flex:1;background:#3b82f6;border:none;color:#fff;border-radius:10px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Save Instructions</button>
+      <button onclick="toggleClaudeInstructions()" style="background:none;border:1px solid #3f3f46;color:#71717a;border-radius:10px;padding:12px 16px;font-size:14px;cursor:pointer;font-family:inherit;">Back</button>
     </div>
   </div>
   <div id="claudeChatMsgs" style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;"></div>
@@ -6073,6 +6086,23 @@ function checkClaudeKey(){var key=localStorage.getItem('claudeApiKey')||'';var k
 function saveClaudeKey(){var inp=el('claudeApiKeyInput');var key=inp?inp.value.trim():'';if(!key)return;localStorage.setItem('claudeApiKey',key);checkClaudeKey();if(inp)inp.value='';appendClaudeMsg('assistant','API key saved. What can I help with?');}
 function clearClaudeChat(){claudeChatHistory=[];localStorage.removeItem('claudeChatHistory');var msgs=el('claudeChatMsgs');if(msgs)msgs.innerHTML='';appendClaudeMsg('assistant','Chat cleared. How can I help?');}
 function appendClaudeMsg(role,text){var msgs=el('claudeChatMsgs');if(!msgs)return;var isUser=role==='user';var div=document.createElement('div');div.style.cssText='display:flex;'+(isUser?'justify-content:flex-end;':'justify-content:flex-start;');var bubble=document.createElement('div');bubble.style.cssText='max-width:82%;padding:11px 14px;border-radius:'+(isUser?'16px 16px 4px 16px':'16px 16px 16px 4px')+';font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;'+(isUser?'background:#1d4ed8;color:#fff;':'background:#18181b;border:1px solid #3f3f46;color:#fafafa;');bubble.textContent=text;div.appendChild(bubble);msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;return bubble;}
+function toggleClaudeInstructions(){
+  var chat=el('claudeChatMsgs'),inp=el('claudeChatInput'),panel=el('claudeInstructionsPanel'),apiPrmt=el('claudeApiKeyPrompt');
+  var showing=panel&&panel.style.display==='flex';
+  if(panel)panel.style.display=showing?'none':'flex';
+  if(chat)chat.style.display=showing?'flex':'none';
+  if(inp)inp.style.display=showing?'flex':'none';
+  if(apiPrmt)apiPrmt.style.display='none';
+  if(!showing){
+    var ta=el('claudeCustomInstructions');
+    if(ta)ta.value=localStorage.getItem('claudeCustomInstructions')||'';
+  }
+}
+function saveClaudeInstructions(){
+  var ta=el('claudeCustomInstructions');
+  if(ta)localStorage.setItem('claudeCustomInstructions',ta.value.trim());
+  toggleClaudeInstructions();
+}
 function buildClaudePricingContext(){
   var models=Object.keys(SCREEN_PRICES||{}).sort();
   if(!models.length)return'';
@@ -6090,7 +6120,8 @@ function buildClaudePricingContext(){
   lines.push('Formula: withTax((partCost*1.20)+labor) where withTax=ceil(x*1.12875)');
   return'\n\n'+lines.join('\n');
 }
-function sendClaudeMsg(){if(claudeTyping)return;var inp=el('claudeMsgInput');var key=localStorage.getItem('claudeApiKey')||'';if(!inp||!key){checkClaudeKey();return;}var text=inp.value.trim();if(!text)return;inp.value='';inp.style.height='auto';appendClaudeMsg('user',text);claudeChatHistory.push({role:'user',content:text});saveClaudeChatHistory();claudeTyping=true;var sendBtn=el('claudeSendBtn');if(sendBtn)sendBtn.style.opacity='0.5';var typingBubble=appendClaudeMsg('assistant','…');var sysPrompt='You are a helpful assistant for Repaired Collective, a mobile phone repair shop in NYC. Help with repair quotes, customer communication, pricing, parts, and business operations. Be concise and practical. When quoting, use the exact customer prices from the pricing data.'+buildClaudePricingContext();fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1024,system:sysPrompt,messages:claudeChatHistory})}).then(function(r){return r.json();}).then(function(d){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';var reply=(d.content&&d.content[0]&&d.content[0].text)?d.content[0].text:(d.error?('Error: '+d.error.message):'No response.');if(typingBubble)typingBubble.textContent=reply;claudeChatHistory.push({role:'assistant',content:reply});saveClaudeChatHistory();var msgs=el('claudeChatMsgs');if(msgs)msgs.scrollTop=msgs.scrollHeight;}).catch(function(e){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';if(typingBubble)typingBubble.textContent='Network error. Check your API key and connection.';});}
+function sendClaudeMsg(){if(claudeTyping)return;var inp=el('claudeMsgInput');var key=localStorage.getItem('claudeApiKey')||'';if(!inp||!key){checkClaudeKey();return;}var text=inp.value.trim();if(!text)return;inp.value='';inp.style.height='auto';appendClaudeMsg('user',text);claudeChatHistory.push({role:'user',content:text});saveClaudeChatHistory();claudeTyping=true;var sendBtn=el('claudeSendBtn');if(sendBtn)sendBtn.style.opacity='0.5';var typingBubble=appendClaudeMsg('assistant','…');var customInstr=localStorage.getItem('claudeCustomInstructions')||'';
+var sysPrompt='You are a helpful assistant for Repaired Collective, a mobile phone repair shop in NYC. Help with repair quotes, customer communication, pricing, parts, and business operations. Be concise and practical. When quoting, use the exact customer prices from the pricing data.'+(customInstr?'\n\nOWNER INSTRUCTIONS (always follow these):\n'+customInstr:'')+buildClaudePricingContext();fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1024,system:sysPrompt,messages:claudeChatHistory})}).then(function(r){return r.json();}).then(function(d){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';var reply=(d.content&&d.content[0]&&d.content[0].text)?d.content[0].text:(d.error?('Error: '+d.error.message):'No response.');if(typingBubble)typingBubble.textContent=reply;claudeChatHistory.push({role:'assistant',content:reply});saveClaudeChatHistory();var msgs=el('claudeChatMsgs');if(msgs)msgs.scrollTop=msgs.scrollHeight;}).catch(function(e){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';if(typingBubble)typingBubble.textContent='Network error. Check your API key and connection.';});}
 </script>
 </body>
 </html>
