@@ -1755,6 +1755,13 @@ function updateTierDisplay1() { updateTierPrices1(); }
 function updateTierDisplay2() { updateTierPrices2(); }
 function updateTierPrices1() {
   var prices = model1 ? (spLookup(model1) || {}) : {};
+  if (manualIphoneMode1) {
+    var _ms1 = parseFloat((el('partCostIphoneStd') ? el('partCostIphoneStd').value : '') || '0') || 0;
+    var _mp1 = parseFloat((el('partCostIphonePre') ? el('partCostIphonePre').value : '') || '0') || 0;
+    prices = Object.assign({}, prices);
+    if (_ms1 > 0) prices.standard = _ms1;
+    if (_mp1 > 0) prices.premium = _mp1;
+  }
   if (el('tierPrice1Std')) el('tierPrice1Std').textContent = prices.standard > 0 ? '$' + withTax(fullPrice(prices.standard, 'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee) : '—';
   if (el('tierPrice1Pre')) el('tierPrice1Pre').textContent = prices.premium > 0 ? '$' + withTax(fullPrice(prices.premium, 'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee) : '—';
   if (model1) { showStockBadge('1Std', model1, 'standard'); showStockBadge('1Pre', model1, 'premium'); }
@@ -1762,6 +1769,13 @@ function updateTierPrices1() {
 }
 function updateTierPrices2() {
   var prices = model2 ? (spLookup(model2) || {}) : {};
+  if (manualIphoneMode2) {
+    var _ms2 = parseFloat((el('partCostIphoneStd2') ? el('partCostIphoneStd2').value : '') || '0') || 0;
+    var _mp2 = parseFloat((el('partCostIphonePre2') ? el('partCostIphonePre2').value : '') || '0') || 0;
+    prices = Object.assign({}, prices);
+    if (_ms2 > 0) prices.standard = _ms2;
+    if (_mp2 > 0) prices.premium = _mp2;
+  }
   if (el('tierPrice2Std')) el('tierPrice2Std').textContent = prices.standard > 0 ? '$' + withTax(fullPrice(prices.standard, 'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee) : '—';
   if (el('tierPrice2Pre')) el('tierPrice2Pre').textContent = prices.premium > 0 ? '$' + withTax(fullPrice(prices.premium, 'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee) : '—';
   if (model2) { showStockBadge('2Std', model2, 'standard'); showStockBadge('2Pre', model2, 'premium'); }
@@ -1889,12 +1903,14 @@ function onManualCost1Change() {
   var ms = parseFloat((el('partCostIphoneStd') ? el('partCostIphoneStd').value : '') || '0') || 0;
   var mp = parseFloat((el('partCostIphonePre') ? el('partCostIphonePre').value : '') || '0') || 0;
   cost1 = tier1 === 'premium' ? mp : ms;
+  updateTierPrices1();
   tryRenderQuote();
 }
 function onManualCost2Change() {
   var ms2 = parseFloat((el('partCostIphoneStd2') ? el('partCostIphoneStd2').value : '') || '0') || 0;
   var mp2 = parseFloat((el('partCostIphonePre2') ? el('partCostIphonePre2').value : '') || '0') || 0;
   cost2 = tier2 === 'premium' ? mp2 : ms2;
+  updateTierPrices2();
   renderDeal();
 }
 function onToggleSkyMobileOrder() {
@@ -3461,6 +3477,13 @@ function buildQuoteText() {
   } else if (type1 === 'iphone_screen' && model1 && tier1 !== 'manual') {
     // ── iPhone screen — standard / premium choice ─────────────
     var prices = spLookup(model1) || {};
+    if (manualIphoneMode1) {
+      var _qms = parseFloat((el('partCostIphoneStd') ? el('partCostIphoneStd').value : '') || '0') || 0;
+      var _qmp = parseFloat((el('partCostIphonePre') ? el('partCostIphonePre').value : '') || '0') || 0;
+      prices = Object.assign({}, prices);
+      if (_qms > 0) prices.standard = _qms;
+      if (_qmp > 0) prices.premium = _qmp;
+    }
     var hasStd = prices.standard != null, hasPrem = prices.premium != null;
     if (hasStd && hasPrem) {
       lines.push('For your ' + model1 + ', we have two options available:');
