@@ -3235,6 +3235,7 @@ function onStaffLoginSuccess(pass, name, structure, data) {
   if (!apiPass && USERS_SCRIPT_URL) {
     sheetsCall({ action: 'getConfig' }).then(function(cfg) {
       if (cfg && cfg.ok) applyLoginConfig(cfg);
+      fetchSkyImgFromServer();
       syncFromSheets(); refreshPricingIfStale(); setTimeout(loadPricingFromServer, 500);
     }).catch(function() { syncFromSheets(); refreshPricingIfStale(); setTimeout(loadPricingFromServer, 500); });
   } else {
