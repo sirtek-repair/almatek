@@ -610,6 +610,7 @@
           <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">STD COST</div><input type="number" id="partCostIphoneStd" placeholder="$0" min="0" step="1" oninput="onManualCost1Change()" style="width:100%;box-sizing:border-box;" /></div>
           <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">PREM COST</div><input type="number" id="partCostIphonePre" placeholder="$0" min="0" step="1" oninput="onManualCost1Change()" style="width:100%;box-sizing:border-box;" /></div>
         </div>
+        <button onclick="openSkyPricingImg()" style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;font-size:11px;color:var(--muted);cursor:pointer;font-family:inherit;">📷 SkyMobile parts price</button>
         <div class="stock-row hidden" id="stockRow1" style="margin-top:8px;display:flex;align-items:center;gap:8px;">
           <span class="stock-badge" id="stockBadge1"></span>
           <span class="stock-detail" id="stockDetail1"></span>
@@ -649,9 +650,7 @@
       </div>
       <label class="field-label" for="partCost" id="partCostLabel">Part Cost</label>
       <input type="number" id="partCost" placeholder="$0" min="0" step="1" oninput="onCost1Change()" />
-      <div id="skyPricingRefBtn" class="hidden" style="margin-top:8px;">
-        <button onclick="openSkyPricingImg()" style="display:inline-flex;align-items:center;gap:5px;padding:7px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--muted);cursor:pointer;font-family:inherit;">📷 SkyMobile price list</button>
-      </div>
+      <button onclick="openSkyPricingImg()" style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;font-size:11px;color:var(--muted);cursor:pointer;font-family:inherit;">📷 SkyMobile parts price</button>
       <p class="hint">Round up to whole dollar</p>
     </div>
   </div>
@@ -808,6 +807,7 @@
             <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">STD COST</div><input type="number" id="partCostIphoneStd2" placeholder="$0" min="0" step="1" oninput="onManualCost2Change()" style="width:100%;box-sizing:border-box;" /></div>
             <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">PREM COST</div><input type="number" id="partCostIphonePre2" placeholder="$0" min="0" step="1" oninput="onManualCost2Change()" style="width:100%;box-sizing:border-box;" /></div>
           </div>
+          <button onclick="openSkyPricingImg()" style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;font-size:11px;color:var(--muted);cursor:pointer;font-family:inherit;">📷 SkyMobile parts price</button>
           <div class="stock-row hidden" id="stockRow2" style="margin-top:8px;display:flex;align-items:center;gap:8px;">
             <span class="stock-badge" id="stockBadge2"></span>
             <span class="stock-detail" id="stockDetail2"></span>
@@ -1435,17 +1435,6 @@
         <div style="flex:1;"><div style="font-size:11px;color:var(--muted);margin-bottom:3px;">RC Profit</div><input type="number" id="b2bSkyLabor" min="0" step="1" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" /></div>
         <div style="flex:1;"><div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Uber/Courier Both Ways $</div><input type="number" id="b2bSkyTransit" min="0" step="1" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" /></div>
       </div>
-      <div style="margin-bottom:14px;">
-        <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">Price List Photo</div>
-        <label style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:12px;color:var(--muted);">
-          📷 Upload Photo
-          <input type="file" accept="image/*" style="display:none;" onchange="onSkyImgUpload(this)">
-        </label>
-        <div id="skyImgPreviewWrap" style="display:none;margin-top:8px;position:relative;">
-          <img id="skyImgPreviewEl" src="" style="width:100%;max-height:180px;object-fit:contain;border-radius:8px;border:1px solid var(--border);" />
-          <button onclick="clearSkyImg()" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.65);border:none;color:#fff;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit;">Remove</button>
-        </div>
-      </div>
       <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;">King Digital Soho</div>
       <div style="display:flex;gap:8px;margin-bottom:14px;">
         <div style="flex:1;"><div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Part/B2B Cost Markup</div><input type="number" id="b2bKingMarkup" min="0" max="200" step="1" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" /></div>
@@ -1455,6 +1444,19 @@
 
       <button onclick="saveRepairPricing()" style="width:100%;padding:10px;background:var(--accent);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Save Pricing</button>
       <div id="b2bPricingErr" class="chpass-err" style="margin-top:6px;"></div>
+
+      <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px;">
+        <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;">SkyMobile Parts Pricing</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Upload their current parts price list — shared with all team members</div>
+        <label style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:12px;color:var(--muted);">
+          📷 Upload Photo
+          <input type="file" accept="image/*" style="display:none;" onchange="onSkyImgUpload(this)">
+        </label>
+        <div id="skyImgPreviewWrap" style="display:none;margin-top:8px;position:relative;">
+          <img id="skyImgPreviewEl" src="" style="width:100%;max-height:180px;object-fit:contain;border-radius:8px;border:1px solid var(--border);" />
+          <button onclick="clearSkyImg()" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.65);border:none;color:#fff;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit;">Remove</button>
+        </div>
+      </div>
     </div>
 
     <div class="card" id="settingsChangePassSection" style="margin-top:16px;">
@@ -1850,8 +1852,6 @@ function onRepairChange() {
     var _lbl = el('partCostLabel');
     if (_lbl) _lbl.textContent = (type1 === 'kimi' || type1 === 'skymobile' || type1 === 'king') ? 'Part/B2B Cost' : 'Part Cost';
     if (type1 === 'battery') { el('battSubRow1').classList.remove('hidden'); }
-    var _spb = el('skyPricingRefBtn');
-    if (_spb) { if (type1 === 'skymobile') _spb.classList.remove('hidden'); else _spb.classList.add('hidden'); }
   }
 }
 
