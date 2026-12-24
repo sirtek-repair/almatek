@@ -42,11 +42,10 @@
     }
     body::after {
       content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background-image: url("icons/line-logo-black.svg");
+      background-image: url("icons/line-logo-tile.svg"); /* white lines only, transparent: the full icon made blotchy squares */
       background-size: 96px 96px;
       background-position: center;
       opacity: min(var(--motif-opacity), .05);
-      mix-blend-mode: screen;
     }
     #bgShimmer {
       position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -242,8 +241,14 @@
     
     .auth-overlay { position: fixed; inset: 0; background: #0a0a0d; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
     .auth-overlay.hidden { display: none; }
+    /* the login screen covers the page, so it carries the same grain and faint line-logo pattern itself */
+    .auth-overlay::before, .auth-overlay::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+    .auth-overlay::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 140px 140px; opacity: min(var(--grain-opacity), .05); }
+    .auth-overlay::after { background-image: url("icons/line-logo-tile.svg"); background-size: 96px 96px; background-position: center; opacity: min(var(--motif-opacity), .05); }
+    .auth-overlay > * { position: relative; z-index: 1; }
+    .auth-overlay > div[style*="position:absolute"] { position: absolute; }
     .auth-box { width: 100%; max-width: 320px; text-align: center; }
-    .auth-box h2 { font-size: 13px; font-weight: 400; letter-spacing: 0.22em; color: var(--muted); text-transform: uppercase; margin-bottom: 32px; }
+    .auth-box h2 { font-size: 15px; font-weight: 400; letter-spacing: 0.08em; color: var(--muted); text-transform: none; margin-bottom: 32px; } /* "AlmaTek": capital A and T only */
     .auth-box input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px 16px; color: var(--text); font-size: 16px; font-family: inherit; outline: none; text-align: center; letter-spacing: 0.18em; margin-bottom: 12px; transition: border-color 0.15s; box-sizing: border-box; }
     .auth-box input:focus { border-color: var(--accent); background: rgba(59,130,246,0.06); }
     .auth-box .auth-submit { width: 100%; padding: 15px; border-radius: 12px; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer; border: none; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; letter-spacing: 0.04em; box-shadow: 0 4px 20px rgba(59,130,246,0.4); transition: opacity 0.15s; }
@@ -254,6 +259,8 @@
     /* ── Profile button & dropdown ── */
     #profileBtn { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px 6px 6px; cursor: pointer; font-family: inherit; transition: border-color 0.15s; z-index: 10; }
     #profileBtn:hover { border-color: #52525b; }
+    .auth-setup-toggle[hidden] { display: none !important; }
+    @media (max-width: 480px) { #profileBtn { top: 4px; right: 0; padding: 4px; } #profileName { display: none; } } /* phones: just the round avatar, clear of the title */
     #profileAvatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
     #profileName { font-size: 12px; color: var(--muted); font-weight: 400; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #profileDropdown { position: absolute; top: calc(100% + 8px); right: 0; z-index: 300; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 8px; min-width: 200px; box-shadow: 0 12px 36px rgba(0,0,0,0.5); display: none; }
@@ -426,10 +433,10 @@
   <div class="auth-box">
     <img src="icons/line-logo-black-animated.svg" width="88" height="88" style="display:block;margin:0 auto 20px;border-radius:22px;" alt="AlmaTek" />
     <h2>AlmaTek</h2>
-    <input type="password" id="authInput" placeholder="Enter your code" onkeydown="if(event.key==='Enter') tryAuth()" autocomplete="off" />
+    <input type="password" id="authInput" placeholder="password" onkeydown="if(event.key==='Enter') tryAuth()" autocomplete="off" />
     <button class="auth-submit" onclick="tryAuth()">Sign In</button>
     <div class="auth-error" id="authError"></div>
-    <button class="auth-setup-toggle" onclick="toggleAuthSetup()">⚙ script link</button>
+    <button class="auth-setup-toggle" onclick="toggleAuthSetup()" hidden>⚙ script link</button><!-- clean login: hidden; the script link is built in, and the box opens by itself if it is ever missing -->
     <div id="authSetupBox" class="auth-setup-box hidden">
       <input type="url" id="authSetupUrl" placeholder="Paste link" autocomplete="off" style="width:100%;box-sizing:border-box;" />
       <div style="display:flex;gap:6px;margin-top:6px;">
@@ -3012,23 +3019,17 @@ if (authd) {
   var _shell = el('appShell'); if (_shell) _shell.style.display = 'block';
   ['neighborhoodRow','afterHoursRow','skyMobileOrderRow'].forEach(function(id){ var e=el(id); if(e) e.classList.remove('hidden'); });
 }
-setTimeout(updateProfileBtn, 100);
+setTimeout(function(){ if (typeof updateProfileBtn === 'function') updateProfileBtn(); }, 100); // defined in a later <script> block, so look it up when the timer fires
 
-function showSignInScreen() {
-  var shell = el('appShell'); if (shell) shell.style.display = 'none';
-  var ov = el('authOverlay'); if (ov) ov.classList.remove('hidden');
-  el('authInput').value = ''; el('authError').textContent = '';
-  setTimeout(function() { var i = el('authInput'); if (i) i.focus(); }, 100);
-}
 function onAuthBtnClick() {
   if (authd) {
     if (confirm('Log out?')) {
       localStorage.removeItem('almatek_pass'); localStorage.removeItem('almatek_current_user'); localStorage.removeItem('almatek_is_owner'); localStorage.removeItem('almatek_user_structure');
       authPass = ''; authd = false; isOwner = false; currentUser = ''; currentUserStructure = 'standard';
       updateAuthBtn(); updateProfileBtn();
-      showSignInScreen();
+      switchTab('quote');
     }
-  } else { showSignInScreen(); }
+  } else { el('authInput').value = ''; el('authError').textContent = ''; el('authOverlay').classList.remove('hidden'); setTimeout(function() { el('authInput').focus(); }, 100); }
 }
 
 function toggleAuthSetup() {
@@ -3261,19 +3262,18 @@ function updateAuthBtn() {
   var btn = el('authBtn'), btnInv = el('authBtnInv');
   var role = isOwner ? 'Owner' : 'Staff';
   var label = authd ? ((currentUser || role) + ' · ' + role + ' · Log Out') : '🔒 Log In';
-  btn.textContent = label;
-  btn.className = authd ? (isOwner ? 'owner-badge' : 'staff-badge') : 'demo-badge';
+  if (btn) { btn.textContent = label; btn.className = authd ? (isOwner ? 'owner-badge' : 'staff-badge') : 'demo-badge'; } // the old header button is gone since the redesign; the profile menu shows who's signed in
   if (btnInv) btnInv.textContent = authd ? label : '🔒 Log In';
   var demoLbl = el('demoModeLabel'); if (demoLbl) demoLbl.style.display = authd ? 'none' : '';
   document.body.classList.toggle('demo-mode', !authd);
   document.body.classList.toggle('auth-mode', authd);
-  el('tabAdminBtn').classList.add('hidden');
-  el('profileSubBtnAdmin').classList.toggle('hidden', !isOwner);
+  el('tabAdminBtn')?.classList.add('hidden');
+  el('profileSubBtnAdmin')?.classList.toggle('hidden', !isOwner);
   var staffSubBtn = el('adminSubBtnStaff'); if (staffSubBtn) staffSubBtn.classList.toggle('hidden', !isOwner);
   var chp = el('chpassBtn'); if (chp) chp.style.display = (authd && !isOwner) ? 'inline' : 'none';
-  el('suppliersDropdown').style.display = authd ? 'block' : 'none';
+  if (el('suppliersDropdown')) el('suppliersDropdown').style.display = authd ? 'block' : 'none';
   if (el('suppliersDropdown2')) el('suppliersDropdown2').style.display = authd ? 'block' : 'none';
-  el('supplierDemo').style.display = authd ? 'none' : 'inline';
+  if (el('supplierDemo')) el('supplierDemo').style.display = authd ? 'none' : 'inline';
   document.body.classList.toggle('demo-mode', !authd);
   var addBtn = el('addItemBtn'); if (addBtn) addBtn.classList.toggle('hidden', !authd);
   var b2b1 = el('b2bOptGroup'), b2b2 = el('b2bOptGroup2');
