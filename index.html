@@ -10,20 +10,49 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
   <title>AlmaTek</title>
-  <link rel="icon" href="line-logo.jpg" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="AlmaTek" />
-  <meta name="theme-color" content="#0c0c0e" />
-  <link rel="apple-touch-icon" href="line-logo.jpg" />
-  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2">
+  <link rel="manifest" href="manifest.webmanifest?v=2">
+  <meta name="theme-color" content="#0c0c0e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AlmaTek">
+  <meta property="og:title" content="AlmaTek">
+  <meta property="og:description" content="Repair · Quote · Manage">
+  <meta property="og:image" content="https://sirtek-repair.github.io/almatek/icons/og-image.png?v=2">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://sirtek-repair.github.io/almatek/icons/og-image.png?v=2">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
       --bg: #0c0c0e; --surface: #18181b; --surface2: #27272a;
       --border: #3f3f46; --text: #fafafa; --muted: #71717a;
       --accent: #3b82f6; --green: #10b981;
+      --grain-opacity: .03; --motif-opacity: .04;
     }
-    body { font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 300; text-transform: lowercase; background: var(--bg); color: var(--text); min-height: 100vh; padding: 20px 16px 60px; }
+    html { background: #0c0c0e; }
+    body { font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif; font-weight: 300; text-transform: lowercase; background: transparent; color: var(--text); min-height: 100vh; padding: 20px 16px 60px; }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 140px 140px;
+      opacity: min(var(--grain-opacity), .05);
+    }
+    body::after {
+      content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Ccircle cx='48' cy='48' r='16'/%3E%3Cpath d='M32%2C41 L55%2C41 L64%2C48 L33%2C55 L64%2C55'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 96px 96px;
+      background-position: center;
+      opacity: min(var(--motif-opacity), .05);
+    }
+    #splash { position: fixed; inset: 0; z-index: 1000; background: #0c0c0e; display: flex; align-items: center; justify-content: center; transition: opacity .4s ease; }
+    #splash img { width: 160px; height: 160px; filter: drop-shadow(0 14px 30px rgba(0,0,0,.55)) drop-shadow(0 0 36px rgba(59,130,246,0.22)); animation: splash-in .35s cubic-bezier(.4,0,.2,1) both; }
+    @keyframes splash-in { from { opacity: 0; transform: scale(.94); } }
+    #splash.out { opacity: 0; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { #splash img { animation: none; } #splash { transition: none; } }
     button, select, input, textarea, a, span, div, label, p, li, td, th { text-transform: lowercase; }
     option, optgroup { text-transform: none; }
     .container { max-width: 460px; margin: 0 auto; }
@@ -57,7 +86,7 @@
     .tier-btn:disabled { opacity: 0.3; cursor: not-allowed; }
     .tier-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
     .factory-label { font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0.3px; margin-bottom: 8px; padding: 6px 10px; background: var(--surface2); border-radius: 8px; border-left: 3px solid var(--accent); display: none; }
-    .factory-label.oled { border-left-color: #a855f7; color: #c084fc; }
+    .factory-label.oled { border-left-color: #3b82f6; color: #60a5fa; }
     .factory-label.lcd  { border-left-color: #3b82f6; color: #60a5fa; }
     .addr-row { margin-top: 12px; }
     .stock-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; background: var(--surface2); border-radius: 10px; }
@@ -136,7 +165,7 @@
     .inv-btn { flex: 1; padding: 9px; font-size: 13px; font-weight: 400; font-family: inherit; border-radius: 8px; cursor: pointer; border: 1px solid var(--border); background: var(--surface2); color: var(--text); transition: all 0.15s; }
     .inv-btn.receive { border-color: var(--accent); color: var(--accent); }
     .inv-btn.used    { border-color: var(--green); color: var(--green); }
-    .inv-btn.remove  { border-color: #7c3aed; color: #a78bfa; background: rgba(139,92,246,0.08); }
+    .inv-btn.remove  { border-color: #1d4ed8; color: #60a5fa; background: rgba(139,92,246,0.08); }
     .inv-btn:hover   { opacity: 0.8; }
     
     .orders-section  { margin-top: 20px; }
@@ -289,11 +318,11 @@
     .hlink-dropdown-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 200; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 4px; min-width: 210px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); white-space: nowrap; }
     .hlink-dropdown-menu .hlink { display: block; text-align: left; width: 100%; box-sizing: border-box; }
     
-    .owner-badge { background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.4); color: #a78bfa; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; cursor: pointer; font-family: inherit; }
+    .owner-badge { background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.4); color: #60a5fa; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; cursor: pointer; font-family: inherit; }
     
     .booker-model-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
     .booker-model-tag.m1 { background: rgba(59,130,246,0.15); color: var(--accent); border: 1px solid rgba(59,130,246,0.3); }
-    .booker-model-tag.m2 { background: rgba(139,92,246,0.15); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); }
+    .booker-model-tag.m2 { background: rgba(139,92,246,0.15); color: #60a5fa; border: 1px solid rgba(139,92,246,0.3); }
     .booker-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
     .booker-row:last-child { border-bottom: none; }
     .booker-row .bl { color: var(--muted); }
@@ -340,6 +369,10 @@
   </style>
 </head>
 <body class="demo-mode">
+<div id="splash" aria-hidden="true"><img src="icons/icon.svg?v=2" alt=""></div>
+<script>
+(function(){var s=document.getElementById('splash');if(sessionStorage.getItem('splash-seen')){s.remove();return;}sessionStorage.setItem('splash-seen','1');var t0=Date.now();window.addEventListener('DOMContentLoaded',function(){setTimeout(function(){s.classList.add('out');setTimeout(function(){s.remove();},450);},Math.max(0,450-(Date.now()-t0)));});})();
+</script>
 <!-- Install Banner (Android) -->
 <div id="installBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:12px 16px;z-index:500;align-items:center;gap:12px;box-shadow:0 -4px 20px rgba(0,0,0,0.4);">
   <img src="line-logo.jpg" width="38" height="38" style="border-radius:9px;flex-shrink:0;" alt="AlmaTek" />
@@ -1017,14 +1050,14 @@
           <input type="date" id="followUpDateInput" style="width:100%;margin-bottom:8px;" />
           <textarea id="followUpNotesInput" rows="2" placeholder="Notes (optional)" style="width:100%;margin-bottom:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);font-family:inherit;resize:vertical;"></textarea>
           <div style="display:flex;gap:8px;">
-            <button onclick="saveFollowUpDate()" style="flex:1;padding:8px;background:#8b5cf6;border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Save</button>
+            <button onclick="saveFollowUpDate()" style="flex:1;padding:8px;background:#3b82f6;border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Save</button>
             <button onclick="el('followUpPickerRow').classList.add('hidden')" style="flex:1;padding:8px;background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:13px;cursor:pointer;">Cancel</button>
           </div>
         </div>
       </div>
       <div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);flex-wrap:wrap;flex-shrink:0;">
         <button onclick="markLeadContacted()" id="contactedBtn" style="flex:1;padding:8px;background:#3b82f6;border:none;color:#fff;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">✓ Contacted</button>
-        <button onclick="showFollowUpPicker()" style="flex:1;padding:8px;background:#8b5cf6;border:none;color:#fff;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">📅 Follow-up</button>
+        <button onclick="showFollowUpPicker()" style="flex:1;padding:8px;background:#3b82f6;border:none;color:#fff;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">📅 Follow-up</button>
         <button onclick="markLeadBooked()" style="flex:1;padding:8px;background:#10b981;border:none;color:#fff;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">💰 Booked</button>
         <button onclick="markLeadClosed()" style="flex:1;padding:8px;background:#ef4444;border:none;color:#fff;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">❌ Closed Lost</button>
         <button onclick="convertLeadToTicket()" style="width:100%;padding:8px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.3);color:var(--accent);border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;margin-top:2px;">🎫 Convert to Ticket</button>
@@ -1048,9 +1081,9 @@
           <div style="font-size:18px;font-weight:700;letter-spacing:0.04em;font-family:Georgia,serif;">Repaired Collective</div>
           <div style="font-size:12px;color:var(--muted);margin-top:3px;">repairedcollective.com</div>
         </div>
-        <div id="b2bStoreCode" style="display:none;font-size:11px;font-weight:700;color:#8b5cf6;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);border-radius:6px;padding:3px 8px;white-space:nowrap;line-height:1.6;">B323</div>
+        <div id="b2bStoreCode" style="display:none;font-size:11px;font-weight:700;color:#3b82f6;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);border-radius:6px;padding:3px 8px;white-space:nowrap;line-height:1.6;">B323</div>
       </div>
-      <div style="font-size:10px;color:#8b5cf6;text-align:right;margin-bottom:8px;letter-spacing:0.03em;">✏ All fields editable</div>
+      <div style="font-size:10px;color:#3b82f6;text-align:right;margin-bottom:8px;letter-spacing:0.03em;">✏ All fields editable</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;">
         <div><div style="font-size:10px;color:var(--muted);margin-bottom:4px;letter-spacing:0.05em;">DATE</div><div id="b2bFormDate" style="font-weight:600;font-size:13px;"></div></div>
         <div>
@@ -1071,7 +1104,7 @@
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
       <button onclick="saveB2BForm()" style="padding:10px;background:#10b981;border:none;color:#fff;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Save</button>
-      <button onclick="shareB2BForm()" style="padding:10px;background:#8b5cf6;border:none;color:#fff;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Share / Copy</button>
+      <button onclick="shareB2BForm()" style="padding:10px;background:#3b82f6;border:none;color:#fff;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Share / Copy</button>
     </div>
     <button onclick="closeB2BForm()" style="width:100%;padding:10px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Close</button>
   </div>
@@ -1097,7 +1130,7 @@
     <input type="text" id="attPhone" placeholder="Phone Number *" style="width:100%;margin-bottom:10px;box-sizing:border-box;" />
     <input type="email" id="attEmail" placeholder="Email (optional)" style="width:100%;margin-bottom:10px;box-sizing:border-box;" />
     <div id="attB2BFields" class="hidden" style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.25);border-radius:10px;padding:12px;margin-bottom:10px;">
-      <div style="font-size:11px;color:#8b5cf6;letter-spacing:0.05em;margin-bottom:8px;font-weight:600;">🔧 B2B Details</div>
+      <div style="font-size:11px;color:#3b82f6;letter-spacing:0.05em;margin-bottom:8px;font-weight:600;">🔧 B2B Details</div>
       <select id="attB2BVendor" style="width:100%;margin-bottom:8px;box-sizing:border-box;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-family:inherit;font-size:13px;"><option value="kimi">Kimi Soho</option><option value="skymobile">SkyMobile</option><option value="king">King Digital Soho</option></select>
       <input type="text" id="attB2BImei" placeholder="IMEI / Serial Number" style="width:100%;margin-bottom:8px;box-sizing:border-box;" />
       <div style="display:flex;gap:8px;">
@@ -1656,7 +1689,7 @@ function updateFactoryScreenBadge(model) {
   if (!type) { badge.classList.add('hidden'); return; }
   var isOled = type === 'OLED';
   badge.textContent = model + ' · ' + type + ' from factory';
-  badge.style.color = isOled ? '#a78bfa' : '#60a5fa';
+  badge.style.color = isOled ? '#60a5fa' : '#60a5fa';
   badge.classList.remove('hidden');
 }
 
@@ -1991,7 +2024,7 @@ function setTicketFlow(flow) {
   var inactive = 'flex:1;padding:8px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:12px;font-family:inherit;cursor:pointer;font-weight:600;';
   el('attFlowInStock').style.cssText = flow === 'in_stock' ? 'flex:1;padding:8px;background:var(--accent);border:none;color:#fff;border-radius:8px;font-size:12px;font-family:inherit;cursor:pointer;font-weight:600;' : inactive;
   el('attFlowSpecial').style.cssText = flow === 'special_order' ? 'flex:1;padding:8px;background:#f59e0b;border:none;color:#fff;border-radius:8px;font-size:12px;font-family:inherit;cursor:pointer;font-weight:600;' : inactive;
-  el('attFlowB2B').style.cssText = flow === 'b2b_repair' ? 'flex:1;padding:8px;background:#8b5cf6;border:none;color:#fff;border-radius:8px;font-size:12px;font-family:inherit;cursor:pointer;font-weight:600;' : inactive;
+  el('attFlowB2B').style.cssText = flow === 'b2b_repair' ? 'flex:1;padding:8px;background:#3b82f6;border:none;color:#fff;border-radius:8px;font-size:12px;font-family:inherit;cursor:pointer;font-weight:600;' : inactive;
   var b2bFields = el('attB2BFields'); if (b2bFields) b2bFields.classList.toggle('hidden', flow !== 'b2b_repair');
 }
 function detectTicketFlow() {
@@ -3384,13 +3417,13 @@ function toggleLeadTier(val) {
 }
 var SO_STAGES = ['need_to_order','part_ordered','part_arrived','repair_done'];
 var SO_LABELS = { need_to_order:'Need to Order', part_ordered:'Part Ordered', part_arrived:'Part Arrived · Called CX', repair_done:'Repair Done · Called CX' };
-var SO_COLORS = { need_to_order:'#f59e0b', part_ordered:'#3b82f6', part_arrived:'#8b5cf6', repair_done:'#10b981' };
+var SO_COLORS = { need_to_order:'#f59e0b', part_ordered:'#3b82f6', part_arrived:'#3b82f6', repair_done:'#10b981' };
 var REPAIR_STAGES = ['waiting_for_repair','in_repair','ready_for_pickup'];
 var REPAIR_LABELS = { waiting_for_repair:'Waiting for Repair', in_repair:'In Repair', ready_for_pickup:'Ready for Pickup' };
 var REPAIR_COLORS = { waiting_for_repair:'#f59e0b', in_repair:'#3b82f6', ready_for_pickup:'#10b981' };
 var B2B_STAGES = ['sent_to_vendor','in_repair_b2b','ready_to_collect'];
 var B2B_LABELS = { sent_to_vendor:'Sent to Vendor', in_repair_b2b:'In Repair at Vendor', ready_to_collect:'Ready to Collect' };
-var B2B_COLORS = { sent_to_vendor:'#f59e0b', in_repair_b2b:'#8b5cf6', ready_to_collect:'#10b981' };
+var B2B_COLORS = { sent_to_vendor:'#f59e0b', in_repair_b2b:'#3b82f6', ready_to_collect:'#10b981' };
 function hideNewLeadForm() { el('newLeadForm').classList.add('hidden'); el('newLeadBtn').style.display = 'block'; ['leadName','leadPhone','leadEmail','leadDevice','leadIssue','leadQuoteInput'].forEach(id => { var e = el(id); if (e) e.value = ''; }); var fup = el('leadFollowUp'); if (fup) fup.value = ''; toggleLeadTier('standard'); el('saveLeadBtn').textContent = 'Save Lead'; el('saveLeadBtn').setAttribute('onclick', 'createNewLead()'); }
 
 var _savingLead = false;
@@ -3406,7 +3439,7 @@ function filterLeads() { renderLeadsList(); }
 function filterLeadsByStatus(status, btn) { leadFilterStatus = status; document.querySelectorAll('#leadFilters .filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderLeadsList(); }
 
 function getStatusLabel(s) { var labels = { new:'New', contacted:'Contacted', follow_up_scheduled:'Follow-up', booked:'Booked', closed_lost:'Closed' }; return labels[s] || s; }
-function getStatusColor(s) { var colors = { new:'#3b82f6', contacted:'#10b981', follow_up_scheduled:'#8b5cf6', booked:'#06b6d4', closed_lost:'#ef4444' }; return colors[s] || '#6b7280'; }
+function getStatusColor(s) { var colors = { new:'#3b82f6', contacted:'#10b981', follow_up_scheduled:'#3b82f6', booked:'#06b6d4', closed_lost:'#ef4444' }; return colors[s] || '#6b7280'; }
 
 function renderLeadsList() {
   if (!authd) { el('leadsList').innerHTML = '<div class="demo-inv-note">Sample Data · Log in to see real data</div>' + DEMO_LEADS.map(function(l) { var badge = '<span class="stock-badge" style="background:' + getStatusColor(l.status) + '20;color:' + getStatusColor(l.status) + '">' + getStatusLabel(l.status) + '</span>'; var dateStr = new Date(l.createdAt).toLocaleDateString('en-US', {timeZone:'America/New_York',month:'short',day:'numeric'}); return '<div class="inv-item"><div class="inv-item-top"><div><div class="inv-item-name cx-name">' + l.name + '</div><div class="inv-item-model">' + l.phone + (l.device?' · '+l.device:'') + '</div></div>' + badge + '</div>' + (l.issue?'<div class="inv-item-meta">'+l.issue.substring(0,60)+'</div>':'') + '<div class="inv-item-meta" style="font-size:11px;color:var(--muted);">Added ' + dateStr + '</div></div>'; }).join(''); return; }
@@ -3419,7 +3452,7 @@ function renderLeadsList() {
     var mainBadge = '<span class="stock-badge" style="background:' + getStatusColor(l.status) + '20;color:' + getStatusColor(l.status) + '">' + getStatusLabel(l.status) + '</span>';
     var shareBtn = leadSelectMode ? '' : '<button onclick="shareLeadCard(\'' + l.id + '\',event)" style="background:none;border:none;color:var(--muted);cursor:pointer;padding:2px 6px;line-height:1;flex-shrink:0;display:flex;align-items:center;" title="Share">' + SHARE_ICON + '</button>';
     var closeBtn = leadSelectMode ? '' : '<button onclick="closeLeadInline(\'' + l.id + '\',event)" style="background:none;border:none;color:var(--muted);cursor:pointer;padding:2px 4px;font-size:16px;line-height:1;flex-shrink:0;" title="Close lead">✕</button>';
-    var b2bLeadBtn = leadSelectMode ? '' : '<button onclick="openB2BTicketFromLead(\'' + l.id + '\',event)" style="background:none;border:none;color:#8b5cf6;cursor:pointer;padding:2px 4px;font-size:11px;font-weight:600;line-height:1;flex-shrink:0;" title="Add to B2B form">🔧</button>';
+    var b2bLeadBtn = leadSelectMode ? '' : '<button onclick="openB2BTicketFromLead(\'' + l.id + '\',event)" style="background:none;border:none;color:#3b82f6;cursor:pointer;padding:2px 4px;font-size:11px;font-weight:600;line-height:1;flex-shrink:0;" title="Add to B2B form">🔧</button>';
     var _ld = new Date(l.createdAt); var dateStr = isNaN(_ld.getTime()) ? '' : _ld.toLocaleDateString('en-US', {timeZone:'America/New_York',month:'short',day:'numeric'});
     var selClass = (leadSelectMode && selectedLeadIds.has(l.id)) ? ' sel-selected' : '';
     var checkIndicator = leadSelectMode ? '<span style="width:18px;height:18px;border-radius:4px;border:2px solid ' + (selectedLeadIds.has(l.id) ? 'var(--accent)' : 'var(--border)') + ';background:' + (selectedLeadIds.has(l.id) ? 'var(--accent)' : 'transparent') + ';display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;flex-shrink:0;margin-right:8px;">' + (selectedLeadIds.has(l.id) ? '✓' : '') + '</span>' : '';
@@ -4235,7 +4268,7 @@ function renderReviewAskrPending() {
   var bNeutral = bBase + 'background:var(--surface2);border:1px solid var(--border);color:var(--text);';
   var bGreen   = bBase + 'background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#10b981;';
   var bBlue    = bBase + 'background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);color:var(--accent);';
-  var bPurple  = bBase + 'background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);color:#8b5cf6;';
+  var bPurple  = bBase + 'background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);color:#3b82f6;';
   var bOrange  = bBase + 'background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.3);color:#f97316;';
   list.innerHTML = pending.map(function(r) {
     var sms = r.smsCount || 0, email = r.emailCount || 0, call = r.callCount || 0;
@@ -4721,7 +4754,7 @@ function renderTicketsList() {
     var selClass = (ticketSelectMode && selectedTicketIds.has(t.id)) ? ' sel-selected' : '';
     var checkIndicator = ticketSelectMode ? '<span style="width:18px;height:18px;border-radius:4px;border:2px solid ' + (selectedTicketIds.has(t.id) ? 'var(--accent)' : 'var(--border)') + ';background:' + (selectedTicketIds.has(t.id) ? 'var(--accent)' : 'transparent') + ';display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;flex-shrink:0;margin-right:8px;">' + (selectedTicketIds.has(t.id) ? '✓' : '') + '</span>' : '';
     var onclickAttr = ticketSelectMode ? 'toggleTicketSelection(\'' + t.id + '\')' : 'openTicketDetail(\'' + t.id + '\')';
-    var b2bFormBtn = t.flow === 'b2b_repair' ? '<button onclick="openB2BForm(\'' + t.id + '\',event)" style="flex:1;padding:6px 0;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.35);color:#8b5cf6;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">📋 B2B Form</button>' : '';
+    var b2bFormBtn = t.flow === 'b2b_repair' ? '<button onclick="openB2BForm(\'' + t.id + '\',event)" style="flex:1;padding:6px 0;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.35);color:#3b82f6;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">📋 B2B Form</button>' : '';
     var actionRow = ticketSelectMode ? '' : '<div style="display:flex;gap:6px;margin-top:7px;" onclick="event.stopPropagation()">' + b2bFormBtn + '<button onclick="closeTicketInline(\'' + t.id + '\',event)" style="flex:1;padding:6px 0;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.35);color:#10b981;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">✓ Close</button><button onclick="cancelTicketInline(\'' + t.id + '\',event)" style="flex:1;padding:6px 0;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.3);color:#ef4444;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">✕ Cancel</button></div>';
     return '<div class="inv-item' + selClass + '" data-tid="' + t.id + '" onclick="' + onclickAttr + '" style="cursor:pointer;">' +
       '<div class="inv-item-top"><div style="display:flex;align-items:center;">' + checkIndicator + '<div><div class="inv-item-name cx-name">' + (t.name||'Unnamed') + tierPip + ' <span style="font-size:11px;color:var(--muted);">' + flowIcon + '</span></div>' +
@@ -4775,7 +4808,7 @@ function openTicketDetail(ticketId) {
   var _fIn = 'flex:1;padding:7px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:11px;font-family:inherit;cursor:pointer;font-weight:600;';
   var inStockFlowStyle = isInStock ? _fi+'background:var(--accent);color:#fff;' : _fIn;
   var soFlowStyle = (!isInStock && !isB2B) ? _fi+'background:#f59e0b;color:#fff;' : _fIn;
-  var b2bFlowStyle = isB2B ? _fi+'background:#8b5cf6;color:#fff;' : _fIn;
+  var b2bFlowStyle = isB2B ? _fi+'background:#3b82f6;color:#fff;' : _fIn;
   html += '<div style="margin-bottom:8px;"><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:5px;">FLOW</div><div style="display:flex;gap:6px;">';
   html += '<button type="button" onclick="setTicketFlow2(\'' + ticket.id + '\',\'in_stock\')" style="' + inStockFlowStyle + '">✅ In-Stock</button>';
   html += '<button type="button" onclick="setTicketFlow2(\'' + ticket.id + '\',\'special_order\')" style="' + soFlowStyle + '">📦 Special Order</button>';
@@ -4791,8 +4824,8 @@ function openTicketDetail(ticketId) {
   if (isB2B) {
     var vendorName = ticket.b2bVendor === 'skymobile' ? 'SkyMobile' : (ticket.b2bVendor === 'king' ? 'King Digital Soho' : 'Kimi Soho');
     html += '<div style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.25);border-radius:10px;padding:12px;margin-bottom:10px;">';
-    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div style="font-size:10px;color:#8b5cf6;letter-spacing:0.05em;font-weight:600;">🔧 B2B REPAIR · ' + vendorName.toUpperCase() + '</div>';
-    html += '<button onclick="openB2BForm(\'' + ticket.id + '\',event)" style="padding:4px 10px;background:#8b5cf6;border:none;color:#fff;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">📋 View Form</button></div>';
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div style="font-size:10px;color:#3b82f6;letter-spacing:0.05em;font-weight:600;">🔧 B2B REPAIR · ' + vendorName.toUpperCase() + '</div>';
+    html += '<button onclick="openB2BForm(\'' + ticket.id + '\',event)" style="padding:4px 10px;background:#3b82f6;border:none;color:#fff;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">📋 View Form</button></div>';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">';
     if (ticket.b2bImei) html += '<div><div style="color:var(--muted);font-size:10px;margin-bottom:2px;">IMEI / Serial</div><div style="font-weight:600;">' + ticket.b2bImei + '</div></div>';
     if (ticket.b2bColor) html += '<div><div style="color:var(--muted);font-size:10px;margin-bottom:2px;">Color</div><div style="font-weight:600;">' + ticket.b2bColor + '</div></div>';
@@ -4816,7 +4849,7 @@ function openTicketDetail(ticketId) {
   html += '<div style="background:var(--surface2);border-radius:8px;padding:10px 12px;margin-bottom:10px;">';
   html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
   html += '<div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;">IMEI / SERIAL #</div>';
-  html += '<button onclick="triggerImeiScan()" style="padding:3px 10px;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);color:#8b5cf6;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">📷 Scan</button>';
+  html += '<button onclick="triggerImeiScan()" style="padding:3px 10px;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);color:#3b82f6;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">📷 Scan</button>';
   html += '</div>';
   html += '<div style="display:flex;gap:6px;align-items:center;">';
   html += '<input type="text" id="ticketImeiEdit" value="' + escQ(ticket.deviceImei || '') + '" placeholder="Enter or scan…" style="' + tInStyle + '" />';
@@ -5697,7 +5730,7 @@ function shareB2BForm() {
   var ix = cx + CP, iw = cw - CP*2;
 
   // Header
-  ctx.fillStyle = '#7c3aed';
+  ctx.fillStyle = '#1d4ed8';
   ctx.font = 'bold 18px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.fillText('Repaired Collective', cx + cw/2, cy + CP + 20);
@@ -5711,7 +5744,7 @@ function shareB2BForm() {
     _b2bRRect(ctx, bx, by, 72, 20, 5);
     ctx.fillStyle = 'rgba(139,92,246,0.12)'; ctx.fill();
     ctx.strokeStyle = 'rgba(139,92,246,0.3)'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = '#8b5cf6'; ctx.font = 'bold 10.5px system-ui, sans-serif';
+    ctx.fillStyle = '#3b82f6'; ctx.font = 'bold 10.5px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('B323', bx + 36, by + 14);
   }
@@ -5773,7 +5806,7 @@ function shareB2BForm() {
   // Footer
   ctx.strokeStyle = 'rgba(139,92,246,0.2)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(ix, fy+4); ctx.lineTo(ix+iw, fy+4); ctx.stroke();
-  ctx.fillStyle = '#a78bfa'; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#60a5fa'; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('AlmaTek · B2B Repair Form', cx+cw/2, fy+20);
 
   // Export as image
@@ -5996,6 +6029,50 @@ function shareReport() {
 <div style="text-align:center;padding:8px 0 16px;font-size:10px;color:#444;letter-spacing:0.04em;" id="appVersionLine"></div>
 <script>
   (function(){var d=new Date(document.lastModified);var s='v'+d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();el('appVersionLine').textContent=s;})();
+</script>
+<!-- Claude Chat Widget -->
+<div id="claudeChatBtn" onclick="toggleClaudeChat()" title="Chat with Claude" style="position:fixed;bottom:24px;right:20px;z-index:500;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);box-shadow:0 4px 20px rgba(59,130,246,0.4),0 2px 8px rgba(0,0,0,0.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border:none;transition:transform 0.2s,box-shadow 0.2s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+</div>
+<div id="claudeChatPanel" style="position:fixed;inset:0;z-index:600;display:none;flex-direction:column;background:#0c0c0e;">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:#18181b;border-bottom:1px solid #3f3f46;flex-shrink:0;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:flex;align-items:center;justify-content:center;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <div>
+        <div style="font-size:14px;font-weight:600;color:#fafafa;">Claude</div>
+        <div style="font-size:11px;color:#71717a;">AI Assistant</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button onclick="clearClaudeChat()" title="Clear chat" style="background:none;border:1px solid #3f3f46;color:#71717a;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;font-family:inherit;">Clear</button>
+      <button onclick="toggleClaudeChat()" style="background:none;border:none;color:#71717a;font-size:22px;cursor:pointer;line-height:1;padding:0 4px;">&#x2715;</button>
+    </div>
+  </div>
+  <div id="claudeChatMsgs" style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;"></div>
+  <div id="claudeApiKeyPrompt" style="display:none;padding:16px 20px;background:#18181b;border-top:1px solid #3f3f46;">
+    <div style="font-size:13px;color:#71717a;margin-bottom:10px;">Enter your Anthropic API key to enable chat:</div>
+    <div style="display:flex;gap:8px;">
+      <input type="password" id="claudeApiKeyInput" placeholder="sk-ant-..." style="flex:1;background:#27272a;border:1px solid #3f3f46;border-radius:8px;padding:10px 14px;color:#fafafa;font-size:14px;font-family:inherit;outline:none;" onfocus="this.style.borderColor='#3b82f6'" onblur="this.style.borderColor='#3f3f46'" onkeydown="if(event.key==='Enter')saveClaudeKey()">
+      <button onclick="saveClaudeKey()" style="background:#3b82f6;border:none;color:#fff;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;">Save</button>
+    </div>
+  </div>
+  <div id="claudeChatInput" style="padding:14px 16px;background:#18181b;border-top:1px solid #3f3f46;display:flex;gap:8px;flex-shrink:0;">
+    <textarea id="claudeMsgInput" placeholder="Ask anything&#x2026;" rows="1" style="flex:1;background:#27272a;border:1px solid #3f3f46;border-radius:12px;padding:11px 14px;color:#fafafa;font-size:15px;font-family:inherit;outline:none;resize:none;line-height:1.5;max-height:120px;overflow-y:auto;" onfocus="this.style.borderColor='#3b82f6'" onblur="this.style.borderColor='#3f3f46'" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendClaudeMsg();}"></textarea>
+    <button onclick="sendClaudeMsg()" id="claudeSendBtn" style="background:#3b82f6;border:none;color:#fff;border-radius:12px;width:46px;height:46px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;align-self:flex-end;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+<script>
+var claudeChatOpen=false,claudeChatHistory=[],claudeTyping=false;
+function toggleClaudeChat(){claudeChatOpen=!claudeChatOpen;var panel=el('claudeChatPanel');if(panel)panel.style.display=claudeChatOpen?'flex':'none';if(claudeChatOpen){checkClaudeKey();var inp=el('claudeMsgInput');if(inp)setTimeout(function(){inp.focus();},100);if(claudeChatHistory.length===0)appendClaudeMsg('assistant','Hi! I\'m Claude. Ask me anything about repairs, quotes, or anything else.');}}
+function checkClaudeKey(){var key=localStorage.getItem('claudeApiKey')||'';var kp=el('claudeApiKeyPrompt'),ci=el('claudeChatInput');if(kp)kp.style.display=key?'none':'block';if(ci)ci.style.display=key?'flex':'none';}
+function saveClaudeKey(){var inp=el('claudeApiKeyInput');var key=inp?inp.value.trim():'';if(!key)return;localStorage.setItem('claudeApiKey',key);checkClaudeKey();if(inp)inp.value='';appendClaudeMsg('assistant','API key saved. What can I help with?');}
+function clearClaudeChat(){claudeChatHistory=[];var msgs=el('claudeChatMsgs');if(msgs)msgs.innerHTML='';appendClaudeMsg('assistant','Chat cleared. How can I help?');}
+function appendClaudeMsg(role,text){var msgs=el('claudeChatMsgs');if(!msgs)return;var isUser=role==='user';var div=document.createElement('div');div.style.cssText='display:flex;'+(isUser?'justify-content:flex-end;':'justify-content:flex-start;');var bubble=document.createElement('div');bubble.style.cssText='max-width:82%;padding:11px 14px;border-radius:'+(isUser?'16px 16px 4px 16px':'16px 16px 16px 4px')+';font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;'+(isUser?'background:#1d4ed8;color:#fff;':'background:#18181b;border:1px solid #3f3f46;color:#fafafa;');bubble.textContent=text;div.appendChild(bubble);msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;return bubble;}
+function sendClaudeMsg(){if(claudeTyping)return;var inp=el('claudeMsgInput');var key=localStorage.getItem('claudeApiKey')||'';if(!inp||!key){checkClaudeKey();return;}var text=inp.value.trim();if(!text)return;inp.value='';inp.style.height='auto';appendClaudeMsg('user',text);claudeChatHistory.push({role:'user',content:text});claudeTyping=true;var sendBtn=el('claudeSendBtn');if(sendBtn)sendBtn.style.opacity='0.5';var typingBubble=appendClaudeMsg('assistant','…');fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1024,system:'You are a helpful assistant for Repaired Collective, a mobile phone repair shop. Help with repair quotes, customer communication, pricing, parts, and business operations. Be concise and practical.',messages:claudeChatHistory})}).then(function(r){return r.json();}).then(function(d){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';var reply=(d.content&&d.content[0]&&d.content[0].text)?d.content[0].text:(d.error?('Error: '+d.error.message):'No response.');if(typingBubble)typingBubble.textContent=reply;claudeChatHistory.push({role:'assistant',content:reply});var msgs=el('claudeChatMsgs');if(msgs)msgs.scrollTop=msgs.scrollHeight;}).catch(function(e){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';if(typingBubble)typingBubble.textContent='Network error. Check your API key and connection.';});}
 </script>
 </body>
 </html>
