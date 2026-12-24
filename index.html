@@ -209,6 +209,14 @@
     .demo-mode .world-clock { display: none !important; }
     .demo-mode .auth-only { display: none !important; }
     .auth-mode .demo-only { display: none !important; }
+    body.auth-active .tab-bar,
+    body.auth-active header,
+    body.auth-active > .tab-content,
+    body.auth-active #claudeChatBtn,
+    body.auth-active #claudeChatPanel,
+    body.auth-active #iosBanner,
+    body.auth-active #appVersionLine,
+    body.auth-active #ticketSelectBar { display: none !important; }
     .world-clock { display:flex; gap:16px; justify-content:center; margin-top:10px; align-items:center; }
     .wc-item { display:flex; flex-direction:column; align-items:center; gap:1px; }
     .wc-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
@@ -401,7 +409,7 @@
   }
   </style>
 </head>
-<body class="demo-mode">
+<body class="demo-mode auth-active">
 <div id="bgShimmer" aria-hidden="true"></div>
 <div id="splash" aria-hidden="true"><img src="icons/line-logo-black-animated.svg" alt=""></div>
 <script>
@@ -438,7 +446,10 @@
       </div>
     </div>
   </div>
-  <button class="auth-dismiss" onclick="el('authOverlay').classList.add('hidden')">Try the Demo</button>
+  <div style="position:absolute;bottom:32px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:16px;">
+    <span id="authVersionLine" style="font-size:11px;color:rgba(255,255,255,0.2);letter-spacing:0.04em;"></span>
+    <button class="auth-dismiss" onclick="dismissAuthOverlay()">Demo Mode</button>
+  </div>
 </div>
 
 <div class="tab-bar">
@@ -494,7 +505,6 @@
     </div>
     <img src="icons/line-logo-black.svg" width="48" height="48" style="display:block;margin:0 auto 6px;border-radius:10px;" alt="AlmaTek" />
     <h1>AlmaTek</h1>
-    <div id="demoModeLabel" style="font-style:italic;font-size:13px;color:var(--muted);margin-top:2px;margin-bottom:4px;">Demo Mode</div>
     <div class="header-links" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
       <div class="hlink-dropdown" id="suppliersDropdown" style="display:none;">
         <button class="hlink" id="suppliersBtn" onclick="toggleSuppliers(event)">Parts ▾</button>
@@ -530,11 +540,6 @@
               <a href="https://brosphoneparts.com/" target="_blank" class="hlink" style="flex:1;width:auto;">Bros Phone Parts ↗</a>
               <a href="tel:+18453055854" class="hlink" style="width:auto;flex-shrink:0;">☎</a>
             </div>
-          </div>
-          <div class="demo-only">
-            <div style="display:flex;gap:4px;"><span class="hlink" style="flex:1;width:auto;">🏪 Your Shop 🗺️</span></div>
-            <div style="display:flex;gap:4px;"><span class="hlink" style="flex:1;width:auto;">📦 Parts Supplier A 🗺️</span><span class="hlink" style="width:auto;flex-shrink:0;">☎</span></div>
-            <div style="display:flex;gap:4px;"><span class="hlink" style="flex:1;width:auto;">📦 Parts Supplier B 🗺️</span><span class="hlink" style="width:auto;flex-shrink:0;">☎</span></div>
           </div>
         </div>
       </div>
@@ -3010,6 +3015,7 @@ function isAuth() { return authd; }
 var authd = !!(authPass || isOwner);
 if (authd) {
   var _ov = el('authOverlay'); if (_ov) _ov.classList.add('hidden');
+  document.body.classList.remove('auth-active');
   ['neighborhoodRow','afterHoursRow','skyMobileOrderRow'].forEach(function(id){ var e=el(id); if(e) e.classList.remove('hidden'); });
 }
 setTimeout(updateProfileBtn, 100);
@@ -3141,7 +3147,7 @@ function tryAuth() {
         _clearAuthLock();
         localStorage.setItem('almatek_pass', '_auth_'); localStorage.setItem('almatek_is_owner', 'true');
         authPass = '_auth_'; authd = true; isOwner = true; currentUser = 'Sir'; localStorage.setItem('almatek_current_user', 'Sir');
-        el('authOverlay').classList.add('hidden');
+        el('authOverlay').classList.add('hidden'); document.body.classList.remove('auth-active');
         SCREEN_PRICES = {}; loadCachedPricing();
         updateAuthBtn(); updateProfileBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
         if (AT_REVIEW_TBL && apiPass) fetchReviewAskrFromAT();
@@ -3226,7 +3232,7 @@ function onStaffLoginSuccess(pass, name, structure, data) {
   if (name) localStorage.setItem('almatek_current_user', name);
   localStorage.setItem('almatek_user_structure', currentUserStructure);
   authd = true; isOwner = false; localStorage.setItem('almatek_is_owner', 'false');
-  el('authOverlay').classList.add('hidden');
+  el('authOverlay').classList.add('hidden'); document.body.classList.remove('auth-active');
   SCREEN_PRICES = {}; loadCachedPricing();
   updateAuthBtn(); updateProfileBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
   if (AT_REVIEW_TBL && apiPass) fetchReviewAskrFromAT();
@@ -6184,7 +6190,7 @@ function shareReport() {
 </div>
 <div style="text-align:center;padding:8px 0 16px;font-size:10px;color:#444;letter-spacing:0.04em;" id="appVersionLine"></div>
 <script>
-  (function(){var d=new Date(document.lastModified);var s='v'+d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();el('appVersionLine').textContent=s;})();
+  (function(){var d=new Date(document.lastModified);var s='v'+d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();el('appVersionLine').textContent=s;var av=el('authVersionLine');if(av)av.textContent=s;})();
 </script>
 <!-- Claude Chat Widget -->
 <div id="claudeChatBtn" onclick="toggleClaudeChat()" title="Chat with Claude" style="position:fixed;bottom:24px;right:20px;z-index:500;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);box-shadow:0 4px 20px rgba(59,130,246,0.4),0 2px 8px rgba(0,0,0,0.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border:none;transition:transform 0.2s,box-shadow 0.2s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
@@ -6280,6 +6286,10 @@ function buildClaudePricingContext(){
   return'\n\n'+lines.join('\n');
 }
 // ── Profile dropdown ──────────────────────────────────────────
+function dismissAuthOverlay() {
+  var ov = el('authOverlay'); if (ov) ov.classList.add('hidden');
+  document.body.classList.remove('auth-active');
+}
 function toggleProfileDropdown(e) {
   if(e)e.stopPropagation();
   var d=el('profileDropdown');
