@@ -209,14 +209,7 @@
     .demo-mode .world-clock { display: none !important; }
     .demo-mode .auth-only { display: none !important; }
     .auth-mode .demo-only { display: none !important; }
-    body.auth-active .tab-bar,
-    body.auth-active header,
-    body.auth-active > .tab-content,
-    body.auth-active #claudeChatBtn,
-    body.auth-active #claudeChatPanel,
-    body.auth-active #iosBanner,
-    body.auth-active #appVersionLine,
-    body.auth-active #ticketSelectBar { display: none !important; }
+    body.auth-active > *:not(#authOverlay):not(#bgShimmer):not(#splash) { display: none !important; }
     .world-clock { display:flex; gap:16px; justify-content:center; margin-top:10px; align-items:center; }
     .wc-item { display:flex; flex-direction:column; align-items:center; gap:1px; }
     .wc-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
