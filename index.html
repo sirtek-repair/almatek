@@ -209,7 +209,6 @@
     .demo-mode .world-clock { display: none !important; }
     .demo-mode .auth-only { display: none !important; }
     .auth-mode .demo-only { display: none !important; }
-    #appShell { display: none; }
     .world-clock { display:flex; gap:16px; justify-content:center; margin-top:10px; align-items:center; }
     .wc-item { display:flex; flex-direction:column; align-items:center; gap:1px; }
     .wc-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
@@ -3010,7 +3009,7 @@ var authd = !!(authPass || isOwner);
 if (authd) {
   var _ov = el('authOverlay'); if (_ov) _ov.classList.add('hidden');
   document.body.classList.remove('auth-active');
-  var _shell = el('appShell'); if (_shell) _shell.style.display = '';
+  var _shell = el('appShell'); if (_shell) _shell.style.display = 'block';
   ['neighborhoodRow','afterHoursRow','skyMobileOrderRow'].forEach(function(id){ var e=el(id); if(e) e.classList.remove('hidden'); });
 }
 setTimeout(updateProfileBtn, 100);
@@ -3143,7 +3142,7 @@ function tryAuth() {
         localStorage.setItem('almatek_pass', '_auth_'); localStorage.setItem('almatek_is_owner', 'true');
         authPass = '_auth_'; authd = true; isOwner = true; currentUser = 'Sir'; localStorage.setItem('almatek_current_user', 'Sir');
         el('authOverlay').classList.add('hidden'); document.body.classList.remove('auth-active');
-        var _s=el('appShell'); if(_s)_s.style.display='';
+        var _s=el('appShell'); if(_s)_s.style.display='block';
         SCREEN_PRICES = {}; loadCachedPricing();
         updateAuthBtn(); updateProfileBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
         if (AT_REVIEW_TBL && apiPass) fetchReviewAskrFromAT();
@@ -3229,7 +3228,7 @@ function onStaffLoginSuccess(pass, name, structure, data) {
   localStorage.setItem('almatek_user_structure', currentUserStructure);
   authd = true; isOwner = false; localStorage.setItem('almatek_is_owner', 'false');
   el('authOverlay').classList.add('hidden'); document.body.classList.remove('auth-active');
-  var _s=el('appShell'); if(_s)_s.style.display='';
+  var _s=el('appShell'); if(_s)_s.style.display='block';
   SCREEN_PRICES = {}; loadCachedPricing();
   updateAuthBtn(); updateProfileBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
   if (AT_REVIEW_TBL && apiPass) fetchReviewAskrFromAT();
@@ -6286,7 +6285,7 @@ function buildClaudePricingContext(){
 function dismissAuthOverlay() {
   var ov = el('authOverlay'); if (ov) ov.classList.add('hidden');
   document.body.classList.remove('auth-active');
-  var shell = el('appShell'); if (shell) shell.style.display = '';
+  var shell = el('appShell'); if (shell) shell.style.display = 'block';
 }
 function toggleProfileDropdown(e) {
   if(e)e.stopPropagation();
