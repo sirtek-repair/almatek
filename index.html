@@ -649,6 +649,9 @@
       </div>
       <label class="field-label" for="partCost" id="partCostLabel">Part Cost</label>
       <input type="number" id="partCost" placeholder="$0" min="0" step="1" oninput="onCost1Change()" />
+      <div id="skyPricingRefBtn" class="hidden" style="margin-top:8px;">
+        <button onclick="openSkyPricingImg()" style="display:inline-flex;align-items:center;gap:5px;padding:7px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--muted);cursor:pointer;font-family:inherit;">📷 SkyMobile price list</button>
+      </div>
       <p class="hint">Round up to whole dollar</p>
     </div>
   </div>
@@ -1124,6 +1127,13 @@
 </div>
 
 <!-- B2B Intake Form Modal -->
+<!-- SkyMobile pricing image lightbox -->
+<div id="skyImgLightbox" class="chpass-overlay hidden" style="z-index:1200;padding:20px;" onclick="el('skyImgLightbox').classList.add('hidden')">
+  <div style="position:relative;max-width:640px;width:100%;" onclick="event.stopPropagation()">
+    <img id="skyImgLightboxEl" src="" style="width:100%;border-radius:12px;display:block;box-shadow:0 24px 60px rgba(0,0,0,0.6);" />
+    <button onclick="el('skyImgLightbox').classList.add('hidden')" style="position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:50%;background:#27272a;border:1px solid var(--border);color:var(--text);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;">✕</button>
+  </div>
+</div>
 <div id="b2bFormModal" class="chpass-overlay hidden" style="z-index:1100;" onclick="closeB2BForm()">
   <div class="chpass-box" onclick="event.stopPropagation()" style="max-width:420px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
@@ -1420,10 +1430,21 @@
         <div style="flex:1;"><div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Uber/Courier Both Ways $</div><input type="number" id="b2bKimiTransit" min="0" step="1" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" /></div>
       </div>
       <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;">SkyMobile</div>
-      <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
         <div style="flex:1;"><div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Part/B2B Cost Markup</div><input type="number" id="b2bSkyMarkup" min="0" max="200" step="1" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" /></div>
         <div style="flex:1;"><div style="font-size:11px;color:var(--muted);margin-bottom:3px;">RC Profit</div><input type="number" id="b2bSkyLabor" min="0" step="1" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" /></div>
         <div style="flex:1;"><div style="font-size:11px;color:var(--muted);margin-bottom:3px;">Uber/Courier Both Ways $</div><input type="number" id="b2bSkyTransit" min="0" step="1" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" /></div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">Price List Photo</div>
+        <label style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:12px;color:var(--muted);">
+          📷 Upload Photo
+          <input type="file" accept="image/*" style="display:none;" onchange="onSkyImgUpload(this)">
+        </label>
+        <div id="skyImgPreviewWrap" style="display:none;margin-top:8px;position:relative;">
+          <img id="skyImgPreviewEl" src="" style="width:100%;max-height:180px;object-fit:contain;border-radius:8px;border:1px solid var(--border);" />
+          <button onclick="clearSkyImg()" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.65);border:none;color:#fff;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit;">Remove</button>
+        </div>
       </div>
       <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;">King Digital Soho</div>
       <div style="display:flex;gap:8px;margin-bottom:14px;">
@@ -1829,6 +1850,8 @@ function onRepairChange() {
     var _lbl = el('partCostLabel');
     if (_lbl) _lbl.textContent = (type1 === 'kimi' || type1 === 'skymobile' || type1 === 'king') ? 'Part/B2B Cost' : 'Part Cost';
     if (type1 === 'battery') { el('battSubRow1').classList.remove('hidden'); }
+    var _spb = el('skyPricingRefBtn');
+    if (_spb) { if (type1 === 'skymobile') _spb.classList.remove('hidden'); else _spb.classList.add('hidden'); }
   }
 }
 
@@ -3257,6 +3280,30 @@ function toggleSuppliers2(e) { e.stopPropagation(); e.preventDefault(); var m = 
 function toggleContacts(e) { e.stopPropagation(); e.preventDefault(); var m = el('contactsMenu'); var open = !m.classList.contains('hidden'); closeAllMenus(); if (!open) m.classList.remove('hidden'); }
 function toggleContacts3(e) { e.stopPropagation(); e.preventDefault(); var m = el('contactsMenu3'); var open = !m.classList.contains('hidden'); closeAllMenus(); if (!open) m.classList.remove('hidden'); }
 function copyContact(btn, addr) { navigator.clipboard?.writeText(addr).then(function() { var orig = btn.textContent; btn.textContent = '✓ Copied!'; setTimeout(function() { btn.textContent = orig; }, 1800); }); }
+
+// ── SkyMobile pricing image ───────────────────────────────────
+var SKY_IMG_KEY = 'almatek_skymobile_img';
+function onSkyImgUpload(input) {
+  var file = input.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) { localStorage.setItem(SKY_IMG_KEY, e.target.result); _renderSkyImg(e.target.result); };
+  reader.readAsDataURL(file);
+}
+function clearSkyImg() { localStorage.removeItem(SKY_IMG_KEY); _renderSkyImg(null); }
+function _renderSkyImg(data) {
+  var wrap = el('skyImgPreviewWrap'), img = el('skyImgPreviewEl');
+  if (!wrap) return;
+  if (data) { img.src = data; wrap.style.display = 'block'; } else { img.src = ''; wrap.style.display = 'none'; }
+}
+function loadSkyImgPreview() { _renderSkyImg(localStorage.getItem(SKY_IMG_KEY)); }
+function openSkyPricingImg() {
+  var data = localStorage.getItem(SKY_IMG_KEY);
+  if (!data) { showToast('No price list photo saved — upload one in Settings'); return; }
+  var lb = el('skyImgLightbox'), img = el('skyImgLightboxEl');
+  if (!lb || !img) return;
+  img.src = data; lb.classList.remove('hidden');
+}
+// ── End SkyMobile pricing image ───────────────────────────────
 document.addEventListener('click', closeAllMenus);
 document.addEventListener('touchstart', function(e) { if (!e.target.closest('.hlink-dropdown')) closeAllMenus(); }, { passive: true });
 
@@ -5435,7 +5482,7 @@ function openSettingsTab() {
   var chp = el('settingsChangePassSection'); if (chp) chp.style.display = (authd && !isOwner) ? 'block' : 'none';
   var cu = el('settingsCurrentUser'); if (cu) cu.textContent = currentUser ? (currentUser + (isOwner ? ' (Owner)' : ' (Staff)')) : (isOwner ? 'Owner' : 'Staff');
   var rtbl = el('settingsReviewTbl'); if (rtbl) rtbl.value = AT_REVIEW_TBL || '';
-  var b2bSec = el('settingsB2bSection'); if (b2bSec) { b2bSec.classList.toggle('hidden', !isOwner); if (isOwner) loadB2bPricingInputs(); }
+  var b2bSec = el('settingsB2bSection'); if (b2bSec) { b2bSec.classList.toggle('hidden', !isOwner); if (isOwner) { loadB2bPricingInputs(); loadSkyImgPreview(); } }
 }
 function loadB2bPricingInputs() {
   el('rpMarkup').value         = MARKUP_PCT;
