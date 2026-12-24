@@ -3014,15 +3014,21 @@ if (authd) {
 }
 setTimeout(updateProfileBtn, 100);
 
+function showSignInScreen() {
+  var shell = el('appShell'); if (shell) shell.style.display = 'none';
+  var ov = el('authOverlay'); if (ov) ov.classList.remove('hidden');
+  el('authInput').value = ''; el('authError').textContent = '';
+  setTimeout(function() { var i = el('authInput'); if (i) i.focus(); }, 100);
+}
 function onAuthBtnClick() {
   if (authd) {
     if (confirm('Log out?')) {
       localStorage.removeItem('almatek_pass'); localStorage.removeItem('almatek_current_user'); localStorage.removeItem('almatek_is_owner'); localStorage.removeItem('almatek_user_structure');
       authPass = ''; authd = false; isOwner = false; currentUser = ''; currentUserStructure = 'standard';
       updateAuthBtn(); updateProfileBtn();
-      switchTab('quote');
+      showSignInScreen();
     }
-  } else { el('authInput').value = ''; el('authError').textContent = ''; el('authOverlay').classList.remove('hidden'); setTimeout(function() { el('authInput').focus(); }, 100); }
+  } else { showSignInScreen(); }
 }
 
 function toggleAuthSetup() {
