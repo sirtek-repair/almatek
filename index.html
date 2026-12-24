@@ -3146,6 +3146,7 @@ function tryAuth() {
         SCREEN_PRICES = {}; loadCachedPricing();
         updateAuthBtn(); updateProfileBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
         if (AT_REVIEW_TBL && apiPass) fetchReviewAskrFromAT();
+        setTimeout(fetchSkyImgFromServer, 800);
         if (USERS_SCRIPT_URL) {
           sheetsCall({ action: 'getConfig' }).then(function(cfg) {
             if (cfg && cfg.ok) applyLoginConfig(cfg);
@@ -3230,6 +3231,7 @@ function onStaffLoginSuccess(pass, name, structure, data) {
   SCREEN_PRICES = {}; loadCachedPricing();
   updateAuthBtn(); updateProfileBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
   if (AT_REVIEW_TBL && apiPass) fetchReviewAskrFromAT();
+  setTimeout(fetchSkyImgFromServer, 800);
   if (!apiPass && USERS_SCRIPT_URL) {
     sheetsCall({ action: 'getConfig' }).then(function(cfg) {
       if (cfg && cfg.ok) applyLoginConfig(cfg);
@@ -3281,27 +3283,72 @@ function toggleContacts(e) { e.stopPropagation(); e.preventDefault(); var m = el
 function toggleContacts3(e) { e.stopPropagation(); e.preventDefault(); var m = el('contactsMenu3'); var open = !m.classList.contains('hidden'); closeAllMenus(); if (!open) m.classList.remove('hidden'); }
 function copyContact(btn, addr) { navigator.clipboard?.writeText(addr).then(function() { var orig = btn.textContent; btn.textContent = '✓ Copied!'; setTimeout(function() { btn.textContent = orig; }, 1800); }); }
 
-// ── SkyMobile pricing image ───────────────────────────────────
+// ── SkyMobile pricing image (team-shared via worker settings store) ──
 var SKY_IMG_KEY = 'almatek_skymobile_img';
+var SKY_IMG_WORKER_KEY = 'skymobile-img';
 function onSkyImgUpload(input) {
   var file = input.files[0]; if (!file) return;
+  var errEl = el('b2bPricingErr');
+  if (errEl) { errEl.style.color = 'var(--muted)'; errEl.textContent = 'Compressing…'; }
+  var img = new Image();
   var reader = new FileReader();
-  reader.onload = function(e) { localStorage.setItem(SKY_IMG_KEY, e.target.result); _renderSkyImg(e.target.result); };
+  reader.onload = function(e) {
+    img.onload = function() {
+      var MAX = 1200;
+      var w = img.width, h = img.height;
+      if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; }
+      var canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      var compressed = canvas.toDataURL('image/jpeg', 0.72);
+      localStorage.setItem(SKY_IMG_KEY, compressed);
+      _renderSkyImg(compressed);
+      _saveSkyImgToServer(compressed);
+    };
+    img.src = e.target.result;
+  };
   reader.readAsDataURL(file);
 }
-function clearSkyImg() { localStorage.removeItem(SKY_IMG_KEY); _renderSkyImg(null); }
+function _saveSkyImgToServer(data) {
+  var errEl = el('b2bPricingErr');
+  if (!apiPass) { if (errEl) { errEl.style.color = '#f59e0b'; errEl.textContent = 'Saved locally only (connect Airtable to share with team)'; } return; }
+  if (errEl) { errEl.style.color = 'var(--muted)'; errEl.textContent = 'Syncing to team…'; }
+  atFetch(AT_BASE + '/settings/' + SKY_IMG_WORKER_KEY, { method: 'PUT', body: JSON.stringify({ img: data }) })
+    .then(function(r) {
+      if (errEl) {
+        if (r && !r.error) { errEl.style.color = 'var(--green)'; errEl.textContent = 'Price list shared with team ✓'; }
+        else { errEl.style.color = '#f59e0b'; errEl.textContent = 'Saved locally — sync failed'; }
+        setTimeout(function(){ if(errEl) errEl.textContent = ''; }, 3000);
+      }
+    }).catch(function() {
+      if (errEl) { errEl.style.color = '#f59e0b'; errEl.textContent = 'Saved locally — no network'; setTimeout(function(){ if(errEl) errEl.textContent = ''; }, 3000); }
+    });
+}
+function clearSkyImg() {
+  localStorage.removeItem(SKY_IMG_KEY); _renderSkyImg(null);
+  if (apiPass) atFetch(AT_BASE + '/settings/' + SKY_IMG_WORKER_KEY, { method: 'PUT', body: JSON.stringify({ img: null }) }).catch(function(){});
+}
 function _renderSkyImg(data) {
-  var wrap = el('skyImgPreviewWrap'), img = el('skyImgPreviewEl');
+  var wrap = el('skyImgPreviewWrap'), imgEl = el('skyImgPreviewEl');
   if (!wrap) return;
-  if (data) { img.src = data; wrap.style.display = 'block'; } else { img.src = ''; wrap.style.display = 'none'; }
+  if (data) { imgEl.src = data; wrap.style.display = 'block'; } else { imgEl.src = ''; wrap.style.display = 'none'; }
 }
 function loadSkyImgPreview() { _renderSkyImg(localStorage.getItem(SKY_IMG_KEY)); }
+function fetchSkyImgFromServer() {
+  if (!apiPass) return;
+  atFetch(AT_BASE + '/settings/' + SKY_IMG_WORKER_KEY).then(function(r) {
+    if (r && r.value && r.value.img) {
+      localStorage.setItem(SKY_IMG_KEY, r.value.img);
+      _renderSkyImg(r.value.img);
+    }
+  }).catch(function(){});
+}
 function openSkyPricingImg() {
   var data = localStorage.getItem(SKY_IMG_KEY);
-  if (!data) { showToast('No price list photo saved — upload one in Settings'); return; }
-  var lb = el('skyImgLightbox'), img = el('skyImgLightboxEl');
-  if (!lb || !img) return;
-  img.src = data; lb.classList.remove('hidden');
+  if (!data) { showToast('No price list photo saved — owner uploads one in Settings'); return; }
+  var lb = el('skyImgLightbox'), imgEl = el('skyImgLightboxEl');
+  if (!lb || !imgEl) return;
+  imgEl.src = data; lb.classList.remove('hidden');
 }
 // ── End SkyMobile pricing image ───────────────────────────────
 document.addEventListener('click', closeAllMenus);
