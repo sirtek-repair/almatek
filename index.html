@@ -10,9 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
   <title>AlmaTek</title>
-  <link rel="icon" href="icons/line-logo-black.svg">
-  <link rel="apple-touch-icon" href="icons/line-logo-black.svg">
-  <link rel="manifest" href="manifest.webmanifest?v=2">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest?v=3">
   <meta name="theme-color" content="#0c0c0e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="AlmaTek">
@@ -479,6 +480,10 @@
           <div style="font-size:13px;font-weight:600;color:var(--text)" id="pdropUserName"></div>
           <div style="font-size:11px;color:var(--muted);margin-top:2px;">Team Member</div>
         </div>
+        <a class="pdrop-item" href="https://repairedcollective.com" target="_blank" rel="noopener" onclick="closeProfileDropdown()"><span class="pdrop-icon">🌐</span> repairedcollective.com</a>
+        <button class="pdrop-item" onclick="copyContact(this,'1048 Bedford Ave, Brooklyn NY, 11205');closeProfileDropdown()"><span class="pdrop-icon">📋</span> Copy Address</button>
+        <button class="pdrop-item" onclick="openCalc();closeProfileDropdown()"><span class="pdrop-icon">🧮</span> Calculator</button>
+        <div class="pdrop-sep"></div>
         <button class="pdrop-item auth-only" id="pdropReviewBedstuy" onclick="onReviewClick(this,'bedstuy');closeProfileDropdown()"><span class="pdrop-icon">⭐</span> BedStuy Review Link</button>
         <button class="pdrop-item auth-only" id="pdropReviewDumbo" onclick="onReviewClick(this,'dumbo');closeProfileDropdown()"><span class="pdrop-icon">⭐</span> Dumbo Review Link</button>
         <div class="pdrop-sep auth-only"></div>
@@ -533,13 +538,7 @@
           </div>
         </div>
       </div>
-      <a href="https://repairedcollective.com" target="_blank" rel="noopener" class="hlink" style="font-size:12px;text-decoration:none;" title="Open Repaired Collective website">repairedcollective.com ↗</a>
-      <button class="hlink" onclick="copyContact(this,'1048 Bedford Ave, Brooklyn NY, 11205')" title="Copy shop address">📋 Address</button>
       <span class="hlink" id="supplierDemo" style="display:none;">your part supplier</span>
-      <button class="calc-btn" onclick="openCalc()" title="Open calculator">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="11" y2="14"/><line x1="8" y1="18" x2="11" y2="18"/></svg>
-        Calc
-      </button>
     </div>
   </header>
 
@@ -6215,6 +6214,9 @@ function shareReport() {
       <div style="font-size:12px;color:#71717a;line-height:1.5;">Saved permanently. Included in every message — add pricing for services not in your sheet, preferred quote formats, anything Claude should always know.</div>
     </div>
     <textarea id="claudeCustomInstructions" placeholder="e.g. Battery replacement is $89 for most iPhones. Always include warranty in quotes. Format quotes with model, service, and total on separate lines…" style="flex:1;margin:0 16px;background:#27272a;border:1px solid #3f3f46;border-radius:12px;padding:14px;color:#fafafa;font-size:14px;font-family:inherit;outline:none;resize:none;line-height:1.6;" onfocus="this.style.borderColor='#3b82f6'" onblur="this.style.borderColor='#3f3f46'"></textarea>
+    <div style="padding:8px 16px 0;flex-shrink:0;">
+      <button onclick="openSkyPricingImg()" style="display:inline-flex;align-items:center;gap:5px;padding:7px 12px;background:#27272a;border:1px solid #3f3f46;border-radius:8px;font-size:12px;color:#71717a;cursor:pointer;font-family:inherit;">📷 SkyMobile parts price</button>
+    </div>
     <div style="padding:12px 16px;display:flex;gap:8px;flex-shrink:0;">
       <button onclick="saveClaudeInstructions()" style="flex:1;background:#3b82f6;border:none;color:#fff;border-radius:10px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Save Instructions</button>
       <button onclick="toggleClaudeInstructions()" style="background:none;border:1px solid #3f3f46;color:#71717a;border-radius:10px;padding:12px 16px;font-size:14px;cursor:pointer;font-family:inherit;">Back</button>
