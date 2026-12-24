@@ -239,16 +239,17 @@
     .hidden { display: none !important; }
     .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
     
-    .auth-overlay { position: fixed; inset: 0; background: rgba(5,5,8,0.92); z-index: 1000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
-    .auth-box { background: linear-gradient(145deg, #1a1a1f, #111115); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; padding: 44px 32px 36px; max-width: 340px; width: 92%; text-align: center; box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(59,130,246,0.1); }
-    .auth-box h2 { font-size: 24px; font-weight: 300; margin-bottom: 6px; letter-spacing: 0.01em; }
-    .auth-box p { color: var(--muted); font-size: 13px; margin-bottom: 24px; line-height: 1.5; }
-    .auth-box input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px 16px; color: var(--text); font-size: 16px; font-family: inherit; outline: none; text-align: center; letter-spacing: 0.15em; margin-bottom: 14px; transition: border-color 0.15s; }
+    .auth-overlay { position: fixed; inset: 0; background: #0a0a0d; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+    .auth-overlay.hidden { display: none; }
+    .auth-box { width: 100%; max-width: 320px; text-align: center; }
+    .auth-box h2 { font-size: 13px; font-weight: 400; letter-spacing: 0.22em; color: var(--muted); text-transform: uppercase; margin-bottom: 32px; }
+    .auth-box input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px 16px; color: var(--text); font-size: 16px; font-family: inherit; outline: none; text-align: center; letter-spacing: 0.18em; margin-bottom: 12px; transition: border-color 0.15s; box-sizing: border-box; }
     .auth-box input:focus { border-color: var(--accent); background: rgba(59,130,246,0.06); }
-    .auth-box .auth-submit { width: 100%; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer; border: none; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; letter-spacing: 0.03em; box-shadow: 0 4px 16px rgba(59,130,246,0.35); transition: opacity 0.15s; }
-    .auth-box .auth-submit:active { opacity: 0.85; }
-    .auth-error { color: #ef4444; font-size: 13px; margin-top: 8px; min-height: 18px; }
-    .auth-dismiss { background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; margin-top: 16px; font-family: inherit; opacity: 0.6; letter-spacing: 0.03em; display: block; }
+    .auth-box .auth-submit { width: 100%; padding: 15px; border-radius: 12px; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer; border: none; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; letter-spacing: 0.04em; box-shadow: 0 4px 20px rgba(59,130,246,0.4); transition: opacity 0.15s; }
+    .auth-box .auth-submit:active { opacity: 0.82; }
+    .auth-error { color: #ef4444; font-size: 12px; margin-top: 10px; min-height: 18px; letter-spacing: 0.02em; }
+    .auth-dismiss { position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%); background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; font-family: inherit; letter-spacing: 0.04em; white-space: nowrap; padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); transition: border-color 0.15s, color 0.15s; }
+    .auth-dismiss:hover { color: var(--text); border-color: rgba(255,255,255,0.18); }
     /* ── Profile button & dropdown ── */
     #profileBtn { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px 6px 6px; cursor: pointer; font-family: inherit; transition: border-color 0.15s; z-index: 10; }
     #profileBtn:hover { border-color: #52525b; }
@@ -419,16 +420,14 @@
     <button onclick="dismissInstallBanner()" style="background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;padding:0 4px;line-height:1;flex-shrink:0;">×</button>
   </div>
 </div>
-<!-- Auth Modal -->
-<div id="authOverlay" class="auth-overlay hidden">
+<!-- Login Page -->
+<div id="authOverlay" class="auth-overlay">
   <div class="auth-box">
-    <img src="icons/line-logo-black-animated.svg" width="64" height="64" style="display:block;margin:0 auto 16px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.08);" alt="AlmaTek" />
-    <h2><span class="brand" style="font-weight:200;letter-spacing:0.08em;">ALMATEK</span></h2>
-    <p style="font-size:12px;letter-spacing:0.04em;text-transform:lowercase;">sign in to continue</p>
-    <input type="password" id="authInput" placeholder="Password" onkeydown="if(event.key==='Enter') tryAuth()" autocomplete="off" />
-    <button class="auth-submit" onclick="tryAuth()">Unlock</button>
+    <img src="icons/line-logo-black-animated.svg" width="88" height="88" style="display:block;margin:0 auto 20px;border-radius:22px;" alt="AlmaTek" />
+    <h2>AlmaTek</h2>
+    <input type="password" id="authInput" placeholder="Enter your code" onkeydown="if(event.key==='Enter') tryAuth()" autocomplete="off" />
+    <button class="auth-submit" onclick="tryAuth()">Sign In</button>
     <div class="auth-error" id="authError"></div>
-    <button class="auth-dismiss" onclick="el('authOverlay').classList.add('hidden')">Continue in Demo Mode</button>
     <button class="auth-setup-toggle" onclick="toggleAuthSetup()">⚙ script link</button>
     <div id="authSetupBox" class="auth-setup-box hidden">
       <input type="url" id="authSetupUrl" placeholder="Paste link" autocomplete="off" style="width:100%;box-sizing:border-box;" />
@@ -438,6 +437,7 @@
       </div>
     </div>
   </div>
+  <button class="auth-dismiss" onclick="el('authOverlay').classList.add('hidden')">Try the Demo</button>
 </div>
 
 <div class="tab-bar">
@@ -2986,7 +2986,10 @@ function haversineMiles(lat1, lon1, lat2, lon2) {
 
 function isAuth() { return authd; }
 var authd = !!(authPass || isOwner);
-if (authd) { ['neighborhoodRow','afterHoursRow','skyMobileOrderRow'].forEach(function(id){ var e=el(id); if(e) e.classList.remove('hidden'); }); }
+if (authd) {
+  var _ov = el('authOverlay'); if (_ov) _ov.classList.add('hidden');
+  ['neighborhoodRow','afterHoursRow','skyMobileOrderRow'].forEach(function(id){ var e=el(id); if(e) e.classList.remove('hidden'); });
+}
 setTimeout(updateProfileBtn, 100);
 
 function onAuthBtnClick() {
