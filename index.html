@@ -209,7 +209,7 @@
     .demo-mode .world-clock { display: none !important; }
     .demo-mode .auth-only { display: none !important; }
     .auth-mode .demo-only { display: none !important; }
-    body.auth-active > *:not(#authOverlay):not(#bgShimmer):not(#splash) { display: none !important; }
+    #appShell { display: none; }
     .world-clock { display:flex; gap:16px; justify-content:center; margin-top:10px; align-items:center; }
     .wc-item { display:flex; flex-direction:column; align-items:center; gap:1px; }
     .wc-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
@@ -444,6 +444,7 @@
     <button class="auth-dismiss" onclick="dismissAuthOverlay()">Demo Mode</button>
   </div>
 </div>
+<div id="appShell" style="display:none;">
 
 <div class="tab-bar">
   <button class="tab-btn active" id="tabQuoteBtn" onclick="switchTab('quote')"><span class="brand">AlmaTek</span></button>
@@ -3009,6 +3010,7 @@ var authd = !!(authPass || isOwner);
 if (authd) {
   var _ov = el('authOverlay'); if (_ov) _ov.classList.add('hidden');
   document.body.classList.remove('auth-active');
+  var _shell = el('appShell'); if (_shell) _shell.style.display = '';
   ['neighborhoodRow','afterHoursRow','skyMobileOrderRow'].forEach(function(id){ var e=el(id); if(e) e.classList.remove('hidden'); });
 }
 setTimeout(updateProfileBtn, 100);
@@ -3141,6 +3143,7 @@ function tryAuth() {
         localStorage.setItem('almatek_pass', '_auth_'); localStorage.setItem('almatek_is_owner', 'true');
         authPass = '_auth_'; authd = true; isOwner = true; currentUser = 'Sir'; localStorage.setItem('almatek_current_user', 'Sir');
         el('authOverlay').classList.add('hidden'); document.body.classList.remove('auth-active');
+        var _s=el('appShell'); if(_s)_s.style.display='';
         SCREEN_PRICES = {}; loadCachedPricing();
         updateAuthBtn(); updateProfileBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
         if (AT_REVIEW_TBL && apiPass) fetchReviewAskrFromAT();
@@ -3226,6 +3229,7 @@ function onStaffLoginSuccess(pass, name, structure, data) {
   localStorage.setItem('almatek_user_structure', currentUserStructure);
   authd = true; isOwner = false; localStorage.setItem('almatek_is_owner', 'false');
   el('authOverlay').classList.add('hidden'); document.body.classList.remove('auth-active');
+  var _s=el('appShell'); if(_s)_s.style.display='';
   SCREEN_PRICES = {}; loadCachedPricing();
   updateAuthBtn(); updateProfileBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
   if (AT_REVIEW_TBL && apiPass) fetchReviewAskrFromAT();
@@ -6282,6 +6286,7 @@ function buildClaudePricingContext(){
 function dismissAuthOverlay() {
   var ov = el('authOverlay'); if (ov) ov.classList.add('hidden');
   document.body.classList.remove('auth-active');
+  var shell = el('appShell'); if (shell) shell.style.display = '';
 }
 function toggleProfileDropdown(e) {
   if(e)e.stopPropagation();
@@ -6318,5 +6323,6 @@ function updateProfileBtn() {
 function sendClaudeMsg(){if(claudeTyping)return;var inp=el('claudeMsgInput');var key=localStorage.getItem('claudeApiKey')||'';if(!inp||!key){checkClaudeKey();return;}var text=inp.value.trim();if(!text)return;inp.value='';inp.style.height='auto';appendClaudeMsg('user',text);claudeChatHistory.push({role:'user',content:text});saveClaudeChatHistory();claudeTyping=true;var sendBtn=el('claudeSendBtn');if(sendBtn)sendBtn.style.opacity='0.5';var typingBubble=appendClaudeMsg('assistant','…');var customInstr=localStorage.getItem('claudeCustomInstructions')||'';
 var sysPrompt='You are a helpful assistant for Repaired Collective, a mobile phone repair shop in NYC. Help with repair quotes, customer communication, pricing, parts, and business operations. Be concise and practical. When quoting, use the exact customer prices from the pricing data.'+(customInstr?'\n\nOWNER INSTRUCTIONS (always follow these):\n'+customInstr:'')+buildClaudePricingContext();fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1024,system:sysPrompt,messages:claudeChatHistory})}).then(function(r){return r.json();}).then(function(d){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';var reply=(d.content&&d.content[0]&&d.content[0].text)?d.content[0].text:(d.error?('Error: '+d.error.message):'No response.');if(typingBubble)typingBubble.textContent=reply;claudeChatHistory.push({role:'assistant',content:reply});saveClaudeChatHistory();var msgs=el('claudeChatMsgs');if(msgs)msgs.scrollTop=msgs.scrollHeight;}).catch(function(e){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';if(typingBubble)typingBubble.textContent='Network error. Check your API key and connection.';});}
 </script>
+</div><!-- /appShell -->
 </body>
 </html>
