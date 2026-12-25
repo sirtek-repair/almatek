@@ -4,7 +4,7 @@ export default {
 
     const cors = {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, X-Auth',
     };
 
@@ -84,6 +84,72 @@ export default {
     const table = TABLE_MAP[tableId] || 'review_askr'; // unknown tbl* → review_askr
 
     const method = request.method;
+
+    // ════════════════════════════════════════════════════════════════
+    // SKYMOBILE PRICE PHOTOS — image files in storage bucket "skymobile-prices",
+    // one row per upload in public.skymobile_prices (newest = current price list)
+    //   POST {base}/skymobile         { img: "data:image/jpeg;base64,...", by }  → save a new photo
+    //   GET  {base}/skymobile/latest  → { url, created_at, uploaded_by }
+    //   GET  {base}/skymobile         → last 60 uploads
+    //   DELETE {base}/skymobile/{id}  → delete one photo (file + row)
+    // ════════════════════════════════════════════════════════════════
+    if (tableId === 'skymobile') {
+      const BUCKET = 'skymobile-prices', YEAR = 365 * 24 * 3600;
+      const sign = async (path) => {
+        const r = await fetch(`${SB}/storage/v1/object/sign/${BUCKET}/${path}`, { method: 'POST', headers: BASE_H, body: JSON.stringify({ expiresIn: YEAR }) });
+        const d = await r.json().catch(() => ({}));
+        const rel = d.signedURL || d.signedUrl;
+        return rel ? { url: `${SB}/storage/v1${rel.startsWith('/') ? rel : '/' + rel}`, url_expires_at: new Date(Date.now() + YEAR * 1000).toISOString() } : null;
+      };
+      if (method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        const m = /^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i.exec(body.img || '');
+        if (!m) return json({ error: 'img must be an image data URL' }, 400);
+        const type = m[1].toLowerCase(), ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
+        const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+        if (bin.length > 10 * 1024 * 1024) return json({ error: 'photo too large' }, 413);
+        const ny = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+        const p2 = n => String(n).padStart(2, '0');
+        const stamp = `${ny.getFullYear()}-${p2(ny.getMonth() + 1)}-${p2(ny.getDate())}_${p2(ny.getHours())}${p2(ny.getMinutes())}${p2(ny.getSeconds())}`;
+        const path = `${ny.getFullYear()}/${stamp}.${ext}`;
+        const up = await fetch(`${SB}/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', headers: { 'Authorization': `Bearer ${SK}`, 'apikey': SK, 'Content-Type': type, 'x-upsert': 'true' }, body: bin });
+        if (!up.ok) return json({ error: 'upload failed', detail: await up.text() }, 500);
+        const s = await sign(path) || {};
+        const by = String(body.by || '').slice(0, 60) || null;
+        const { ok, data } = await sb('skymobile_prices', { method: 'POST', body: JSON.stringify({ path, url: s.url || null, url_expires_at: s.url_expires_at || null, uploaded_by: by, bytes: bin.length }), headers: { 'Prefer': 'return=representation' } });
+        if (!ok) return json({ error: data }, 500);
+        return json({ ok: true, path, url: s.url || null, created_at: data && data[0] && data[0].created_at });
+      }
+      if (method === 'GET') {
+        const latest = recordId === 'latest';
+        const { ok, data } = await sb(`skymobile_prices?select=id,path,url,url_expires_at,uploaded_by,created_at&order=created_at.desc&limit=${latest ? 1 : 60}`);
+        if (!ok) return json({ error: data }, 500);
+        const rows = data || [];
+        for (const r of rows) {   // refresh links that are close to expiring
+          if (!r.url || !r.url_expires_at || new Date(r.url_expires_at) - Date.now() < 7 * 24 * 3600 * 1000) {
+            const s = await sign(r.path);
+            if (s) { Object.assign(r, s); await sb(`skymobile_prices?id=eq.${r.id}`, { method: 'PATCH', body: JSON.stringify(s) }); }
+          }
+        }
+        if (latest) return json(rows[0] ? { url: rows[0].url, created_at: rows[0].created_at, uploaded_by: rows[0].uploaded_by } : { url: null });
+        return json({ photos: rows });
+      }
+      if (method === 'DELETE') {
+        // DELETE {base}/skymobile/{id}  → removes the photo file and its row
+        const id = parseInt(recordId, 10);
+        if (!id) return json({ error: 'id required' }, 400);
+        const { ok, data } = await sb(`skymobile_prices?id=eq.${id}&select=id,path`);
+        if (!ok) return json({ error: data }, 500);
+        const row = data && data[0];
+        if (!row) return json({ error: 'not found' }, 404);
+        const del = await fetch(`${SB}/storage/v1/object/${BUCKET}`, { method: 'DELETE', headers: BASE_H, body: JSON.stringify({ prefixes: [row.path] }) });
+        if (!del.ok) return json({ error: 'file delete failed', detail: await del.text() }, 500);
+        const r2 = await sb(`skymobile_prices?id=eq.${id}`, { method: 'DELETE' });
+        if (!r2.ok) return json({ error: r2.data }, 500);
+        return json({ deleted: true, id });
+      }
+      return json({ error: 'Method not allowed' }, 405);
+    }
     const qs = url.searchParams;
     const limit = Math.min(parseInt(qs.get('pageSize') || '1000', 10), 2000);
 
