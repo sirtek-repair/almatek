@@ -90,6 +90,7 @@ export default {
     // one row per upload in public.skymobile_prices (newest = current price list)
     //   POST {base}/skymobile         { img: "data:image/jpeg;base64,...", by }  → save a new photo
     //   GET  {base}/skymobile/latest  → { url, created_at, uploaded_by }
+    //   GET  {base}/skymobile/{id|latest}/image → the photo itself
     //   GET  {base}/skymobile         → last 60 uploads
     //   DELETE {base}/skymobile/{id}  → delete one photo (file + row)
     // ════════════════════════════════════════════════════════════════
@@ -119,6 +120,16 @@ export default {
         const { ok, data } = await sb('skymobile_prices', { method: 'POST', body: JSON.stringify({ path, url: s.url || null, url_expires_at: s.url_expires_at || null, uploaded_by: by, bytes: bin.length }), headers: { 'Prefer': 'return=representation' } });
         if (!ok) return json({ error: data }, 500);
         return json({ ok: true, path, url: s.url || null, created_at: data && data[0] && data[0].created_at });
+      }
+      if (method === 'GET' && parts[3] === 'image') {
+        // GET {base}/skymobile/{id|latest}/image → the photo itself (streamed through the worker)
+        const q = recordId === 'latest' ? 'order=created_at.desc&limit=1' : `id=eq.${parseInt(recordId, 10) || 0}`;
+        const { ok, data } = await sb(`skymobile_prices?select=path&${q}`);
+        if (!ok) return json({ error: data }, 500);
+        if (!data || !data[0]) return json({ error: 'not found' }, 404);
+        const img = await fetch(`${SB}/storage/v1/object/${BUCKET}/${data[0].path}`, { headers: { 'Authorization': `Bearer ${SK}`, 'apikey': SK } });
+        if (!img.ok) return json({ error: 'file not found' }, 404);
+        return new Response(img.body, { headers: { ...cors, 'Content-Type': img.headers.get('Content-Type') || 'image/jpeg', 'Cache-Control': 'private, max-age=300' } });
       }
       if (method === 'GET') {
         const latest = recordId === 'latest';
