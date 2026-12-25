@@ -6936,7 +6936,7 @@ document.addEventListener('click', function(e) {
   function orderOn() { skyOn = true; applyOrderFee(); }
   function orderOff() { if (skyOn) { skyOn = false; applyOrderFee(); } }
   function chip(o, i, on, fn, labor) {
-    return '<button type="button" class="sp-chip' + (on ? ' on' : '') + '" onclick="' + fn + '(' + i + ')"><b>$' + custPrice(+o.r.cost, labor) + '</b><span>' + o.tier + ' · ' + qualName(o.r) + ' · cost ' + money(+o.r.cost) + '</span></button>';
+    return '<button type="button" class="sp-chip' + (on ? ' on' : '') + '" onclick="' + fn + '(' + i + ')"><b>' + o.tier + ' · $' + custPrice(+o.r.cost, labor) + '</b><span>' + qualName(o.r) + ' · cost ' + money(+o.r.cost) + '</span></button>';
   }
   var NOTE = '<div class="sp-note" style="width:100%">Includes the $15 Uber/order fee (no need for the toggle). cx price includes tax.</div>';
 
@@ -6955,7 +6955,7 @@ document.addEventListener('click', function(e) {
            + '<div class="sp-note">' + opts.map(function(o){ return o.tier + ' cx $' + custPrice(+o.r.cost, 'iphone_screen'); }).join(' · ') + '</div>';
     } else {
       html = '<div class="sp-head"><span class="sp-brand">SkyMobile</span> pricing on</div><div class="sp-chips">'
-           + opts.map(function(o){ return '<div class="sp-chip on"><b>$' + custPrice(+o.r.cost, 'iphone_screen') + '</b><span>' + o.tier + ' · ' + qualName(o.r) + ' · cost ' + money(+o.r.cost) + '</span></div>'; }).join('')
+           + opts.map(function(o){ return '<div class="sp-chip on"><b>' + o.tier + ' · $' + custPrice(+o.r.cost, 'iphone_screen') + '</b><span>' + qualName(o.r) + ' · cost ' + money(+o.r.cost) + '</span></div>'; }).join('')
            + '</div>' + NOTE + '<button type="button" class="sp-btn ghost" onclick="skyOff1()">Back to regular pricing</button>';
     }
     box.innerHTML = html; box.classList.remove('hidden');
