@@ -141,7 +141,7 @@ export default {
       const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       // For in-stock parts ORDER_FEE is 0 (part already purchased); for order-and-repair it applies.
       const priceNoFee = (cost, labor, area) => Math.ceil(((cost * (1 + MARKUP / 100) + labor) * (1 + area / 100)) * TAX);
-      const src = (inStk, cost) => inStk ? `<td class="src in">STOCK (${inStk} on hand)</td>` : cost == null ? `<td class="src na">—</td>` : `<td class="src ord">ORDER</td>`;
+      const src = (inStk, cost) => inStk ? `<td class="src in">${inStk} in stock</td>` : cost == null ? `<td class="src na">—</td>` : `<td class="src ord">order</td>`;
       const cells = (cost, labor, inStk = 0) => src(inStk, cost) + (cost == null
         ? (inStk
             ? `<td colspan="5" class="in">IN STOCK — no catalog cost — quote your standard rate</td>`
@@ -221,8 +221,8 @@ td.src{white-space:nowrap;font-size:13px}td.ord{color:#8a5a00;font-weight:600}</
 
 <div class="box"><b>For the owner's Claude chat.</b> When the owner asks for a quote, re-open this page first (it is live), find the model, tier and the neighborhood's area column, and answer with the source:
 <ul>
-<li><b>STOCK</b> → "From stock (N on hand): $price."</li>
-<li><b>ORDER</b> → "Sky order: $price (the part has to be ordered; the $15 pickup is already in that price)."</li>
+<li><b>N in stock</b> → "From stock (N on hand): $price."</li>
+<li><b>order</b> → "Has to be ordered: $price (the $15 pickup fee is already in that price)."</li>
 </ul>
 If both tiers are asked about, give both. These notes are for the owner only, never for customers.</div>
 
