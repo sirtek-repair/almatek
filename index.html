@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* signed-in devices skip the login screen without it flashing first */ try { if (localStorage.getItem('almatek_auth_v') === '2' && localStorage.getItem('almatek_pass')) document.documentElement.classList.add('st-signed-in'); } catch (e) {}</script>
+<style>html.st-signed-in #authOverlay { display: none; }</style>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
@@ -42,7 +44,7 @@
     }
     body::after {
       content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background-image: url("icons/line-logo-tile.svg"); /* white lines only, transparent: the full icon made blotchy squares */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='96' height='96'%3E%3Cdefs%3E%3CclipPath id='mc'%3E%3Ccircle cx='255.5' cy='255.5' r='185.5'/%3E%3C/clipPath%3E%3CclipPath id='mt'%3E%3Crect x='0' y='0' width='342.50' height='255.5'/%3E%3Crect x='168.50' y='255.5' width='343.50' height='256.0'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg transform='translate(114.7 114.7) scale(.553)' fill='none' stroke='%23fff' stroke-width='11' stroke-linejoin='miter' stroke-miterlimit='10'%3E%3Ccircle cx='255.5' cy='255.5' r='180.0'/%3E%3Cg clip-path='url(%23mc)'%3E%3Cg clip-path='url(%23mt)'%3E%3Cpath d='M85.53 196.25 L340.70 196.25 M168.04 98.18 L340.70 196.25 L170.30 314.75 L342.96 412.82 M170.30 314.75 L425.47 314.75'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); /* white lines only, transparent: the full icon made blotchy squares */
       background-size: 96px 96px;
       background-position: center;
       opacity: min(var(--motif-opacity), .05);
@@ -58,11 +60,18 @@
       50% { background-position: -50% -50%; }
     }
     @media (prefers-reduced-motion: reduce) { #bgShimmer { animation: none; } }
-    #splash { position: fixed; inset: 0; z-index: 1000; background: #0c0c0e; display: flex; align-items: center; justify-content: center; transition: opacity .4s ease; }
-    #splash img { width: 160px; height: 160px; filter: drop-shadow(0 14px 30px rgba(0,0,0,.55)) drop-shadow(0 0 36px rgba(59,130,246,0.22)); animation: splash-in .35s cubic-bezier(.4,0,.2,1) both; }
-    @keyframes splash-in { from { opacity: 0; transform: scale(.94); } }
-    #splash.out { opacity: 0; pointer-events: none; }
-    @media (prefers-reduced-motion: reduce) { #splash img { animation: none; } #splash { transition: none; } }
+    /* splash: shown each time the app opens, above the login and the app */
+    #splash { position: fixed; inset: 0; z-index: 3000; background: #0c0c0e; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; transition: opacity .45s ease, visibility .45s; }
+    #splash::before, #splash::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+    #splash::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 140px 140px; opacity: .03; }
+    #splash::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='96' height='96'%3E%3Cdefs%3E%3CclipPath id='mc'%3E%3Ccircle cx='255.5' cy='255.5' r='185.5'/%3E%3C/clipPath%3E%3CclipPath id='mt'%3E%3Crect x='0' y='0' width='342.50' height='255.5'/%3E%3Crect x='168.50' y='255.5' width='343.50' height='256.0'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg transform='translate(114.7 114.7) scale(.553)' fill='none' stroke='%23fff' stroke-width='11' stroke-linejoin='miter' stroke-miterlimit='10'%3E%3Ccircle cx='255.5' cy='255.5' r='180.0'/%3E%3Cg clip-path='url(%23mc)'%3E%3Cg clip-path='url(%23mt)'%3E%3Cpath d='M85.53 196.25 L340.70 196.25 M168.04 98.18 L340.70 196.25 L170.30 314.75 L342.96 412.82 M170.30 314.75 L425.47 314.75'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); background-size: 96px 96px; background-position: center; opacity: .04; }
+    #splash img { position: relative; z-index: 1; width: 132px; height: 132px; border-radius: 30px; filter: drop-shadow(0 18px 36px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(59,130,246,.22)); animation: splash-in .6s cubic-bezier(.2,.8,.2,1) both; }
+    #splash .splash-name { position: relative; z-index: 1; font-family: Georgia, 'Times New Roman', serif; font-size: 26px; letter-spacing: .04em; color: #e4e4e7; text-transform: none !important; animation: splash-name .7s .15s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes splash-in { from { opacity: 0; transform: scale(.86); } }
+    @keyframes splash-name { from { opacity: 0; transform: translateY(8px); } }
+    #splash.out { opacity: 0; visibility: hidden; pointer-events: none; }
+    #splash.out img { transform: scale(1.06); transition: transform .45s ease; }
+    @media (prefers-reduced-motion: reduce) { #splash img, #splash .splash-name { animation: none; } #splash, #splash.out img { transition: none; } }
     button, select, input, textarea, a, span, div, label, p, li, td, th { text-transform: lowercase; }
     option, optgroup { text-transform: none; }
     .container { max-width: 460px; margin: 0 auto; }
@@ -150,10 +159,91 @@
     .savings-row { text-align: center; margin-top: 14px; }
     .savings-pill { display: inline-block; background: rgba(16,185,129,0.15); border: 1px solid var(--green); color: var(--green); font-size: 13px; font-weight: 700; padding: 6px 18px; border-radius: 100px; }
 
-    .tab-bar { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 4px; margin-bottom: 20px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 2px; }
-    .tab-bar::-webkit-scrollbar { display: none; }
-    .tab-btn { flex: 0 0 auto; padding: 9px 12px; font-size: 12px; font-weight: 400; font-family: inherit; background: none; border: none; border-radius: 10px; color: var(--muted); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
-    .tab-btn.active { background: var(--accent); color: #fff; }
+    /* bottom tab bar, iPhone-app style */
+    body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    .tab-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 400; display: flex; justify-content: space-around; align-items: stretch;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgba(16,16,19,.86); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+      border-top: 1px solid rgba(255,255,255,.07); }
+    .tab-btn { position: relative; flex: 1 1 0; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px 4px; background: none; border: 0; border-radius: 12px;
+      color: #7c7c86; font-family: inherit; font-size: 10.5px; font-weight: 500; letter-spacing: .01em; text-transform: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .15s; }
+    .tab-btn svg { transition: transform .15s; }
+    .tab-btn.active { color: var(--accent); }
+    .tab-btn.active svg { transform: translateY(-1px); }
+    .tab-btn:active svg { transform: scale(.92); }
+    .tab-btn #reviewNavBadge { position: absolute; top: 2px; left: calc(50% + 6px); padding: 1px 5px !important; font-size: 10px !important; line-height: 1.3; }
+    #claudeChatBtn { bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+    #invToast { bottom: calc(150px + env(safe-area-inset-bottom)) !important; }
+
+    /* quote: repair tiles, folded extras, pinned price bar */
+    #repairType { display: none; }
+    #tabQuote .field-label[for="repairType"] { margin-bottom: 10px; }
+    .repair-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .rtile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 78px; padding: 10px 6px; border-radius: 14px;
+      background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 500; text-transform: none; line-height: 1.2; text-align: center; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; transition: border-color .15s, background .15s, transform .1s; }
+    .rtile svg { color: var(--muted); transition: color .15s; }
+    .rtile:active { transform: scale(.97); }
+    .rtile.active { border-color: var(--accent); background: rgba(59,130,246,.12); }
+    .rtile.active svg { color: var(--accent); }
+    .rtile.b2b { font-size: 11.5px; }
+    .rtile span, .extras-head span, .quote-bar *, .rtiles-label { text-transform: none !important; }
+    body.quote-ready #invToast { bottom: calc(220px + env(safe-area-inset-bottom)) !important; }
+    .rtiles-label { grid-column: 1 / -1; font-size: 11px; color: var(--muted); letter-spacing: .06em; margin: 6px 2px 0; text-transform: uppercase; }
+    .extras-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 16px; background: none; border: 0; color: var(--text); font-family: inherit; text-transform: none; cursor: pointer; text-align: left; }
+    .extras-title { font-size: 14px; font-weight: 600; }
+    .extras-sum { flex: 1; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: none; }
+    .extras-sum.on { color: var(--accent); }
+    .extras-chev { color: var(--muted); transition: transform .2s; flex: none; }
+    #modifiersCard:not(.collapsed) .extras-chev { transform: rotate(180deg); }
+    #modifiersCard:not(.collapsed) .extras-head { border-bottom: 1px solid var(--border); }
+    #modifiersCard.collapsed > :not(.extras-head) { display: none !important; }
+    .quote-bar { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 390; display: none; align-items: center; gap: 10px; padding: 8px 8px 8px 16px;
+      border-radius: 18px; background: rgba(28,28,32,.92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.09); box-shadow: 0 10px 30px rgba(0,0,0,.45); max-width: 560px; margin: 0 auto; }
+    body.quote-ready .quote-bar { display: flex; }
+    body.quote-ready #claudeChatBtn { bottom: calc(150px + env(safe-area-inset-bottom)) !important; }
+    body.quote-ready { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
+    .qb-total { flex: 1; display: flex; flex-direction: column; align-items: flex-start; background: none; border: 0; color: var(--text); font-family: inherit; cursor: pointer; padding: 0; text-transform: none; }
+    .qb-total small { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+    .qb-total b { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+    .qb-copy { padding: 12px 18px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; text-transform: none; cursor: pointer; }
+
+    /* settings: grouped, technical keys folded away */
+    #profileSubViewSettings .card { margin-top: 0 !important; margin-bottom: 12px; }
+    .set-group-title { font-size: 11px; color: var(--muted); letter-spacing: .08em; margin: 18px 4px 8px; text-transform: uppercase !important; }
+    .set-group-title:first-child { margin-top: 0; }
+    .set-advanced { margin-top: 22px; border: 1px solid var(--border); border-radius: 14px; background: rgba(255,255,255,.015); }
+    .set-adv-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; background: none; border: 0; color: var(--text); font-family: inherit; text-align: left; cursor: pointer; }
+    .set-adv-head span { flex: 1; } .set-adv-head b { display: block; font-size: 14px; font-weight: 600; text-transform: none; } .set-adv-head small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; text-transform: none; }
+    .set-adv-head svg { color: var(--muted); transition: transform .2s; flex: none; }
+    .set-advanced:not(.collapsed) .set-adv-head svg { transform: rotate(180deg); }
+    .set-advanced.collapsed .set-adv-body { display: none; }
+    .set-adv-body { padding: 0 10px 2px; }
+    body:not(.is-owner) .owner-only-set, body:not(.is-owner) .set-sub-owner, body.is-owner .set-sub-staff { display: none !important; }
+    #profileSubViewSettings .staff-section-title { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: 0; text-transform: none; }
+
+    /* tools: one consistent app-icon grid */
+    .tt-title { font-size: 11px; color: var(--muted); letter-spacing: .08em; margin: 14px 4px 10px; text-transform: uppercase !important; }
+    .tools-page .tt-title:first-child { margin-top: 0; }
+    .tt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; margin-bottom: 8px; }
+    @media (min-width: 700px) { .tt-grid { grid-template-columns: repeat(6, 1fr); } }
+    .tt { display: flex; flex-direction: column; align-items: center; gap: 7px; background: none; border: 0; padding: 4px 0; color: var(--text); text-decoration: none; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .tt-ic { width: 56px; height: 56px; border-radius: 15px; display: grid; place-items: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 14px rgba(0,0,0,.35); transition: transform .12s; }
+    .tt:active .tt-ic { transform: scale(.93); }
+    .tt-lbl { font-size: 11.5px; color: #d4d4d8; text-transform: none !important; }
+    /* More page */
+    .more-group { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 18px; }
+    .more-group-title { font-size: 11px; color: var(--muted); letter-spacing: .08em; margin: 0 4px 8px; text-transform: uppercase; }
+    .more-item { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.06); color: var(--text);
+      font-family: inherit; font-size: 15px; font-weight: 400; text-transform: none; text-align: left; cursor: pointer; text-decoration: none; }
+    .more-item:last-child { border-bottom: 0; }
+    .more-item:active { background: rgba(255,255,255,.04); }
+    .more-ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; color: #fff; }
+    .more-item small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+    .more-item .chev { margin-left: auto; color: #52525b; }
+    .tab-btn span, .more-item > span:nth-child(2), .page-back { text-transform: none !important; }
+    .more-item small { text-transform: none; }
+    .page-back { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; color: var(--accent); font-family: inherit; font-size: 15px; text-transform: none; padding: 4px 0; cursor: pointer; }
+    .page-title { font-size: 28px; font-weight: 600; letter-spacing: -.02em; text-transform: none; margin: 2px 0 16px; text-align: left; }
 
     .inv-search { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; color: var(--text); font-size: 15px; font-family: inherit; outline: none; margin-bottom: 12px; }
     .inv-search:focus { border-color: var(--accent); }
@@ -244,7 +334,7 @@
     /* the login screen covers the page, so it carries the same grain and faint line-logo pattern itself */
     .auth-overlay::before, .auth-overlay::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; }
     .auth-overlay::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 140px 140px; opacity: min(var(--grain-opacity), .05); }
-    .auth-overlay::after { background-image: url("icons/line-logo-tile.svg"); background-size: 96px 96px; background-position: center; opacity: min(var(--motif-opacity), .05); }
+    .auth-overlay::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='96' height='96'%3E%3Cdefs%3E%3CclipPath id='mc'%3E%3Ccircle cx='255.5' cy='255.5' r='185.5'/%3E%3C/clipPath%3E%3CclipPath id='mt'%3E%3Crect x='0' y='0' width='342.50' height='255.5'/%3E%3Crect x='168.50' y='255.5' width='343.50' height='256.0'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg transform='translate(114.7 114.7) scale(.553)' fill='none' stroke='%23fff' stroke-width='11' stroke-linejoin='miter' stroke-miterlimit='10'%3E%3Ccircle cx='255.5' cy='255.5' r='180.0'/%3E%3Cg clip-path='url(%23mc)'%3E%3Cg clip-path='url(%23mt)'%3E%3Cpath d='M85.53 196.25 L340.70 196.25 M168.04 98.18 L340.70 196.25 L170.30 314.75 L342.96 412.82 M170.30 314.75 L425.47 314.75'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); background-size: 96px 96px; background-position: center; opacity: min(var(--motif-opacity), .05); }
     .auth-overlay > * { position: relative; z-index: 1; }
     .auth-overlay > div[style*="position:absolute"] { position: absolute; }
     .auth-box { width: 100%; max-width: 320px; text-align: center; }
@@ -269,7 +359,21 @@
     .pdrop-item:hover { background: var(--surface2); }
     .pdrop-item.danger { color: #ef4444; }
     .pdrop-item .pdrop-icon { width: 20px; text-align: center; flex-shrink: 0; }
-    .pdrop-sep { height: 1px; background: var(--border); margin: 4px 0; }
+    .pdrop-sep { height: 1px; background: rgba(255,255,255,.07); margin: 6px 4px; }
+    #profileDropdown { min-width: 250px; padding: 8px; border-radius: 16px; background: rgba(24,24,27,.96); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+    #profileDropdown, #profileDropdown * { text-transform: none; text-align: left; }
+    .pdrop-chip { justify-content: center; }
+    .pdrop-item svg { color: var(--muted); flex: none; }
+    .pdrop-item.danger svg { color: #ef4444; }
+    .pdrop-item { font-size: 14px; padding: 10px 10px; border-radius: 10px; text-decoration: none; }
+    .pdrop-head { display: flex; align-items: center; gap: 12px; padding: 8px 8px 12px; border-bottom: 1px solid rgba(255,255,255,.07); margin-bottom: 6px; }
+    .pdrop-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); display: grid; place-items: center; font-size: 15px; font-weight: 700; color: #fff; flex: none; }
+    .pdrop-name { font-size: 15px; font-weight: 600; color: var(--text); }
+    .pdrop-role { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .pdrop-label { font-size: 11px; color: var(--muted); letter-spacing: .06em; padding: 4px 10px 6px; }
+    .pdrop-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 4px 2px; }
+    .pdrop-chip { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 8px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-family: inherit; font-size: 13px; cursor: pointer; }
+    .pdrop-chip svg { width: 15px; height: 15px; color: #f59e0b; }
     .calc-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 7px 13px; color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit; letter-spacing: 0.03em; transition: all 0.15s; }
     .calc-btn:hover { border-color: var(--accent); color: var(--text); }
     .calc-btn svg { flex-shrink: 0; }
@@ -410,9 +514,12 @@
 </head>
 <body class="demo-mode auth-active">
 <div id="bgShimmer" aria-hidden="true"></div>
-<div id="splash" aria-hidden="true"><img src="icons/line-logo-black-animated.svg" alt=""></div>
+<div id="splash" aria-hidden="true"><img src="icons/line-logo-black-animated.svg" alt=""><div class="splash-name">AlmaTek</div></div>
 <script>
-(function(){var s=document.getElementById('splash');if(sessionStorage.getItem('splash-seen')){s.remove();return;}sessionStorage.setItem('splash-seen','1');var t0=Date.now();window.addEventListener('DOMContentLoaded',function(){setTimeout(function(){s.classList.add('out');setTimeout(function(){s.remove();},450);},Math.max(0,450-(Date.now()-t0)));});})();
+// splash: once each time the app is opened (not on every reload within a visit); at least 1.1 s, then fades into the login or the app
+(function(){var s=document.getElementById('splash');if(!s)return;try{if(sessionStorage.getItem('splash-seen')){s.remove();return;}sessionStorage.setItem('splash-seen','1');}catch(e){}
+var t0=Date.now(),done=false;function hide(){if(done)return;done=true;setTimeout(function(){s.classList.add('out');setTimeout(function(){s.remove();},500);},Math.max(0,1100-(Date.now()-t0)));}
+window.addEventListener('load',hide);setTimeout(hide,3000);})();
 </script>
 <!-- Install Banner (Android) -->
 <div id="installBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:12px 16px;z-index:500;align-items:center;gap:12px;box-shadow:0 -4px 20px rgba(0,0,0,0.4);">
@@ -452,15 +559,17 @@
 </div>
 <div id="appShell" style="display:none;">
 
-<div class="tab-bar">
-  <button class="tab-btn active" id="tabQuoteBtn" onclick="switchTab('quote')"><span class="brand">AlmaTek</span></button>
-  <button class="tab-btn" id="tabLeadsBtn" onclick="switchTab('leads')"><span class="brand">LeadTek</span></button>
-  <button class="tab-btn" id="tabReviewBtn" onclick="switchTab('review')"><span class="brand">ReviewAskr</span> <span id="reviewNavBadge" class="hidden" style="background:#f59e0b;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:2px;"></span></button>
-  <button class="tab-btn" id="tabInvBtn" onclick="switchTab('inventory')">📦 Inventory</button>
-  <button class="tab-btn" id="tabProfileBtn" onclick="switchTab('profile')">👤 Profile</button>
-  <button class="tab-btn hidden" id="tabAdminBtn" onclick="switchTab('admin')">🔧 Admin</button>
-  <button class="tab-btn" id="tabToolsBtn" onclick="switchTab('tools')">🚀 Tools</button>
-</div>
+<nav class="tab-bar" aria-label="Sections">
+  <button class="tab-btn active" id="tabQuoteBtn" onclick="switchTab('quote')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span>AlmaTek</span></button>
+  <button class="tab-btn" id="tabLeadsBtn" onclick="switchTab('leads')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>LeadTek</span></button>
+  <button class="tab-btn" id="tabReviewBtn" onclick="switchTab('review')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span>ReviewAskr</span><span id="reviewNavBadge" class="hidden" style="background:#f59e0b;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:2px;"></span></button>
+  <button class="tab-btn" id="tabInvBtn" onclick="switchTab('inventory')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Inventory</span></button>
+  <button class="tab-btn" id="tabMoreBtn" onclick="switchTab('more')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><span>More</span></button>
+  <!-- kept for existing code; reached from More -->
+  <button class="hidden" id="tabProfileBtn" onclick="switchTab('profile')"></button>
+  <button class="hidden" id="tabAdminBtn" onclick="switchTab('admin')"></button>
+  <button class="hidden" id="tabToolsBtn" onclick="switchTab('tools')"></button>
+</nav>
 
 <div class="container" id="globalClockBar" style="padding-bottom:0;">
   <div class="world-clock" style="margin-top:0;padding:6px 0 2px;">
@@ -487,20 +596,23 @@
         <span id="profileName">Sign In</span>
       </button>
       <div id="profileDropdown">
-        <div id="pdropUserInfo" style="padding:10px 12px 8px;border-bottom:1px solid var(--border);margin-bottom:4px;display:none;">
-          <div style="font-size:13px;font-weight:600;color:var(--text)" id="pdropUserName"></div>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Team Member</div>
+        <div id="pdropUserInfo" class="pdrop-head" style="display:none;">
+          <div class="pdrop-avatar" id="pdropAvatar">?</div>
+          <div><div class="pdrop-name" id="pdropUserName"></div><div class="pdrop-role" id="pdropRole">Team Member</div></div>
         </div>
-        <a class="pdrop-item" href="https://repairedcollective.com" target="_blank" rel="noopener" onclick="closeProfileDropdown()"><span class="pdrop-icon">🌐</span> repairedcollective.com</a>
-        <button class="pdrop-item" onclick="copyContact(this,'1048 Bedford Ave, Brooklyn NY, 11205');closeProfileDropdown()"><span class="pdrop-icon">📋</span> Copy Address</button>
-        <button class="pdrop-item" onclick="openCalc();closeProfileDropdown()"><span class="pdrop-icon">🧮</span> Calculator</button>
-        <div class="pdrop-sep"></div>
-        <button class="pdrop-item auth-only" id="pdropReviewBedstuy" onclick="onReviewClick(this,'bedstuy');closeProfileDropdown()"><span class="pdrop-icon">⭐</span> BedStuy Review Link</button>
-        <button class="pdrop-item auth-only" id="pdropReviewDumbo" onclick="onReviewClick(this,'dumbo');closeProfileDropdown()"><span class="pdrop-icon">⭐</span> Dumbo Review Link</button>
+        <div class="pdrop-label auth-only">Review links</div>
+        <div class="pdrop-chips auth-only">
+          <button class="pdrop-chip" onclick="pdropReview(this,'bedstuy')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="lbl">BedStuy</span></button>
+          <button class="pdrop-chip" onclick="pdropReview(this,'dumbo')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="lbl">Dumbo</span></button>
+        </div>
         <div class="pdrop-sep auth-only"></div>
-        <button class="pdrop-item auth-only" onclick="showChangePass();closeProfileDropdown()"><span class="pdrop-icon">🔑</span> Change Password</button>
-        <button class="pdrop-item danger auth-only" onclick="onAuthBtnClick();closeProfileDropdown()"><span class="pdrop-icon">🚪</span> Log Out</button>
-        <button class="pdrop-item" id="pdropSignIn" onclick="onAuthBtnClick();closeProfileDropdown()" style="color:var(--accent);"><span class="pdrop-icon">🔒</span> Sign In</button>
+        <button class="pdrop-item" onclick="pdropCopy(this,'1048 Bedford Ave, Brooklyn NY, 11205')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span class="lbl">Copy shop address</span></button>
+        <a class="pdrop-item" href="https://repairedcollective.com" target="_blank" rel="noopener" onclick="closeProfileDropdown()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Website</span></a>
+        <button class="pdrop-item auth-only" onclick="switchTab('settings');closeProfileDropdown()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg><span>Settings</span></button>
+        <div class="pdrop-sep auth-only"></div>
+        <button class="pdrop-item auth-only" onclick="showChangePass();closeProfileDropdown()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Change password</span></button>
+        <button class="pdrop-item danger auth-only" onclick="onAuthBtnClick();closeProfileDropdown()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Log out</span></button>
+        <button class="pdrop-item" id="pdropSignIn" onclick="onAuthBtnClick();closeProfileDropdown()" style="color:var(--accent);"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span>Sign in</span></button>
       </div>
     </div>
     <img src="icons/line-logo-black.svg" width="48" height="48" style="display:block;margin:0 auto 6px;border-radius:10px;" alt="AlmaTek" />
@@ -568,6 +680,7 @@
         <option value="king">King Digital Soho</option>
       </optgroup>
     </select>
+    <div id="repairTiles" class="repair-tiles" role="group" aria-label="Repair type"></div>
     <div id="factoryScreenBadge" class="hidden" style="margin-top:10px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0.04em;"></div>
   </div>
 
@@ -659,7 +772,11 @@
     </div>
   </div>
 
-  <div id="modifiersCard" class="card hidden" style="padding:0;overflow:hidden;margin-bottom:12px;">
+  <div id="modifiersCard" class="card hidden collapsed" style="padding:0;overflow:hidden;margin-bottom:12px;">
+  <button type="button" id="extrasHead" class="extras-head" onclick="toggleExtras()" aria-expanded="false">
+    <span class="extras-title">Extras</span><span class="extras-sum" id="extrasSum">mobile · after-hours · neighborhood</span>
+    <svg class="extras-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
   <div id="neighborhoodRow" class="hidden" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:0;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
       <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">📍 <span>Neighborhood</span></div>
@@ -1332,10 +1449,9 @@
 <!-- Profile Tab -->
 <div id="tabProfile" class="hidden">
 <div class="container">
-  <header style="text-align:center;padding:16px 0 12px;">
-    <h1 style="font-size:22px;font-weight:600;letter-spacing:-0.01em;">💵 Profile</h1>
-  </header>
-  <div class="orders-tab-nav" style="margin-bottom:16px;">
+  <button class="page-back" onclick="switchTab('more')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>More</button>
+  <h1 class="page-title" id="profileTitle">Tally</h1>
+  <div class="orders-tab-nav hidden" style="margin-bottom:16px;">
     <button class="orders-tab-btn active" id="profileSubBtnTally" onclick="switchProfileSubTab('tally')">Tally</button>
     <button class="orders-tab-btn" id="profileSubBtnSettings" onclick="switchProfileSubTab('settings')">⚙ Settings</button>
     <button class="orders-tab-btn hidden" id="profileSubBtnAdmin" onclick="switchProfileSubTab('admin')">🔧 Admin</button>
@@ -1353,61 +1469,8 @@
   </div>
 
   <div id="profileSubViewSettings" class="hidden">
-    <div class="card">
-      <div class="staff-section-title">Database Script</div>
-      <p style="font-size:12px;color:var(--muted);margin:4px 0 12px;">Script URL for data sync. Share this link with staff to connect their app.</p>
-      <input type="url" id="settingsScriptUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" />
-      <div style="display:flex;gap:6px;margin-top:8px;">
-        <button onclick="saveSettingsScriptUrl()" style="flex:1;padding:9px;background:var(--accent);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Save</button>
-        <button onclick="copyScriptUrl()" style="flex:1;padding:9px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Copy Link</button>
-      </div>
-      <div id="settingsScriptErr" class="chpass-err" style="margin-top:6px;"></div>
-    </div>
-
-    <div class="card" id="settingsAwSection" style="margin-top:16px;">
-      <div class="staff-section-title">🌤 WeatherAPI.com Key</div>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Used for live weather in the clock bar. Free tier at weatherapi.com — sign up, copy your key, paste it here.</p>
-      <div style="display:flex;gap:6px;">
-        <input type="password" id="settingsAwKey" placeholder="API key" autocomplete="off" style="flex:1;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" />
-        <button onclick="saveSettingsAwKey()" style="padding:9px 14px;background:var(--accent);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Save</button>
-      </div>
-      <div id="settingsAwErr" class="chpass-err" style="margin-top:6px;"></div>
-    </div>
-
-    <div class="card" id="settingsTokenSection" style="margin-top:16px;">
-      <div class="staff-section-title">🔑 Airtable Token</div>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Connects to Airtable inventory. Enter your AUTH_PASS token.</p>
-      <div style="display:flex;gap:6px;">
-        <input type="password" id="settingsApiToken" placeholder="Token value" autocomplete="off" style="flex:1;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" />
-        <button onclick="saveSettingsToken()" style="padding:9px 14px;background:var(--accent);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Save</button>
-      </div>
-      <button onclick="pushTokenToScript()" style="margin-top:8px;width:100%;padding:9px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);color:var(--green);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">☁ Save Token to Script</button>
-      <div id="settingsTokenErr" class="chpass-err" style="margin-top:6px;"></div>
-      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
-        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">ReviewAskr Table</div>
-        <div style="display:flex;gap:6px;margin-bottom:6px;">
-          <input type="text" id="settingsReviewTbl" placeholder="tbl… (auto-filled after create)" autocomplete="off" style="flex:1;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;font-family:monospace;outline:none;" />
-          <button onclick="saveReviewTblId()" style="padding:8px 14px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Save</button>
-        </div>
-        <button id="createReviewTblBtn" onclick="createReviewAskrTable()" style="width:100%;padding:9px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);color:#f59e0b;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">⭐ Create ReviewAskr Table in Airtable</button>
-        <button id="migrateReviewTblBtn" onclick="migrateReviewAskrFields()" style="width:100%;margin-top:6px;padding:9px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);color:var(--accent);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">＋ Add Contact Tracking Fields to Existing Table</button>
-        <p style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;">Creates the table and all fields automatically. Token must have <strong style="color:var(--text);">schema:bases:write</strong> scope (update at airtable.com/create/tokens). Use the second button if your table already exists but is missing SMS/Email/Call tracking fields.</p>
-      </div>
-    </div>
-
-    <div class="card" style="margin-top:16px;">
-      <div class="staff-section-title">Pricing</div>
-      <div id="pricingStatusLine" style="font-size:12px;color:var(--muted);margin:4px 0 12px;">—</div>
-      <button onclick="debugRefreshPricing()" style="width:100%;padding:9px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">↻ Refresh Pricing</button>
-    </div>
-
-    <div class="card" id="settingsResetSection" style="margin-top:16px;">
-      <div class="staff-section-title">Pricing Script</div>
-      <p style="font-size:12px;color:var(--muted);margin:4px 0 12px;">Clears the saved script URL and disconnects data sync.</p>
-      <button onclick="resetScriptConnection()" style="width:100%;padding:9px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);color:#ef4444;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Reset Connection</button>
-    </div>
-
-    <div class="card hidden" id="settingsB2bSection" style="margin-top:16px;">
+    <div class="set-group-title owner-only-set">Pricing</div>
+    <div class="card hidden" id="settingsB2bSection">
       <div class="staff-section-title">💰 Repair Pricing</div>
 
       <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.05em;margin-bottom:8px;">STANDARD REPAIRS</div>
@@ -1463,7 +1526,14 @@
       </div>
     </div>
 
-    <div class="card" id="settingsChangePassSection" style="margin-top:16px;">
+    <div class="card owner-only-set">
+      <div class="staff-section-title">Pricing</div>
+      <div id="pricingStatusLine" style="font-size:12px;color:var(--muted);margin:4px 0 12px;">—</div>
+      <button onclick="debugRefreshPricing()" style="width:100%;padding:9px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">↻ Refresh Pricing</button>
+    </div>
+
+    <div class="set-group-title">Account</div>
+    <div class="card" id="settingsChangePassSection">
       <div class="staff-section-title">Change Password</div>
       <input type="password" id="settingsPassCurrent" placeholder="Current password" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;margin-top:10px;" />
       <input type="password" id="settingsPassNew" placeholder="New password" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;margin-top:8px;" />
@@ -1472,10 +1542,67 @@
       <div id="settingsPassErr" class="chpass-err" style="margin-top:6px;"></div>
     </div>
 
-    <div class="card" style="margin-top:16px;margin-bottom:24px;">
+    <div class="card">
       <div class="staff-section-title">Session</div>
       <p style="font-size:12px;color:var(--muted);margin:4px 0 12px;">Logged in as <strong id="settingsCurrentUser" style="color:var(--text);">—</strong></p>
       <button onclick="onAuthBtnClick()" style="width:100%;padding:10px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);color:#ef4444;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Log Out</button>
+    </div>
+  
+    <div id="setAdvanced" class="set-advanced owner-only-set collapsed">
+      <button type="button" class="set-adv-head" onclick="this.parentElement.classList.toggle('collapsed')">
+        <span><b>Connections &amp; keys</b><small>new devices don't need any of this: signing in sets them up</small></span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="set-adv-body">
+    <div class="card" id="settingsTokenSection">
+      <div class="staff-section-title">🔑 Airtable Token</div>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Connects to Airtable inventory. Enter your AUTH_PASS token.</p>
+      <div style="display:flex;gap:6px;">
+        <input type="password" id="settingsApiToken" placeholder="Token value" autocomplete="off" style="flex:1;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" />
+        <button onclick="saveSettingsToken()" style="padding:9px 14px;background:var(--accent);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Save</button>
+      </div>
+      <button onclick="pushTokenToScript()" style="margin-top:8px;width:100%;padding:9px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);color:var(--green);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">☁ Save Token to Script</button>
+      <div id="settingsTokenErr" class="chpass-err" style="margin-top:6px;"></div>
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">ReviewAskr Table</div>
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <input type="text" id="settingsReviewTbl" placeholder="tbl… (auto-filled after create)" autocomplete="off" style="flex:1;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;font-family:monospace;outline:none;" />
+          <button onclick="saveReviewTblId()" style="padding:8px 14px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Save</button>
+        </div>
+        <button id="createReviewTblBtn" onclick="createReviewAskrTable()" style="width:100%;padding:9px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);color:#f59e0b;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">⭐ Create ReviewAskr Table in Airtable</button>
+        <button id="migrateReviewTblBtn" onclick="migrateReviewAskrFields()" style="width:100%;margin-top:6px;padding:9px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);color:var(--accent);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">＋ Add Contact Tracking Fields to Existing Table</button>
+        <p style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;">Creates the table and all fields automatically. Token must have <strong style="color:var(--text);">schema:bases:write</strong> scope (update at airtable.com/create/tokens). Use the second button if your table already exists but is missing SMS/Email/Call tracking fields.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="staff-section-title">Database Script</div>
+      <p style="font-size:12px;color:var(--muted);margin:4px 0 12px;">Script URL for data sync. Share this link with staff to connect their app.</p>
+      <input type="url" id="settingsScriptUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" />
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button onclick="saveSettingsScriptUrl()" style="flex:1;padding:9px;background:var(--accent);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Save</button>
+        <button onclick="copyScriptUrl()" style="flex:1;padding:9px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Copy Link</button>
+      </div>
+      <div id="settingsScriptErr" class="chpass-err" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="card" id="settingsAwSection">
+      <div class="staff-section-title">🌤 WeatherAPI.com Key</div>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Used for live weather in the clock bar. Free tier at weatherapi.com — sign up, copy your key, paste it here.</p>
+      <div style="display:flex;gap:6px;">
+        <input type="password" id="settingsAwKey" placeholder="API key" autocomplete="off" style="flex:1;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" />
+        <button onclick="saveSettingsAwKey()" style="padding:9px 14px;background:var(--accent);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Save</button>
+      </div>
+      <div id="settingsAwErr" class="chpass-err" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="card" id="settingsResetSection">
+      <div class="staff-section-title">Pricing Script</div>
+      <p style="font-size:12px;color:var(--muted);margin:4px 0 12px;">Clears the saved script URL and disconnects data sync.</p>
+      <button onclick="resetScriptConnection()" style="width:100%;padding:9px;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25);color:#ef4444;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Reset Connection</button>
+    </div>
+
+      </div>
     </div>
   </div>
 
@@ -1508,53 +1635,42 @@
 <div id="tabAdmin" class="hidden"></div>
 
 
+<!-- More Tab -->
+<div id="tabMore" class="hidden">
+<div class="container">
+  <h1 class="page-title">More</h1>
+  <div class="more-group-title">You</div>
+  <div class="more-group">
+    <button class="more-item " id="moreTally" onclick="switchTab('profile');switchProfileSubTab('tally')"><span class="more-ic" style="background:#16a34a"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span>Tally<small>repairs booked and pay this month</small></span><span class="chev"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="more-item "  onclick="switchTab('settings')"><span class="more-ic" style="background:#52525b"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>Settings<small><span class="set-sub-owner">pricing, account and connections</span><span class="set-sub-staff">password and log out</span></small></span><span class="chev"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="more-item " id="moreAdmin" onclick="switchTab('admin')"><span class="more-ic" style="background:#dc2626"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Admin<small>staff and reports</small></span><span class="chev"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+  </div>
+  <div class="more-group-title">Work</div>
+  <div class="more-group">
+    <button class="more-item "  onclick="switchTab('tools')"><span class="more-ic" style="background:#7c3aed"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span>Tools<small>google, ai, clockify, calculator, pkr ↔ usd</small></span><span class="chev"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="more-item auth-only"  onclick="switchTab('cart')"><span class="more-ic" style="background:#ea580c"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span><span>Parts orders<small>what needs ordering and the cart</small></span><span class="chev"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+  </div>
+</div>
+</div>
+
 <!-- Tools Tab -->
 <div id="tabTools" class="hidden">
 <div class="container">
-  <header style="text-align:center;padding:16px 0 12px;">
-    <h1 style="font-size:22px;font-weight:600;letter-spacing:-0.01em;">🚀 Tools</h1>
-  </header>
-  <div class="auth-only" style="padding:8px 0;">
-
-    <!-- Google -->
-    <div class="tool-group">
-      <button class="tool-group-btn" onclick="toggleToolGroup('googleGroup')">
-        <span style="display:flex;align-items:center;gap:8px;"><span style="font-size:18px;">🔵</span> Google</span>
-        <span id="googleGroupChevron">▸</span>
-      </button>
-      <div id="googleGroup" class="tool-group-tiles" style="display:none;">
-        <a href="https://meet.google.com" target="_blank" rel="noopener" class="app-tile"><span class="app-tile-icon">📹</span><span class="app-tile-label">Meet</span></a>
-        <a href="https://calendar.google.com" target="_blank" rel="noopener" class="app-tile"><span class="app-tile-icon">📅</span><span class="app-tile-label">Calendar</span></a>
-        <a href="https://docs.google.com" target="_blank" rel="noopener" class="app-tile"><span class="app-tile-icon">📝</span><span class="app-tile-label">Docs</span></a>
-        <a href="https://sheets.google.com" target="_blank" rel="noopener" class="app-tile"><span class="app-tile-icon">📊</span><span class="app-tile-label">Sheets</span></a>
-        <a href="https://drive.google.com" target="_blank" rel="noopener" class="app-tile"><span class="app-tile-icon">🗂</span><span class="app-tile-label">Drive</span></a>
-      </div>
-    </div>
-
-    <!-- AI Tools -->
-    <div class="tool-group">
-      <button class="tool-group-btn" onclick="toggleToolGroup('aiGroup')">
-        <span style="display:flex;align-items:center;gap:8px;"><span style="font-size:18px;">🤖</span> AI Tools</span>
-        <span id="aiGroupChevron">▸</span>
-      </button>
-      <div id="aiGroup" class="tool-group-tiles" style="display:none;">
-        <a href="https://claude.ai" target="_blank" rel="noopener" class="app-tile"><span class="app-tile-icon">🤖</span><span class="app-tile-label">Claude</span></a>
-        <a href="https://gemini.google.com" target="_blank" rel="noopener" class="app-tile"><span class="app-tile-icon">✨</span><span class="app-tile-label">Gemini</span></a>
-        <a href="https://perplexity.ai" target="_blank" rel="noopener" class="app-tile"><span class="app-tile-icon">🔍</span><span class="app-tile-label">Perplexity</span></a>
-        <a href="https://chat.deepseek.com" target="_blank" rel="noopener" class="app-tile"><span class="app-tile-icon">🐋</span><span class="app-tile-label">DeepSeek</span></a>
-      </div>
-    </div>
-
-    <!-- Other -->
-    <div style="display:flex;flex-wrap:wrap;gap:12px;padding:4px 2px 8px;">
-      <a href="https://clockify.me/tracker" target="_blank" rel="noopener" class="app-tile"><span class="app-tile-icon">⏱</span><span class="app-tile-label">Clockify</span></a>
-      <span class="app-tile" onclick="openCalc()"><span class="app-tile-icon">🧮</span><span class="app-tile-label">Calculator</span></span>
-    </div>
+  <button class="page-back" onclick="switchTab('more')"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>More</button>
+  <h1 class="page-title">Tools</h1>
+  <div class="auth-only tools-page">
+    <div class="tt-title">Shop</div>
+    <div class="tt-grid"><button type="button" class="tt" onclick="openCalc()"><span class="tt-ic" style="background:#f59e0b"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg></span><span class="tt-lbl">Calculator</span></button><a class="tt" href="https://clockify.me/tracker" target="_blank" rel="noopener"><span class="tt-ic" style="background:#0ea5e9"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span><span class="tt-lbl">Clockify</span></a></div>
+    <div class="tt-title">Google</div>
+    <div class="tt-grid"><a class="tt" href="https://meet.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#16a34a"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l6-3.5v11L15 14"/></svg></span><span class="tt-lbl">Meet</span></a><a class="tt" href="https://calendar.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#2563eb"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><span class="tt-lbl">Calendar</span></a><a class="tt" href="https://docs.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#3b82f6"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5z"/><path d="M14 2.5v5h5M9 13h6M9 17h6"/></svg></span><span class="tt-lbl">Docs</span></a><a class="tt" href="https://sheets.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#15803d"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M4 9h16M4 15h16M10 9v12.5"/></svg></span><span class="tt-lbl">Sheets</span></a><a class="tt" href="https://drive.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#ca8a04"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l6 10.5-4 7H6l-4-7z"/><path d="M8 3l6 10.5M16 3l-8 14M2 13.5h20"/></svg></span><span class="tt-lbl">Drive</span></a></div>
+    <div class="tt-title">AI</div>
+    <div class="tt-grid"><a class="tt" href="https://claude.ai" target="_blank" rel="noopener"><span class="tt-ic" style="background:#d97706"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></span><span class="tt-lbl">Claude</span></a><a class="tt" href="https://gemini.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#6366f1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.6 5 4.9 9.4 10 10-5.1.6-9.4 5-10 10-.6-5-4.9-9.4-10-10 5.1-.6 9.4-5 10-10z"/></svg></span><span class="tt-lbl">Gemini</span></a><a class="tt" href="https://perplexity.ai" target="_blank" rel="noopener"><span class="tt-ic" style="background:#0f766e"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></span><span class="tt-lbl">Perplexity</span></a><a class="tt" href="https://chat.deepseek.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#1d4ed8"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13c3-6 9-8 15-5 2 1 3 3 3 5-3 4-9 6-14 3"/><circle cx="16" cy="10" r=".8"/></svg></span><span class="tt-lbl">DeepSeek</span></a></div>
   </div>
 
   <!-- PKR / USD Converter -->
-  <div id="pkrCard" class="card" style="margin-top:4px;">
-    <div class="staff-section-title">💱 PKR ↔ USD</div>
+  <div class="tt-title auth-only">Currency</div>
+  <div id="pkrCard" class="card" style="margin-top:0;">
+    <div class="staff-section-title">PKR ↔ USD</div>
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
       <div style="flex:1;">
         <div style="font-size:10px;color:var(--muted);margin-bottom:4px;letter-spacing:0.05em;">PKR</div>
@@ -2277,6 +2393,11 @@ function switchTab(tab) {
   if (tab === 'settings') { profileSubTab = 'settings'; switchTab('profile'); return; }
   if (tab === 'admin') { profileSubTab = 'admin'; switchTab('profile'); return; }
   const isQuote = tab==='quote', isInventory = tab==='inventory', isLeads = tab==='leads', isReview = tab==='review', isProfile = tab==='profile', isTools = tab==='tools';
+  const isMore = tab==='more';
+  el('tabMore').classList.toggle('hidden', !isMore);
+  el('tabMoreBtn').classList.toggle('active', isMore || isProfile || isTools);
+  window.scrollTo(0, 0);
+  if (isMore) { var _t = el('moreTally'), _a = el('moreAdmin'); if (_t) _t.classList.toggle('hidden', !isOwner); if (_a) _a.classList.toggle('hidden', !isOwner); }
   el('tabQuote').classList.toggle('hidden', !isQuote);
   el('tabInventory').classList.toggle('hidden', !isInventory);
   el('tabLeads').classList.toggle('hidden', !isLeads);
@@ -2314,6 +2435,7 @@ function switchProfileSubTab(tab) {
   el('profileSubBtnAdmin').classList.toggle('active', isAdmin);
   if (isSettings) openSettingsTab();
   if (isAdmin) switchAdminSubTab(adminSubTab || 'staff');
+  var _pt = el('profileTitle'); if (_pt) _pt.textContent = isTally ? 'Tally' : isAdmin ? 'Admin' : 'Settings';
 }
 var invSubTab = 'inventory';
 function switchInvSubTab(tab) {
@@ -3028,6 +3150,12 @@ function onAuthBtnClick() {
       authPass = ''; authd = false; isOwner = false; currentUser = ''; currentUserStructure = 'standard';
       updateAuthBtn(); updateProfileBtn();
       switchTab('quote');
+      // back to the clean login screen, with the app hidden behind it
+      document.documentElement.classList.remove('st-signed-in');
+      var _ov = el('authOverlay'); if (_ov) _ov.classList.remove('hidden');
+      document.body.classList.add('auth-active');
+      var _sh = el('appShell'); if (_sh) _sh.style.display = 'none';
+      if (el('authInput')) el('authInput').value = ''; if (el('authError')) el('authError').textContent = '';
     }
   } else { el('authInput').value = ''; el('authError').textContent = ''; el('authOverlay').classList.remove('hidden'); setTimeout(function() { el('authInput').focus(); }, 100); }
 }
@@ -3267,6 +3395,7 @@ function updateAuthBtn() {
   var demoLbl = el('demoModeLabel'); if (demoLbl) demoLbl.style.display = authd ? 'none' : '';
   document.body.classList.toggle('demo-mode', !authd);
   document.body.classList.toggle('auth-mode', authd);
+  document.body.classList.toggle('is-owner', !!isOwner);
   el('tabAdminBtn')?.classList.add('hidden');
   el('profileSubBtnAdmin')?.classList.toggle('hidden', !isOwner);
   var staffSubBtn = el('adminSubBtnStaff'); if (staffSubBtn) staffSubBtn.classList.toggle('hidden', !isOwner);
@@ -5537,6 +5666,7 @@ function openSettingsTab() {
   var chp = el('settingsChangePassSection'); if (chp) chp.style.display = (authd && !isOwner) ? 'block' : 'none';
   var cu = el('settingsCurrentUser'); if (cu) cu.textContent = currentUser ? (currentUser + (isOwner ? ' (Owner)' : ' (Staff)')) : (isOwner ? 'Owner' : 'Staff');
   var rtbl = el('settingsReviewTbl'); if (rtbl) rtbl.value = AT_REVIEW_TBL || '';
+  document.body.classList.toggle('is-owner', !!isOwner);
   var b2bSec = el('settingsB2bSection'); if (b2bSec) { b2bSec.classList.toggle('hidden', !isOwner); if (isOwner) { loadB2bPricingInputs(); loadSkyImgPreview(); } }
 }
 function loadB2bPricingInputs() {
@@ -6195,6 +6325,10 @@ function shareReport() {
   (function(){var d=new Date(document.lastModified);var s='v'+d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();el('appVersionLine').textContent=s;var av=el('authVersionLine');if(av)av.textContent=s;})();
 </script>
 <!-- Claude Chat Widget -->
+<div id="quoteBar" class="quote-bar" aria-live="polite">
+  <button type="button" class="qb-total" onclick="var c=el('quoteCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})"><small>Quote</small><b id="qbAmt">$—</b></button>
+  <button type="button" class="qb-copy" onclick="copyQuote(this)">Copy quote</button>
+</div>
 <div id="claudeChatBtn" onclick="toggleClaudeChat()" title="Chat with Claude" style="position:fixed;bottom:24px;right:20px;z-index:500;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);box-shadow:0 4px 20px rgba(59,130,246,0.4),0 2px 8px rgba(0,0,0,0.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border:none;transition:transform 0.2s,box-shadow 0.2s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
 </div>
@@ -6287,6 +6421,73 @@ function buildClaudePricingContext(){
   lines.push('Formula: withTax((partCost*1.20)+labor) where withTax=ceil(x*1.12875)');
   return'\n\n'+lines.join('\n');
 }
+
+// ── Quote helpers: repair tiles (drive the hidden #repairType), folded extras, pinned price bar ──
+(function(){
+  var S = function(d){ return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; };
+  var PHONE = S('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>');
+  var ICONS = {
+    iphone_screen: PHONE,
+    back_glass: S('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="9.5" cy="6.5" r="1.4"/><path d="M15 12l-3 4M16 15l-1.5 2"/>'),
+    back_glass_swap: S('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9 9h6M9 12h6M9 15h4"/>'),
+    battery: S('<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>'),
+    small_part: S('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),
+    ipad: S('<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
+    android: S('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9 5.5h6"/>'),
+    laptop: S('<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>'),
+    device: S('<rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
+    b2b: S('<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>')
+  };
+  function iconFor(v, b2b){ if (b2b) return ICONS.b2b; for (var k in ICONS) if (v === k || v.indexOf(k) === 0) return ICONS[k]; return PHONE; }
+  function shown(o){ var g = o.parentElement; if (o.hidden || o.disabled) return false; if (g && g.tagName === 'OPTGROUP' && (g.style.display === 'none' || g.hidden)) return false; return true; }
+  function build(){
+    var sel = el('repairType'), box = el('repairTiles'); if (!sel || !box) return;
+    var html = '', b2bDone = false;
+    [].forEach.call(sel.options, function(o){
+      if (!o.value || !shown(o)) return;
+      var g = o.parentElement, b2b = g && g.tagName === 'OPTGROUP';
+      if (b2b && !b2bDone) { html += '<div class="rtiles-label">'+(g.label||'B2B')+'</div>'; b2bDone = true; }
+      html += '<button type="button" class="rtile'+(b2b?' b2b':'')+(sel.value===o.value?' active':'')+'" data-v="'+o.value+'">'+iconFor(o.value,b2b)+'<span>'+o.textContent.replace(/\s*\(.*\)\s*$/,'')+'</span></button>';
+    });
+    if (box.innerHTML !== html) box.innerHTML = html;
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest && e.target.closest('.rtile'); if (!t) return;
+    var sel = el('repairType'); sel.value = t.dataset.v; onRepairChange(); build();
+    var c = el('costCard'); if (c && !c.classList.contains('hidden')) setTimeout(function(){ c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+  });
+  window.toggleExtras = function(){ var m = el('modifiersCard'); m.classList.toggle('collapsed'); el('extrasHead').setAttribute('aria-expanded', String(!m.classList.contains('collapsed'))); };
+  function extrasSummary(){
+    var on = [];
+    var mob = el('mobileToggleRow'); if (mob && mob.classList.contains('active')) on.push('mobile');
+    var sky = el('skyMobileOrderSw'); if (sky && sky.classList.contains('on')) on.push('SkyMobile +$15');
+    var ah = el('afterHoursSelect'); if (ah && ah.value) on.push('after-hours +$'+ah.value);
+    var nb = el('nbrSurchargeBadge'); if (nb && !nb.classList.contains('hidden') && nb.textContent.trim()) on.push(nb.textContent.trim());
+    var sum = el('extrasSum'); if (!sum) return;
+    var txt = on.length ? on.join(' · ') : 'mobile · after-hours · neighborhood';
+    if (sum.textContent !== txt) sum.textContent = txt;
+    if (sum.classList.contains('on') !== (on.length > 0)) sum.classList.toggle('on', on.length > 0);
+  }
+  function bar(){
+    var card = el('quoteCard'), amt = el('quoteAmt'), q = el('tabQuote');
+    var ready = card && !card.classList.contains('hidden') && q && !q.classList.contains('hidden') && amt && /\d/.test(amt.textContent);
+    if (document.body.classList.contains('quote-ready') !== !!ready) document.body.classList.toggle('quote-ready', !!ready);
+    if (ready && el('qbAmt').textContent !== amt.textContent.trim()) el('qbAmt').textContent = amt.textContent.trim();
+    extrasSummary();
+  }
+  function start(){
+    build(); bar();
+    var sel = el('repairType');
+    var bp = false; new MutationObserver(function(){ if (bp) return; bp = true; requestAnimationFrame(function(){ bp = false; build(); }); }).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['style','hidden','disabled'] });
+    sel.addEventListener('change', build);
+    var pending = false, watch = new MutationObserver(function(){ if (pending) return; pending = true; requestAnimationFrame(function(){ pending = false; bar(); }); });
+    ['quoteCard','tabQuote','mobileToggleRow','skyMobileOrderSw','nbrSurchargeBadge'].forEach(function(id){ var n = el(id); if (n) watch.observe(n, { attributes: true, attributeFilter: ['class'] }); });
+    ['quoteAmt','nbrSurchargeBadge'].forEach(function(id){ var n = el(id); if (n) watch.observe(n, { childList: true, characterData: true, subtree: true }); });
+    var ah = el('afterHoursSelect'); if (ah) ah.addEventListener('change', bar);
+    var _reset = window.resetQuote; if (typeof _reset === 'function') window.resetQuote = function(){ var r = _reset.apply(this, arguments); build(); bar(); return r; };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
 // ── Profile dropdown ──────────────────────────────────────────
 function dismissAuthOverlay() {
   var ov = el('authOverlay'); if (ov) ov.classList.add('hidden');
@@ -6306,6 +6507,9 @@ document.addEventListener('click', function(e){
   var btn=el('profileBtn'), drop=el('profileDropdown');
   if(btn&&drop&&!btn.contains(e.target)&&!drop.contains(e.target)) drop.classList.remove('open');
 });
+function pdropFlash(btn) { var l = btn.querySelector('.lbl'); if (!l) return; var t = l.textContent; l.textContent = 'Copied'; btn.classList.add('copied'); setTimeout(function(){ l.textContent = t; btn.classList.remove('copied'); }, 1500); }
+function pdropCopy(btn, text) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function(){ pdropFlash(btn); }).catch(function(){ showToast(text); }); }
+function pdropReview(btn, loc) { if (!authd) { showToast('Log in to use'); return; } onReviewClick({ set textContent(v) {} }, loc); pdropFlash(btn); }
 function updateProfileBtn() {
   var avatar=el('profileAvatar'), name=el('profileName');
   var userInfo=el('pdropUserInfo'), pdropSignIn=el('pdropSignIn'), pdropName=el('pdropUserName');
@@ -6314,8 +6518,9 @@ function updateProfileBtn() {
     var initials=(currentUser||'U').trim().split(' ').map(function(w){return w[0];}).join('').toUpperCase().slice(0,2);
     avatar.textContent=initials;
     name.textContent=currentUser||'Staff';
-    if(userInfo){userInfo.style.display='block';}
+    if(userInfo){userInfo.style.display='flex';}
     if(pdropName)pdropName.textContent=currentUser||'Staff';
+    var _pa=el('pdropAvatar'); if(_pa)_pa.textContent=initials; var _pr=el('pdropRole'); if(_pr)_pr.textContent=isOwner?'Owner':'Team Member';
     if(pdropSignIn)pdropSignIn.style.display='none';
   } else {
     avatar.textContent='?';
