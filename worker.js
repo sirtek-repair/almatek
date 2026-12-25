@@ -27,7 +27,7 @@ export default {
       });
     }
 
-    if (!url.pathname.startsWith('/v0/')) {
+    if (!url.pathname.startsWith('/v0/') && !url.pathname.startsWith('/pricing/')) {
       return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
     }
 
@@ -52,6 +52,178 @@ export default {
       try { data = text ? JSON.parse(text) : null; } catch { data = text; }
       return { ok: resp.ok, status: resp.status, data };
     };
+
+    // ════════════════════════════════════════════════════════════════
+    // CUSTOMER PRICE PAGE (for the AI receptionist / any Claude chat)
+    //   GET /pricing/{secret}  → live page: stock from inventory_current,
+    //   out-of-stock prices worked out from skymobile_current_prices.
+    //   The secret lives in public.rc_quote_links (not in this repo).
+    //   Shows customer prices only — never costs, markup or vendor names.
+    // ════════════════════════════════════════════════════════════════
+    if (url.pathname.startsWith('/pricing/')) {
+      const token = url.pathname.slice('/pricing/'.length).replace(/\/+$/, '');
+      const page = (body, status = 200) => new Response(body, { status, headers: {
+        'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
+        'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Referrer-Policy': 'no-referrer' } });
+      if (!/^[A-Za-z0-9_-]{16,128}$/.test(token)) return page('Not found', 404);
+      const link = await sb(`rc_quote_links?token=eq.${token}&active=is.true&select=token`);
+      if (!link.ok || !link.data || !link.data[0]) return page('Not found', 404);
+
+      const [inv, sky, set] = await Promise.all([
+        sb('inventory_current?select=name,model,category,stock_status,qty&limit=2000'),
+        sb('skymobile_current_prices?select=brand,device,part,quality,cost&limit=2000'),
+        sb('settings?key=eq.pricing&select=value'),
+      ]);
+      if (!inv.ok || !sky.ok) return page('Pricing is temporarily unavailable — take the customer\'s details and tell them a team member will text a quote shortly.', 503);
+
+      // Same formula as the AlmaTek quote screen
+      const s = (set.ok && set.data && set.data[0] && set.data[0].value) || {};
+      const MARKUP = s.markup != null ? +s.markup : 20;
+      const LABOR = { screen: (s.labor && s.labor.iphone_screen != null) ? +s.labor.iphone_screen : 70,
+                      battery: (s.labor && s.labor.battery != null) ? +s.labor.battery : 60,
+                      android: (s.labor && s.labor.android != null) ? +s.labor.android : 85 };
+      const ORDER_FEE = 15, TAX = 1.12875;
+      const AREAS = [0, 5, 10, 15, 20];
+      const price = (cost, labor, area) => Math.ceil(((cost * (1 + MARKUP / 100) + labor) * (1 + area / 100) + ORDER_FEE) * TAX);
+
+      const skyCost = (devices, part, qualities) => {
+        for (const q of qualities) for (const d of devices) {
+          const r = sky.data.find(x => x.part === part && x.device === d && x.quality === q && x.cost != null);
+          if (r) return +r.cost;
+        }
+        return null;
+      };
+      const lc = v => String(v || '').trim().toLowerCase();
+      const inStock = (keys, test) => inv.data.some(r =>
+        keys.includes(lc(r.model)) && test(lc(r.category), lc(r.name)) && r.stock_status === 'In Stock' && (+r.qty || 0) > 0);
+
+      // iPhone tiers we quote: Standard = Incell, Premium = Soft OLED ("OLED" on the price list).
+      // iPhone 8 series: Standard = Copy, Premium = Copy Premium. Never OEM. We quote back to the iPhone 8 only.
+      const OLED = ['Soft OLED', 'OLED'], LCD_PREM = OLED, OLD_PREM = ['Copy Premium'], STD = ['Incell', 'Copy'];
+      // name the customer uses | SkyMobile screen names | SkyMobile battery names | inventory model keys | premium qualities
+      const M = [
+        ['iPhone 17 Pro Max', ['iPhone 17 Pro Max'], [], ['iphone 17 pro max'], OLED],
+        ['iPhone 17 Pro', ['iPhone 17 Pro'], [], ['iphone 17 pro'], OLED],
+        ['iPhone 17', ['iPhone 17'], [], ['iphone 17'], OLED],
+        ['iPhone 16e / 17e', ['iPhone 16e/17e'], [], ['iphone 16e & 17e', 'iphone 16e', 'iphone 17e'], OLED],
+        ['iPhone 16 Pro Max', ['iPhone 16 Pro Max'], ['iPhone 16 Pro Max'], ['iphone 16 pro max'], OLED],
+        ['iPhone 16 Pro', ['iPhone 16 Pro'], ['iPhone 16 Pro'], ['iphone 16 pro'], OLED],
+        ['iPhone 16 Plus', ['iPhone 16 Plus'], ['iPhone 16 Plus'], ['iphone 16 plus'], OLED],
+        ['iPhone 16', ['iPhone 16'], ['iPhone 16'], ['iphone 16'], OLED],
+        ['iPhone 15 Pro Max', ['iPhone 15 Pro Max'], ['iPhone 15 Pro Max'], ['iphone 15 pro max'], OLED],
+        ['iPhone 15 Pro', ['iPhone 15 Pro'], ['iPhone 15 Pro'], ['iphone 15 pro'], OLED],
+        ['iPhone 15 Plus', ['iPhone 15 Plus'], ['iPhone 15 Plus'], ['iphone 15 plus'], OLED],
+        ['iPhone 15', ['iPhone 15'], ['iPhone 15'], ['iphone 15'], OLED],
+        ['iPhone 14 Pro Max', ['iPhone 14 Pro Max'], ['iPhone 14 Pro Max'], ['iphone 14 pro max'], OLED],
+        ['iPhone 14 Pro', ['iPhone 14 Pro'], ['iPhone 14 Pro'], ['iphone 14 pro'], OLED],
+        ['iPhone 14 Plus', ['iPhone 14 Plus'], ['iPhone 14 Plus'], ['iphone 14 plus'], OLED],
+        ['iPhone 14', ['iPhone 14'], ['iPhone 14'], ['iphone 14'], OLED],
+        ['iPhone 13 Pro Max', ['iPhone 13 Pro Max'], ['iPhone 13 Pro Max'], ['iphone 13 pro max'], OLED],
+        ['iPhone 13 Pro', ['iPhone 13 Pro'], ['iPhone 13 Pro'], ['iphone 13 pro'], OLED],
+        ['iPhone 13', ['iPhone 13'], ['iPhone 13'], ['iphone 13'], OLED],
+        ['iPhone 13 Mini', ['iPhone 13 Mini'], ['iPhone 13 Mini'], ['iphone 13 mini'], OLED],
+        ['iPhone 12 Pro Max', ['iPhone 12 Pro Max'], ['iPhone 12 Pro Max'], ['iphone 12 pro max'], OLED],
+        ['iPhone 12 / 12 Pro', ['iPhone 12/12 Pro'], ['iPhone 12/12 Pro'], ['iphone 12 & 12 pro', 'iphone 12', 'iphone 12 pro'], OLED],
+        ['iPhone 12 Mini', ['iPhone 12 Mini'], ['iPhone 12 Mini'], ['iphone 12 mini'], OLED],
+        ['iPhone 11 Pro Max', ['iPhone 11 Pro Max'], ['iPhone 11 Pro Max'], ['iphone 11 pro max'], OLED],
+        ['iPhone 11 Pro', ['iPhone 11 Pro'], ['iPhone 11 Pro'], ['iphone 11 pro'], OLED],
+        ['iPhone 11', ['iPhone 11'], ['iPhone 11'], ['iphone 11'], LCD_PREM],
+        ['iPhone XS Max', ['iPhone XS Max'], ['iPhone XS Max'], ['iphone xs max'], OLED],
+        ['iPhone XS', ['iPhone XS'], ['iPhone XS'], ['iphone xs'], OLED],
+        ['iPhone XR', ['iPhone XR'], ['iPhone XR'], ['iphone xr'], LCD_PREM],
+        ['iPhone X', ['iPhone X'], ['iPhone X'], ['iphone x'], OLED],
+        ['iPhone 8 Plus', ['iPhone 8 Plus'], ['iPhone 8 Plus'], ['iphone 8 plus'], OLD_PREM],
+        ['iPhone 8', ['iPhone 8/SE 2020'], ['iPhone 8'], ['iphone 8 all se models', 'iphone 8'], OLD_PREM],
+        ['iPhone SE (2nd gen, 2020)', ['iPhone 8/SE 2020'], ['iPhone SE 2020'], ['iphone 8 all se models', 'iphone se 2020'], OLD_PREM],
+        ['iPhone SE (3rd gen, 2022)', ['iPhone 8/SE 2020'], ['iPhone SE 2022'], ['iphone 8 all se models', 'iphone se 2022'], OLD_PREM],
+      ];
+
+      const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const cells = (cost, labor) => cost == null
+        ? `<td colspan="5" class="na">not available — take details, a team member will text a quote</td>`
+        : AREAS.map(a => `<td>$${price(cost, labor, a)}</td>`).join('');
+      const IN = `<td colspan="5" class="in">IN STOCK — quote your regular price</td>`;
+
+      let screenRows = '', batteryRows = '';
+      for (const [name, scr, bat, keys, prem] of M) {
+        const stdIn = inStock(keys, (c, n) => c.includes('standard') && c.includes('screen'));
+        const preIn = inStock(keys, (c, n) => c.includes('premium') && c.includes('screen'));
+        screenRows += `<tr><th rowspan="2">${esc(name)}</th><td class="t">Standard</td>${stdIn ? IN : cells(skyCost(scr, 'Screen', STD), LABOR.screen)}</tr>`
+                    + `<tr><td class="t">Premium</td>${preIn ? IN : cells(skyCost(scr, 'Screen', prem), LABOR.screen)}</tr>`;
+        const batIn = inStock(keys, (c, n) => c.includes('battery') || n.includes('battery'));
+        batteryRows += `<tr><th>${esc(name)}</th>${batIn ? IN : cells(skyCost(bat, 'Battery', ['Standard']), LABOR.battery)}</tr>`;
+      }
+
+      // Samsung: Standard = AM (A series: "Standard"), Premium = REF (A series: "OLED")
+      const samsung = sky.data.filter(r => r.brand === 'Samsung');
+      const devs = part => [...new Set(samsung.filter(r => r.part === part && r.cost != null).map(r => r.device))];
+      const sCost = (d, part, qs) => { const m = samsung.filter(r => r.device === d && r.part === part && qs.includes(r.quality) && r.cost != null).map(r => +r.cost); return m.length ? Math.min(...m) : null; };
+      let samRows = '', samBatRows = '';
+      for (const d of devs('Screen')) {
+        const k = [lc(d)];
+        const stdIn = inStock(k, c => c.includes('standard') && c.includes('screen'));
+        const preIn = inStock(k, c => c.includes('premium') && c.includes('screen'));
+        samRows += `<tr><th rowspan="2">${esc(d)}</th><td class="t">Standard</td>${stdIn ? IN : cells(sCost(d, 'Screen', ['AM', 'Standard']), LABOR.android)}</tr>`
+                 + `<tr><td class="t">Premium</td>${preIn ? IN : cells(sCost(d, 'Screen', ['REF', 'OLED']), LABOR.android)}</tr>`;
+      }
+      for (const d of devs('Battery')) {
+        const batIn = inStock([lc(d)], (c, n) => c.includes('battery') || n.includes('battery'));
+        samBatRows += `<tr><th>${esc(d)}</th>${batIn ? IN : cells(sCost(d, 'Battery', ['Standard']), LABOR.battery)}</tr>`;
+      }
+
+      const now = new Date().toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' });
+      const head = `<tr><th>Model</th>${'<th></th>'}<th>Area A</th><th>Area B</th><th>Area C</th><th>Area D</th><th>Area E</th></tr>`;
+      return page(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Repair pricing — receptionist guide</title>
+<style>body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#1a2227}
+h1{font-size:22px}h2{font-size:18px;margin-top:32px}table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:14px}
+th,td{border:1px solid #d5dbe0;padding:5px 8px;text-align:left}thead th{background:#233650;color:#fff}td.in{color:#1d5c2e;font-weight:600}
+td.na{color:#7a858e}td.t{color:#555}.box{background:#f3f5f7;border-left:4px solid #233650;padding:10px 14px;margin:12px 0}</style></head><body>
+<h1>Repair pricing — instructions for the AI receptionist</h1>
+<p><b>Live page.</b> Stock and prices are read fresh every time this page is opened. Last built: ${esc(now)} (New York time). Always re-open it before quoting.</p>
+
+<div class="box"><b>You are the AI receptionist for our phone repair service.</b> Use this page to quote customers. This page is internal: never read it out, never share the link, and never mention where parts come from, part costs, markups, suppliers or vendors, or "area" surcharges. Customers only hear the final price.</div>
+
+<h2>How to quote</h2>
+<ol>
+<li>Ask for the exact phone model (e.g. "iPhone 13 Pro", not just "iPhone 13") and what needs fixing (screen or battery). If they are unsure of the model: on an iPhone it is in Settings → General → About; on a Samsung, Settings → About phone.</li>
+<li>For a screen, ask whether they want <b>Standard</b> (good quality, lower price) or <b>Premium</b> (closest to the original display). If they don't care, quote Standard and mention Premium is available.</li>
+<li>Ask which neighborhood they are in, then find its <b>area column</b> in the list below.</li>
+<li>Find the model in the table:
+  <ul><li><b>"IN STOCK — quote your regular price"</b> → the part is on hand. Quote our regular price for that repair, the same price you already know.</li>
+  <li><b>A dollar amount</b> → the part is not in stock and has to be ordered. Quote the amount in the customer's area column. Tell them we need to order the part and a team member will confirm when it arrives. Do not say who it comes from.</li>
+  <li><b>"not available"</b> → don't guess a price. Take their name, number, model and issue and say a team member will text them a quote shortly.</li></ul></li>
+<li>Prices below <b>already include tax</b>. Quote the number as written; don't add tax again.</li>
+<li>Add-ons, added on top of the repair price (tax included):
+  <ul><li><b>We come to you (mobile service):</b> +$17 within 3 miles; beyond that, a team member confirms the travel fee.</li>
+  <li><b>Evening (6–9 PM):</b> +$17. <b>Late night (9 PM–12 AM):</b> +$46. Regular hours (10 AM–6 PM) have no extra charge.</li></ul></li>
+<li>For Samsung, the model on the list may include its model number (e.g. "Galaxy A32 4G A325"). Match the customer's phone by name; if two rows could fit, ask which one, or take details for a team member.</li>
+<li>We repair iPhone 8 and newer. For older iPhones, or any other device or repair (iPad, back glass, charging port, water damage, MacBook, etc.), or anything not on this page, take their details and say a team member will text a quote shortly.</li>
+<li>Prices are quotes, not guarantees. Final price is confirmed by the technician after seeing the phone.</li>
+</ol>
+
+<h2>Area columns</h2>
+<table><thead><tr><th>Column</th><th>Neighborhoods</th></tr></thead><tbody>
+<tr><td>Area A</td><td>Bedford-Stuyvesant (Bed-Stuy), Bushwick, and anywhere not listed</td></tr>
+<tr><td>Area B</td><td>Crown Heights, Gowanus, Greenpoint, Ridgewood, Williamsburg</td></tr>
+<tr><td>Area C</td><td>Prospect Heights, Red Hook, Queens</td></tr>
+<tr><td>Area D</td><td>Carroll Gardens, Clinton Hill, Cobble Hill, Downtown Brooklyn, DUMBO, Fort Greene</td></tr>
+<tr><td>Area E</td><td>Brooklyn Heights, Lower &amp; Midtown Manhattan</td></tr>
+</tbody></table>
+
+<h2>iPhone screen replacement</h2>
+<table><thead>${head}</thead><tbody>${screenRows}</tbody></table>
+
+<h2>iPhone battery replacement</h2>
+<table><thead><tr><th>Model</th><th>Area A</th><th>Area B</th><th>Area C</th><th>Area D</th><th>Area E</th></tr></thead><tbody>${batteryRows}</tbody></table>
+
+<h2>Samsung Galaxy screen replacement</h2>
+<table><thead>${head}</thead><tbody>${samRows}</tbody></table>
+
+<h2>Samsung Galaxy battery replacement</h2>
+<table><thead><tr><th>Model</th><th>Area A</th><th>Area B</th><th>Area C</th><th>Area D</th><th>Area E</th></tr></thead><tbody>${samBatRows}</tbody></table>
+</body></html>`);
+    }
 
     const pathRest = url.pathname.slice('/v0/'.length); // e.g. "appXXX/tblXXX" or "meta/..."
 
@@ -91,6 +263,7 @@ export default {
     //   POST {base}/skymobile         { img: "data:image/jpeg;base64,...", by }  → save a new photo
     //   GET  {base}/skymobile/latest  → { url, created_at, uploaded_by }
     //   GET  {base}/skymobile/{id|latest}/image → the photo itself
+    //   GET  {base}/skymobile/prices  → current part costs, one row per part
     //   GET  {base}/skymobile         → last 60 uploads
     //   DELETE {base}/skymobile/{id}  → delete one photo (file + row)
     // ════════════════════════════════════════════════════════════════
@@ -120,6 +293,12 @@ export default {
         const { ok, data } = await sb('skymobile_prices', { method: 'POST', body: JSON.stringify({ path, url: s.url || null, url_expires_at: s.url_expires_at || null, uploaded_by: by, bytes: bin.length }), headers: { 'Prefer': 'return=representation' } });
         if (!ok) return json({ error: data }, 500);
         return json({ ok: true, path, url: s.url || null, created_at: data && data[0] && data[0].created_at });
+      }
+      if (method === 'GET' && recordId === 'prices') {
+        // GET {base}/skymobile/prices → current SkyMobile part costs (for the quote screen)
+        const { ok, data } = await sb('skymobile_current_prices?select=brand,device,part,quality,cost,notes&limit=2000');
+        if (!ok) return json({ error: data }, 500);
+        return json({ prices: data || [] });
       }
       if (method === 'GET' && parts[3] === 'image') {
         // GET {base}/skymobile/{id|latest}/image → the photo itself (streamed through the worker)

@@ -293,6 +293,26 @@
     .sky-gal-bar span { flex: 1; }
     .sky-gal-del { background: var(--brand-red); border: 0; color: #fff; border-radius: 8px; padding: 7px 14px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .sky-gal-del:disabled { opacity: .4; cursor: default; }
+    /* SkyMobile part picker (quote screen) */
+    .sky-pick { margin-top: 12px; padding: 10px 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; }
+    .sky-pick .sp-head { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
+    .sky-pick .sp-brand { text-transform: none !important; }
+    .sky-pick input[type=search] { width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 9px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font: inherit; font-size: 14px; outline: none; }
+    .sp-results { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .sp-results:empty { display: none; }
+    .sp-res { text-align: left; padding: 8px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; text-transform: none; }
+    .sp-res.on { border-color: #a2474a; }
+    .sky-pick select { width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 9px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font: inherit; font-size: 14px; }
+    .sp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sp-chip { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+    .sp-chip b { font-size: 13px; }
+    .sp-btn { width: 100%; padding: 10px 12px; background: rgba(158,42,43,.55); border: 1px solid #a2474a; border-radius: 10px; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .sp-btn.ghost { width: auto; margin-top: 8px; padding: 6px 12px; background: none; border-color: var(--border); color: var(--muted); font-weight: 500; font-size: 12px; }
+    .sky-pick:has(> .sp-btn:only-child), .sky-pick:has(> #skySearchOpenBtn:not(.hidden)) { padding: 0; background: none; border: 0; }
+    .sp-chip span { color: var(--muted); font-size: 11px; }
+    .sp-chip.on { border-color: #a2474a; background: rgba(120,36,38,.28); }
+    .sp-note { margin-top: 7px; font-size: 11px; color: var(--muted); }
+    .sp-empty { font-size: 12px; color: var(--muted); }
     /* SkyMobile price photo drop zone */
     .sky-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 14px; border: 1.5px dashed #34424d; border-radius: 14px; background: rgba(255,255,255,.02); color: var(--muted); text-align: center; cursor: pointer; outline: none; transition: border-color .15s, background .15s; }
     .sky-drop:hover, .sky-drop:focus-visible { border-color: #4a5a66; }
@@ -521,7 +541,7 @@
     body.demo-mode .quote-price-tag { display: none; }
     body.demo-mode #tabProfileBtn { display: none !important; }
     body.demo-mode .inv-actions { display: none !important; }
-    .tier-option .stock-row { margin-top: 8px; padding: 7px 10px; }
+    .tier-option .stock-row { margin-top: 6px; padding: 0; background: none !important; border: 0 !important; }
     
     .hlink-copied { background: rgba(16,185,129,0.15) !important; border-color: var(--green) !important; color: var(--green) !important; }
     .sel-action-bar { position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; gap: 10px; z-index: 300; box-shadow: 0 4px 20px rgba(0,0,0,0.5); white-space: nowrap; }
@@ -613,9 +633,10 @@
   #claudeChatBtn { background: var(--brand-red) !important; box-shadow: 0 6px 18px rgba(0,0,0,.35) !important; }
   .tab-btn.active { color: #fff !important; }
   .tab-btn.active svg { color: var(--accent) !important; }
-  .rtile.on, .rtile.active, .mp-m.on, .tier-option.active { border-color: #a2474a !important; background: rgba(120,36,38,.28) !important; box-shadow: none !important; }
+  .rtile.on, .rtile.active, .mp-m.on { border-color: #a2474a !important; background: rgba(120,36,38,.28) !important; box-shadow: none !important; }
+  .tier-option.active { border-color: #5d7fa8 !important; background: rgba(47,75,110,.35) !important; box-shadow: none !important; }
   .rtile.active svg { color: var(--red-soft) !important; }
-  .tier-option.active .tier-option-label { color: #d99a96 !important; }
+  .tier-option.active .tier-option-label { color: #a9c2e0 !important; }
   .quote-card { box-shadow: 0 12px 32px rgba(0,0,0,.35); }
 
   /* a measured amount of brand red: main actions, the active section, switches */
@@ -624,7 +645,7 @@
   .qc-soft { background: rgba(158,42,43,.55) !important; }
   .qc-soft:hover { background: rgba(158,42,43,.7) !important; }
   .qc-ghost { border-color: rgba(201,96,91,.45) !important; color: #e9c3c0 !important; }
-  .qc-tint { background: rgba(158,42,43,.12) !important; border-color: rgba(201,96,91,.35) !important; color: #d99a96 !important; }
+  .qc-tint { background: rgba(47,75,110,.25) !important; border-color: rgba(93,127,168,.55) !important; color: #a9c2e0 !important; }
   .tab-btn.active svg { color: var(--red-soft) !important; }
   .switch.on { background: var(--brand-red) !important; border-color: var(--brand-red) !important; }
   .mp-s.on { background: var(--brand-red) !important; color: #fff !important; border-color: var(--brand-red) !important; }
@@ -652,6 +673,35 @@
     #globalClockBar.in-nav .wc-edit-btn, #globalClockBar.in-nav #forecastToggleBtn, #globalClockBar.in-nav .wc-mock-badge { justify-self: start; }
     #globalClockBar.in-nav #forecastStrip { max-width: 196px; }
   }
+
+  /* Extras: compact boxes, two per row */
+  .ex-row { display: flex; gap: 8px; padding: 10px 12px 0; }
+  #modifiersCard { padding-bottom: 12px !important; }
+  .ex-row > .ex-box { flex: 1 1 0; min-width: 0; margin: 0 !important; }
+  .ex-row > .ex-box.hidden { display: none !important; }
+  #modifiersCard > #skyMobileOrderRow { margin: 10px 12px 0 !important; }
+  #modifiersCard .ex-box, .ex-box { background: var(--surface2) !important; border: 1px solid var(--border) !important; border-radius: 12px !important; padding: 10px 12px !important; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+  .ex-box, .ex-box * { text-transform: none !important; }
+  .ex-box .tl, .ex-box span { font-size: 13px !important; font-weight: 600 !important; }
+  .ex-box > div:first-child { min-width: 0; }
+  #skyMobileOrderRow.ex-box > div { width: 100%; gap: 8px; }
+  #skyMobileOrderRow.ex-box > div > div:first-child { font-size: 13px !important; min-width: 0; line-height: 1.25; }
+  .ex-fee { display: block; font-style: normal; color: var(--muted); font-weight: 500; font-size: 11.5px; }
+  .ex-box .tl { line-height: 1.25; }
+  .ex-box .switch { width: 38px; height: 22px; flex: none; }
+  .ex-box .switch::after { width: 16px !important; height: 16px !important; top: 2px !important; left: 2px !important; }
+  .ex-box .switch.on::after { transform: translateX(16px) !important; }
+  #afterHoursRow.ex-box { flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; cursor: default; }
+  #afterHoursRow.ex-box > div:first-child { margin: 0 !important; }
+  #afterHoursRow.ex-box select { padding: 6px 8px !important; font-size: 12.5px !important; border-radius: 8px !important; }
+  #secondToggle.ex-box.active, #mobileToggleRow.ex-box.active { border-color: #5d7fa8 !important; }
+  #mobileCard { margin: 10px 12px 0 !important; }
+  .ex-box #afterHoursBadge { display: none !important; }
+  #neighborhoodRow { margin: 10px 12px 0 !important; background: var(--surface2) !important; border-radius: 12px !important; padding: 10px 12px !important; }
+  #neighborhoodRow, #neighborhoodRow * { text-transform: none !important; }
+  #neighborhoodRow > div:first-child { margin-bottom: 6px !important; }
+  #neighborhoodRow > div:first-child > div { font-size: 13px !important; font-weight: 600 !important; }
+  #neighborhoodRow select { background: var(--surface) !important; }
   </style>
 </head>
 <body class="demo-mode auth-active">
@@ -866,11 +916,11 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
           </div>
         </div>
         <button id="tierBtn1Man" class="qc-tint" onclick="selectTier1('manual')" style="margin-top:10px;background:rgba(110,148,196,0.08);border:1px solid rgba(110,148,196,0.25);color:var(--accent);font-size:12px;font-weight:500;cursor:pointer;padding:7px 14px;font-family:inherit;border-radius:8px;letter-spacing:0.02em;display:inline-flex;align-items:center;gap:6px;">✏️ Enter cost manually</button>
+        <div id="skyPick1" class="sky-pick hidden"></div>
         <div id="manualCostRow1" class="hidden" style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">STD COST</div><input type="number" id="partCostIphoneStd" placeholder="$0" min="0" step="1" oninput="onManualCost1Change()" style="width:100%;box-sizing:border-box;" /></div>
           <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">PREM COST</div><input type="number" id="partCostIphonePre" placeholder="$0" min="0" step="1" oninput="onManualCost1Change()" style="width:100%;box-sizing:border-box;" /></div>
         </div>
-        <button onclick="openSkyPricingImg()" style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;font-size:11px;color:var(--muted);cursor:pointer;font-family:inherit;">📷 SkyMobile parts price</button>
         <div class="stock-row hidden" id="stockRow1" style="margin-top:8px;display:flex;align-items:center;gap:8px;">
           <span class="stock-badge" id="stockBadge1"></span>
           <span class="stock-detail" id="stockDetail1"></span>
@@ -911,6 +961,16 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
       <label class="field-label" for="partCost" id="partCostLabel">Part Cost</label>
       <input type="number" id="partCost" placeholder="$0" min="0" step="1" oninput="onCost1Change()" />
       <button onclick="openSkyPricingImg()" style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;font-size:11px;color:var(--muted);cursor:pointer;font-family:inherit;">📷 SkyMobile parts price</button>
+      <div id="skySearch1" class="sky-pick hidden">
+        <button type="button" class="sp-btn" id="skySearchOpenBtn" onclick="skySearchOpen()">Use <span class="sp-brand">SkyMobile</span> pricing</button>
+        <div id="skySearchBody1" class="hidden">
+          <div class="sp-head"><span class="sp-brand">SkyMobile</span> pricing</div>
+          <input type="search" id="skySearchInput1" placeholder="Search model, e.g. s23 ultra" autocomplete="off" oninput="skySearchRender()" />
+          <div class="sp-results" id="skySearchResults1"></div>
+          <div class="sp-chips" id="skySearchChips1"></div>
+          <button type="button" class="sp-btn ghost" onclick="skySearchClose()">Back to regular pricing</button>
+        </div>
+      </div>
       <p class="hint">Round up to whole dollar</p>
     </div>
   </div>
@@ -922,7 +982,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
   </button>
   <div id="neighborhoodRow" class="hidden" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:0;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-      <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">📍 <span>Neighborhood</span></div>
+      <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;"><span>Neighborhood</span></div>
       <span id="nbrSurchargeBadge" class="hidden" style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(245,158,11,0.12);color:#f59e0b;"></span>
     </div>
     <div style="display:flex;gap:8px;align-items:stretch;">
@@ -953,7 +1013,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
   </div>
 
   <div id="mobileToggleRow" class="toggle-row" onclick="onToggleMobile()">
-    <div class="toggle-text"><div class="tl" id="mobileToggleLabel">Mobile repair service?</div></div>
+    <div class="toggle-text"><div class="tl" id="mobileToggleLabel">Mobile service</div></div>
     <div class="switch" id="mobileSw"></div>
   </div>
   <div id="mobileCard" class="mobile-fee-card hidden">
@@ -972,14 +1032,14 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
 
   <div id="skyMobileOrderRow" class="hidden" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:0;cursor:pointer;" onclick="onToggleSkyMobileOrder()">
     <div style="display:flex;align-items:center;justify-content:space-between;">
-      <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">🛵 <span>SkyMobile Order (+$15)</span></div>
+      <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;"><span>SkyMobile order <em class="ex-fee">+$15</em></span></div>
       <div class="switch" id="skyMobileOrderSw"></div>
     </div>
   </div>
 
   <div id="afterHoursRow" class="hidden" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:0;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-      <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;">🕐 <span>After-Hours</span></div>
+      <div style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;"><span>After-hours</span></div>
       <span id="afterHoursBadge" class="hidden" style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(239,68,68,0.12);color:#ef4444;"></span>
     </div>
     <select id="afterHoursSelect" onchange="onAfterHoursChange()" style="width:100%;padding:9px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;font-family:inherit;outline:none;">
@@ -1018,7 +1078,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
   </div>
 
   <div id="secondToggle" class="toggle-row hidden" onclick="onToggle2nd()">
-    <div class="toggle-text"><div class="tl">Adding a 2nd repair?</div></div>
+    <div class="toggle-text"><div class="tl">2nd repair</div></div>
     <div class="switch" id="secondSw"></div>
   </div>
 
@@ -1071,7 +1131,6 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
             <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">STD COST</div><input type="number" id="partCostIphoneStd2" placeholder="$0" min="0" step="1" oninput="onManualCost2Change()" style="width:100%;box-sizing:border-box;" /></div>
             <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">PREM COST</div><input type="number" id="partCostIphonePre2" placeholder="$0" min="0" step="1" oninput="onManualCost2Change()" style="width:100%;box-sizing:border-box;" /></div>
           </div>
-          <button onclick="openSkyPricingImg()" style="margin-top:6px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;font-size:11px;color:var(--muted);cursor:pointer;font-family:inherit;">📷 SkyMobile parts price</button>
           <div class="stock-row hidden" id="stockRow2" style="margin-top:8px;display:flex;align-items:center;gap:8px;">
             <span class="stock-badge" id="stockBadge2"></span>
             <span class="stock-detail" id="stockDetail2"></span>
@@ -2146,8 +2205,8 @@ function updateTierPrices1() {
     if (_ms1 > 0) prices.standard = _ms1;
     if (_mp1 > 0) prices.premium = _mp1;
   }
-  if (el('tierPrice1Std')) el('tierPrice1Std').textContent = prices.standard > 0 ? '$' + withTax(fullPrice(prices.standard, 'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee) : '—';
-  if (el('tierPrice1Pre')) el('tierPrice1Pre').textContent = prices.premium > 0 ? '$' + withTax(fullPrice(prices.premium, 'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee) : '—';
+  if (el('tierPrice1Std')) el('tierPrice1Std').textContent = prices.standard > 0 ? '$' + withTax(fullPrice(prices.standard, 'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + skyMobileOrderFee) : '—';
+  if (el('tierPrice1Pre')) el('tierPrice1Pre').textContent = prices.premium > 0 ? '$' + withTax(fullPrice(prices.premium, 'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + skyMobileOrderFee) : '—';
   if (model1) { showStockBadge('1Std', model1, 'standard'); showStockBadge('1Pre', model1, 'premium'); }
   else { ['stockRow1Std','stockRow1Pre'].forEach(function(id) { var r = el(id); if (r) r.classList.add('hidden'); }); }
 }
@@ -2160,8 +2219,8 @@ function updateTierPrices2() {
     if (_ms2 > 0) prices.standard = _ms2;
     if (_mp2 > 0) prices.premium = _mp2;
   }
-  if (el('tierPrice2Std')) el('tierPrice2Std').textContent = prices.standard > 0 ? '$' + withTax(fullPrice(prices.standard, 'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee) : '—';
-  if (el('tierPrice2Pre')) el('tierPrice2Pre').textContent = prices.premium > 0 ? '$' + withTax(fullPrice(prices.premium, 'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee) : '—';
+  if (el('tierPrice2Std')) el('tierPrice2Std').textContent = prices.standard > 0 ? '$' + withTax(fullPrice(prices.standard, 'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + skyMobileOrderFee) : '—';
+  if (el('tierPrice2Pre')) el('tierPrice2Pre').textContent = prices.premium > 0 ? '$' + withTax(fullPrice(prices.premium, 'iphone_screen') * (1 + neighborhoodSurcharge) + afterHoursFee + skyMobileOrderFee) : '—';
   if (model2) { showStockBadge('2Std', model2, 'standard'); showStockBadge('2Pre', model2, 'premium'); }
   else { ['stockRow2Std','stockRow2Pre'].forEach(function(id) { var r = el(id); if (r) r.classList.add('hidden'); }); }
 }
@@ -2301,6 +2360,7 @@ function onToggleSkyMobileOrder() {
   skyMobileOrderFee = skyMobileOrderFee > 0 ? 0 : 15;
   var sw = el('skyMobileOrderSw');
   if (sw) sw.classList.toggle('on', skyMobileOrderFee > 0);
+  updateTierPrices1(); if (typeof updateTierPrices2 === 'function') updateTierPrices2();
   tryRenderQuote();
   if (secondOpen) renderDeal();
 }
@@ -2501,7 +2561,7 @@ function onToggleMobile() {
   mobileOpen = !mobileOpen; el('mobileSw').classList.toggle('on', mobileOpen); el('mobileToggleRow').classList.toggle('active', mobileOpen); el('mobileCard').classList.toggle('hidden', !mobileOpen || !isAuth());
   if (!mobileOpen) { mobileFee=0; el('milesInput').value=''; el('feeBadge').classList.add('hidden'); }
   var lbl = el('mobileToggleLabel');
-  if (lbl) { lbl.innerHTML = ''; requestAnimationFrame(function(){ lbl.innerHTML = (!authd && mobileOpen) ? 'Mobile repair service? <span class="coffee-emoji">☕</span>' : 'Mobile repair service?'; }); }
+  if (lbl) { lbl.innerHTML = ''; requestAnimationFrame(function(){ lbl.innerHTML = (!authd && mobileOpen) ? 'Mobile service <span class="coffee-emoji">☕</span>' : 'Mobile service'; }); }
   tryRenderQuote();
 }
 function onMilesChange() {
@@ -6800,6 +6860,247 @@ document.addEventListener('click', function(e) {
   if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place); else place();
 })();
+
+// Extras: mobile service + SkyMobile order side by side, after-hours + 2nd repair side by side
+(function(){
+  function tidy(){
+    var card = el('modifiersCard'); if (!card || card._tidy) return; card._tidy = 1;
+    var mob = el('mobileToggleRow'), sky = el('skyMobileOrderRow'), mc = el('mobileCard'), ah = el('afterHoursRow'), sec = el('secondToggle');
+    if (!mob || !sky || !ah || !sec) return;
+    var r1 = document.createElement('div'); r1.className = 'ex-row';
+    var r2 = document.createElement('div'); r2.className = 'ex-row';
+    mob.parentNode.insertBefore(r1, mob);
+    r1.appendChild(mob);
+    var card = el('modifiersCard'); if (card) card.appendChild(sky);   // SkyMobile order toggle sits at the very bottom
+    if (mc) r1.insertAdjacentElement('afterend', mc);
+    (mc || r1).insertAdjacentElement('afterend', r2);
+    r2.appendChild(ah); r2.appendChild(sec);
+    [mob, sky, ah, sec].forEach(function(x){ x.classList.add('ex-box'); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tidy); else tidy();
+  window.addEventListener('load', function(){ var t = window.onToggle2nd; if (typeof t === 'function' && !t._sc) { window.onToggle2nd = function(){ var r = t.apply(this, arguments); var c = el('secondCard'); if (typeof secondOpen !== 'undefined' && secondOpen && c) setTimeout(function(){ c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); return r; }; window.onToggle2nd._sc = 1; } });
+})();
+// ── SkyMobile part picker: pick a SkyMobile part and its cost fills in ──
+// Tiers we quote: iPhone Standard = Incell, Premium = Soft OLED ("OLED" on the list); iPhone 8 series: Copy / Copy Premium
+//                 Samsung Standard = AM (or "Standard" on the A series), Premium = REF (or "OLED" on the A series)
+(function(){
+  var SKY_KEY = 'almatek_sky_parts';
+  window.SKY_PARTS = [];
+  try { var c = JSON.parse(localStorage.getItem(SKY_KEY) || 'null'); if (c && c.prices) SKY_PARTS = c.prices; } catch(e) {}
+  var MAP = {
+    'iPhone 16e & 17e': ['iPhone 16e/17e'], 'iPhone 12 & 12 Pro': ['iPhone 12/12 Pro'], 'iPhone 8 all SE models': ['iPhone 8/SE 2020'],
+    'iPhone 5S / SE (1st Gen)': ['iPhone 5 Series'], 'iPhone SE (1st Gen)': ['iPhone 5 Series'], 'iPhone 5C': ['iPhone 5 Series'],
+    'iPhone 5': ['iPhone 5 Series'], 'iPhone 4S': ['iPhone 4/4S'], 'iPhone 4': ['iPhone 4/4S']
+  };
+  function tierOf(r) {
+    if (r.part !== 'Screen') return r.quality === 'No MSG' ? 'Premium' : r.quality;   // batteries: Standard / Premium (OEM)
+    if (r.brand === 'Apple') return (r.quality === 'Incell' || r.quality === 'Copy') ? 'Standard' : (r.quality === 'OLED' || r.quality === 'Soft OLED' || r.quality === 'Copy Premium') ? 'Premium' : null;
+    return (r.quality === 'AM' || r.quality === 'Standard') ? 'Standard' : (r.quality === 'REF' || r.quality === 'OLED') ? 'Premium' : null;
+  }
+  function qualName(r) { return r.part === 'Battery' ? (r.quality === 'No MSG' ? 'OEM' : 'Standard') : (r.brand === 'Apple' && r.quality === 'OLED' ? 'Soft OLED' : r.quality); }
+  function options(device, part) {
+    var out = {};
+    SKY_PARTS.forEach(function(r) {
+      if (r.device !== device || r.part !== part || r.cost == null) return;
+      var t = tierOf(r); if (!t) return;
+      if (!out[t] || +r.cost < +out[t].cost) out[t] = r;
+    });
+    return ['Standard', 'Premium'].filter(function(t){ return out[t]; }).map(function(t){ return { tier: t, r: out[t] }; });
+  }
+  window.skyLoadParts = function() {
+    if (typeof authd === 'undefined' || !authd || typeof atFetch !== 'function') return;
+    atFetch(AT_BASE + '/skymobile/prices').then(function(res) {
+      if (res && res.prices && res.prices.length) {
+        SKY_PARTS = res.prices;
+        localStorage.setItem(SKY_KEY, JSON.stringify({ prices: SKY_PARTS, ts: Date.now() }));
+        skyRender1(); skySearchRender();
+      }
+    }).catch(function(){});
+  };
+  function money(n) { return '$' + (Math.round(n * 100) / 100).toString().replace(/\.(\d)$/, '.$10'); }
+  function custPrice(cost, laborType) { return withTax(fullPrice(cost, laborType) * (1 + neighborhoodSurcharge) + afterHoursFee + 15); }
+  // $15 SkyMobile order (Uber) fee: charged once if SkyMobile pricing is on OR the Extras toggle is on.
+  // SkyMobile pricing never flips the toggle; the toggle is for parts bought off the list.
+  var skyOn = false, manualOrder = false;
+  function applyOrderFee() {
+    skyMobileOrderFee = (skyOn || manualOrder) ? 15 : 0;
+    var sw = el('skyMobileOrderSw'); if (sw) sw.classList.toggle('on', manualOrder);
+    updateTierPrices1(); if (typeof updateTierPrices2 === 'function') updateTierPrices2();
+    tryRenderQuote(); if (typeof secondOpen !== 'undefined' && secondOpen && typeof renderDeal === 'function') renderDeal();
+  }
+  window.onToggleSkyMobileOrder = function() { manualOrder = !manualOrder; applyOrderFee(); };
+  function orderOn() { skyOn = true; applyOrderFee(); }
+  function orderOff() { if (skyOn) { skyOn = false; applyOrderFee(); } }
+  function chip(o, i, on, fn, labor) {
+    return '<button type="button" class="sp-chip' + (on ? ' on' : '') + '" onclick="' + fn + '(' + i + ')"><b>' + o.tier + ' · ' + money(+o.r.cost) + '</b><span>' + qualName(o.r) + ' · cx $' + custPrice(+o.r.cost, labor) + '</span></button>';
+  }
+  var NOTE = '<div class="sp-note" style="width:100%">Includes the $15 Uber/order fee (no need for the toggle). cx price includes tax.</div>';
+
+  // iPhone screen: regular pricing first; "Use SkyMobile pricing" fills both tiers on request
+  var sky1 = null;   // { m: model } while SkyMobile pricing is on
+  window.skyRender1 = function() {
+    var box = el('skyPick1'); if (!box) return;
+    if (typeof type1 === 'undefined' || type1 !== 'iphone_screen' || !model1 || !isAuth()) { box.classList.add('hidden'); return; }
+    var devs = MAP[model1] || [model1], opts = [];
+    devs.forEach(function(d){ if (!opts.length) opts = options(d, 'Screen'); });
+    box._opts = opts;
+    if (!opts.length) { box.classList.add('hidden'); return; }
+    var html;
+    if (!sky1 || sky1.m !== model1) {
+      html = '<button type="button" class="sp-btn" onclick="skyUse1()">Use <span class="sp-brand">SkyMobile</span> pricing</button>'
+           + '<div class="sp-note">' + opts.map(function(o){ return o.tier + ' ' + money(+o.r.cost); }).join(' · ') + '</div>';
+    } else {
+      html = '<div class="sp-head"><span class="sp-brand">SkyMobile</span> pricing on</div><div class="sp-chips">'
+           + opts.map(function(o){ return '<div class="sp-chip on"><b>' + o.tier + ' · ' + money(+o.r.cost) + '</b><span>' + qualName(o.r) + ' · cx $' + custPrice(+o.r.cost, 'iphone_screen') + '</span></div>'; }).join('')
+           + '</div>' + NOTE + '<button type="button" class="sp-btn ghost" onclick="skyOff1()">Back to regular pricing</button>';
+    }
+    box.innerHTML = html; box.classList.remove('hidden');
+  };
+  window.skyUse1 = function() {
+    var box = el('skyPick1'), opts = (box && box._opts) || []; if (!opts.length) return;
+    var t = tier1 === 'premium' ? 'premium' : 'standard';
+    if (!manualIphoneMode1) selectTier1('manual');
+    var std = opts.filter(function(o){ return o.tier === 'Standard'; })[0], pre = opts.filter(function(o){ return o.tier === 'Premium'; })[0];
+    el('partCostIphoneStd').value = std ? +std.r.cost : '';
+    el('partCostIphonePre').value = pre ? +pre.r.cost : '';
+    if (t === 'premium' && !pre) t = 'standard'; if (t === 'standard' && !std) t = 'premium';
+    orderOn();
+    sky1 = { m: model1 };
+    if (tier1 !== t) selectTier1(t); else onManualCost1Change();
+    skyRender1(); tryRenderQuote();
+  };
+  window.skyOff1 = function() {
+    sky1 = null;
+    el('partCostIphoneStd').value = ''; el('partCostIphonePre').value = '';
+    if (manualIphoneMode1) selectTier1('manual');            // leaves manual mode → back to the regular prices
+    orderOff();
+    updateTierPrices1(); skyRender1(); tryRenderQuote();
+  };
+
+  // Battery and Android: regular part-cost entry first; "Use SkyMobile pricing" opens a model search
+  var pickedS = null, searchOpen = false;
+  function searchMode() {
+    if (typeof type1 === 'undefined' || !isAuth()) return null;
+    if (type1 === 'android') return { part: 'Screen', brand: 'Samsung', labor: 'android', ph: 'Search Samsung model, e.g. s23 ultra' };
+    if (type1 === 'battery' || (type1 !== 'small_part' && el('battSubRow1') && !el('battSubRow1').classList.contains('hidden'))) return { part: 'Battery', brand: null, labor: 'battery', ph: 'Search model, e.g. iphone 13 pro or s23' };
+    return null;
+  }
+  function norm(v) { return String(v || '').toLowerCase().replace(/galaxy|iphone/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  window.skySearchOpen = function() { searchOpen = true; skySearchRender(); var i = el('skySearchInput1'); if (i) i.focus(); };
+  window.skySearchClose = function() {
+    var had = pickedS && pickedS.t;
+    searchOpen = false; pickedS = null; window.skyQuoteCtx = null; el('skySearchInput1').value = '';
+    if (had) { el('partCost').value = ''; onCost1Change(); }
+    orderOff(); skySearchRender();
+  };
+  window.skySearchRender = function() {
+    var box = el('skySearch1'); if (!box) return;
+    var m = searchMode(); box.classList.toggle('hidden', !m); if (!m) return;
+    var openBtn = el('skySearchOpenBtn'), body = el('skySearchBody1');
+    openBtn.classList.toggle('hidden', searchOpen); body.classList.toggle('hidden', !searchOpen);
+    if (!searchOpen) return;
+    var inp = el('skySearchInput1'); inp.placeholder = m.ph;
+    var q = norm(inp.value), res = el('skySearchResults1'), chips = el('skySearchChips1');
+    var seen = {}, devs = [];
+    SKY_PARTS.forEach(function(r) {
+      if (r.part !== m.part || (m.brand && r.brand !== m.brand) || r.cost == null || seen[r.device]) return;
+      seen[r.device] = 1; devs.push(r.device);
+    });
+    var sel = pickedS && pickedS.part === m.part ? pickedS.d : null;
+    if (q && !(sel && norm(sel) === q)) {
+      var words = q.split(' ');
+      var hits = devs.filter(function(d){ var n = ' ' + norm(d) + ' '; return words.every(function(w){ return n.indexOf(' ' + w) !== -1; }); })
+        .sort(function(a, b){ return norm(a).length - norm(b).length; }).slice(0, 8);
+      res.innerHTML = hits.length ? hits.map(function(d, i){ return '<button type="button" class="sp-res' + (d === sel ? ' on' : '') + '" onclick="skySearchPick(' + i + ')">' + d + '</button>'; }).join('') : '<div class="sp-empty">No match on the price list.</div>';
+      res._hits = hits;
+    } else { res.innerHTML = ''; }
+    if (!sel) { chips.innerHTML = ''; return; }
+    var opts = options(sel, m.part);
+    chips.innerHTML = opts.length ? opts.map(function(o, i){ return chip(o, i, pickedS.t === o.tier, 'skySearchChoose', m.labor); }).join('') + NOTE : '<div class="sp-empty">No Standard or Premium price for this model.</div>';
+    chips._opts = opts;
+  };
+  window.skySearchPick = function(i) {
+    var res = el('skySearchResults1'), d = res && res._hits && res._hits[i]; if (!d) return;
+    var m = searchMode(); pickedS = { d: d, part: m.part, t: null };
+    el('skySearchInput1').value = d; skySearchRender();
+    var chips = el('skySearchChips1'); if (chips._opts && chips._opts.length) skySearchChoose(0);   // auto-fill Standard
+  };
+  window.skySearchChoose = function(i) {
+    var chips = el('skySearchChips1'), o = chips && chips._opts && chips._opts[i]; if (!o) return;
+    if (searchMode().part === 'Battery' && type1 !== 'battery') { var b = document.querySelector('#battSubRow1 .model-btn'); if (b) onBattSubtype1('battery', b); }
+    el('partCost').value = (+o.r.cost); onCost1Change();
+    orderOn();
+    pickedS.t = o.tier; skySearchRender();
+    window.skyQuoteCtx = { device: pickedS.d, part: searchMode().part, labor: searchMode().labor, brand: o.r.brand, chosen: o.tier, cost: +o.r.cost,
+      opts: (chips._opts || []).map(function(x){ return { tier: x.tier, cost: +x.r.cost, q: x.r.quality }; }) };
+  };
+
+  function wrap(name, after) {
+    var f = window[name]; if (typeof f !== 'function' || f._sky) return;
+    window[name] = function(){ var r = f.apply(this, arguments); try { after.apply(this, arguments); } catch(e) {} return r; };
+    window[name]._sky = 1;
+  }
+  function resetSearch() { pickedS = null; searchOpen = false; window.skyQuoteCtx = null; var i = el('skySearchInput1'); if (i) i.value = ''; }
+  function init() {
+    wrap('onModel1Change', function(){ if (sky1) skyOff1(); else skyRender1(); });
+    wrap('selectTier1', function(){ skyRender1(); });
+    wrap('onRepairChange', function(){ sky1 = null; resetSearch(); skyOn = false; manualOrder = false; applyOrderFee(); skyRender1(); skySearchRender(); });
+    wrap('onDeviceSelect1', function(){ resetSearch(); skySearchRender(); });
+    wrap('onBattSubtype1', function(){ skySearchRender(); });
+    wrap('onNeighborhoodChange', function(){ skyRender1(); skySearchRender(); });
+    wrap('onAfterHoursChange', function(){ skyRender1(); skySearchRender(); });
+    wrap('fetchSkyImgFromServer', function(){ skyLoadParts(); });
+    setTimeout(skyLoadParts, 1200);
+  }
+  if (document.readyState === 'complete') init(); else window.addEventListener('load', init);
+
+  var DESC = {
+    'Screen|Standard': 'High-quality replacement screen that looks and works just like the original. Great value if you\'re upgrading in the next year or so.',
+    'Screen|Premium': 'Genuine Samsung screen, professionally refurbished. Original colors, brightness and touch. Best option if you\'re keeping your phone 2+ years.',
+    'Screen|OLED': 'OLED screen with deeper blacks and sharper colors, closest to the original display. Best option if you\'re keeping your phone 2+ years.',
+    'Battery|Standard': 'Brand-new, high-capacity replacement battery.',
+    'Battery|Premium': 'OEM battery, the closest match to the one your phone came with.'
+  };
+  function skyLines() {
+    var c = window.skyQuoteCtx;
+    if (!c || !isAuth() || (typeof secondOpen !== 'undefined' && secondOpen) || cost1 !== c.cost) return null;
+    if (!((c.part === 'Battery' && type1 === 'battery') || (c.part === 'Screen' && type1 === 'android'))) return null;
+    var extra = afterHoursFee + mobileFee + skyMobileOrderFee;
+    function price(cost) { return withTax(fullPrice(cost, c.labor) * (1 + neighborhoodSurcharge) + extra); }
+    var what = c.part === 'Battery' ? 'battery replacement' : 'screen replacement';
+    var mob = mobileFee > 0;
+    var lines = [];
+    if (c.opts.length > 1) {
+      lines.push('For your ' + c.device + ' ' + what + ', we have ' + c.opts.length + ' options available:');
+      lines.push('');
+      c.opts.forEach(function(o){
+        lines.push(o.tier.toUpperCase() + ' — $' + price(o.cost));
+        var d = (o.q === 'OLED' && c.brand === 'Samsung') ? DESC['Screen|OLED'] : DESC[c.part + '|' + o.tier]; if (d) lines.push(d);
+        lines.push('');
+      });
+      lines.push('Both come with a warranty' + (mob ? ' and include mobile service' : '') + '. Which works better for you?');
+    } else {
+      lines.push(c.device + ' — ' + (c.opts.length > 1 || c.part === 'Screen' ? c.chosen.toLowerCase() + ' ' : '') + what + ' — $' + price(c.cost) + (mob ? ', mobile service included' : ''));
+      var ch = c.opts.filter(function(o){ return o.tier === c.chosen; })[0] || {};
+      var d1 = (ch.q === 'OLED' && c.brand === 'Samsung') ? DESC['Screen|OLED'] : DESC[c.part + '|' + c.chosen]; if (d1) lines.push(d1);
+      lines.push('Comes with a warranty.');
+    }
+    lines.push('');
+    lines.push('We\'ll get everything fixed in one visit so you\'re back up and running.');
+    return lines;
+  }
+  function wrapQuote() {
+    var f = window.buildQuoteText; if (typeof f !== 'function' || f._sky) return;
+    window.buildQuoteText = function() {
+      var l = skyLines(); if (!l) return f.apply(this, arguments);
+      var note = (el('quoteNotes') ? el('quoteNotes').value : '').trim();
+      return (note ? [note, ''] : []).concat(l).join('\r\n');
+    };
+    window.buildQuoteText._sky = 1;
+  }
+  if (document.readyState === 'complete') wrapQuote(); else window.addEventListener('load', wrapQuote);
+})();
+
 // ── Profile dropdown ──────────────────────────────────────────
 function dismissAuthOverlay() {
   var ov = el('authOverlay'); if (ov) ov.classList.add('hidden');
@@ -6843,7 +7144,7 @@ function updateProfileBtn() {
 }
 // ── End Profile dropdown ──────────────────────────────────────
 function sendClaudeMsg(){if(claudeTyping)return;var inp=el('claudeMsgInput');var key=localStorage.getItem('claudeApiKey')||'';if(!inp||!key){checkClaudeKey();return;}var text=inp.value.trim();if(!text)return;inp.value='';inp.style.height='auto';appendClaudeMsg('user',text);claudeChatHistory.push({role:'user',content:text});saveClaudeChatHistory();claudeTyping=true;var sendBtn=el('claudeSendBtn');if(sendBtn)sendBtn.style.opacity='0.5';var typingBubble=appendClaudeMsg('assistant','…');var customInstr=localStorage.getItem('claudeCustomInstructions')||'';
-var sysPrompt='You are a helpful assistant for Repaired Collective, a mobile phone repair shop in NYC. Help with repair quotes, customer communication, pricing, parts, and business operations. Be concise and practical. When quoting, use the exact customer prices from the pricing data.'+(customInstr?'\n\nOWNER INSTRUCTIONS (always follow these):\n'+customInstr:'')+buildClaudePricingContext();fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1024,system:sysPrompt,messages:claudeChatHistory})}).then(function(r){return r.json();}).then(function(d){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';var reply=(d.content&&d.content[0]&&d.content[0].text)?d.content[0].text:(d.error?('Error: '+d.error.message):'No response.');if(typingBubble)typingBubble.textContent=reply;claudeChatHistory.push({role:'assistant',content:reply});saveClaudeChatHistory();var msgs=el('claudeChatMsgs');if(msgs)msgs.scrollTop=msgs.scrollHeight;}).catch(function(e){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';if(typingBubble)typingBubble.textContent='Network error. Check your API key and connection.';});}
+var skyImgData=localStorage.getItem(SKY_IMG_KEY)||'';var skyNote=skyImgData?' The SkyMobile parts pricing photo has been provided in this conversation — reference it for parts cost estimates.':'';var sysPrompt='You are a helpful assistant for Repaired Collective, a mobile phone repair shop in NYC. Help with repair quotes, customer communication, pricing, parts, and business operations. Be concise and practical. When quoting, use the exact customer prices from the pricing data.'+skyNote+(customInstr?'\n\nOWNER INSTRUCTIONS (always follow these):\n'+customInstr:'')+buildClaudePricingContext();var msgsToSend=claudeChatHistory.slice();var skySrc=null;if(/^https?:\/\//.test(skyImgData)){skySrc={type:'url',url:skyImgData};}else if(/^data:image\//.test(skyImgData)){skySrc={type:'base64',media_type:skyImgData.startsWith('data:image/png')?'image/png':'image/jpeg',data:skyImgData.replace(/^data:[^;]+;base64,/,'')};}if(skySrc){msgsToSend.unshift({role:'user',content:[{type:'image',source:skySrc},{type:'text',text:'[SkyMobile parts pricing photo — use this to look up parts costs when asked]'}]},{role:'assistant',content:'Got it — I can see the SkyMobile parts pricing photo and will reference it for parts cost questions.'});}fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1024,system:sysPrompt,messages:msgsToSend})}).then(function(r){return r.json();}).then(function(d){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';var reply=(d.content&&d.content[0]&&d.content[0].text)?d.content[0].text:(d.error?('Error: '+d.error.message):'No response.');if(typingBubble)typingBubble.textContent=reply;claudeChatHistory.push({role:'assistant',content:reply});saveClaudeChatHistory();var msgs=el('claudeChatMsgs');if(msgs)msgs.scrollTop=msgs.scrollHeight;}).catch(function(e){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';if(typingBubble)typingBubble.textContent='Network error. Check your API key and connection.';});}
 </script>
 </div><!-- /appShell -->
 </body>
