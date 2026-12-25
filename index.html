@@ -31,7 +31,7 @@
     :root {
       --bg: #11171b; --surface: #1a2227; --surface2: #24303a;
       --border: #34424d; --text: #fafafa; --muted: #8593a0;
-      --accent: #ff3b3b; --accent-fill: #d00000; --navy: #233650; --green: #10b981;
+      --accent: #8fb0d6; --accent-fill: #2f4b6e; --brand-red: #9e2a2b; --red-soft: #c9605b; --navy: #233650; --green: #10b981;
       --grain-opacity: .03; --motif-opacity: .04;
     }
     html { background: #11171b; }
@@ -65,7 +65,7 @@
     #splash::before, #splash::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
     #splash::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 140px 140px; opacity: .03; }
     #splash::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='96' height='96'%3E%3Cdefs%3E%3CclipPath id='mc'%3E%3Ccircle cx='255.5' cy='255.5' r='185.5'/%3E%3C/clipPath%3E%3CclipPath id='mt'%3E%3Crect x='0' y='0' width='342.50' height='255.5'/%3E%3Crect x='168.50' y='255.5' width='343.50' height='256.0'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg transform='translate(114.7 114.7) scale(.553)' fill='none' stroke='%23fff' stroke-width='11' stroke-linejoin='miter' stroke-miterlimit='10'%3E%3Ccircle cx='255.5' cy='255.5' r='180.0'/%3E%3Cg clip-path='url(%23mc)'%3E%3Cg clip-path='url(%23mt)'%3E%3Cpath d='M85.53 196.25 L340.70 196.25 M168.04 98.18 L340.70 196.25 L170.30 314.75 L342.96 412.82 M170.30 314.75 L425.47 314.75'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); background-size: 96px 96px; background-position: center; opacity: .04; }
-    #splash img { position: relative; z-index: 1; width: 132px; height: 132px; border-radius: 30px; filter: drop-shadow(0 18px 36px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(255,59,59,.22)); animation: splash-in .6s cubic-bezier(.2,.8,.2,1) both; }
+    #splash img { position: relative; z-index: 1; width: 132px; height: 132px; border-radius: 30px; filter: drop-shadow(0 18px 36px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(110,148,196,.22)); animation: splash-in .6s cubic-bezier(.2,.8,.2,1) both; }
     #splash .splash-name { position: relative; z-index: 1; font-family: Georgia, 'Times New Roman', serif; font-size: 26px; letter-spacing: .04em; color: #e4e4e7; text-transform: none !important; animation: splash-name .7s .15s cubic-bezier(.2,.8,.2,1) both; }
     @keyframes splash-in { from { opacity: 0; transform: scale(.86); } }
     @keyframes splash-name { from { opacity: 0; transform: translateY(8px); } }
@@ -101,12 +101,12 @@
     .tier-row { display: flex; gap: 8px; margin-top: 12px; }
     .tier-btn { flex: 1; padding: 12px; font-size: 14px; font-weight: 400; font-family: inherit; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--muted); cursor: pointer; transition: all 0.15s; }
     .tier-btn:hover:not(.active):not(:disabled) { border-color: #4a5a66; color: #d4d4d8; }
-    .tier-btn.active { background: rgba(255,59,59,0.15); border-color: var(--accent); color: var(--text); }
+    .tier-btn.active { background: rgba(110,148,196,0.15); border-color: var(--accent); color: var(--text); }
     .tier-btn:disabled { opacity: 0.3; cursor: not-allowed; }
     .tier-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
     .factory-label { font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: 0.3px; margin-bottom: 8px; padding: 6px 10px; background: var(--surface2); border-radius: 8px; border-left: 3px solid var(--accent); display: none; }
-    .factory-label.oled { border-left-color: #ff3b3b; color: #ff7070; }
-    .factory-label.lcd  { border-left-color: #ff3b3b; color: #ff7070; }
+    .factory-label.oled { border-left-color: #8fb0d6; color: #a9c3e3; }
+    .factory-label.lcd  { border-left-color: #8fb0d6; color: #a9c3e3; }
     .addr-row { margin-top: 12px; }
     .stock-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; background: var(--surface2); border-radius: 10px; }
     .stock-row .stock-badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
@@ -119,7 +119,7 @@
     .model-btn { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 8px; color: var(--muted); font-size: 12px; font-family: inherit; font-weight: 300; cursor: pointer; text-align: center; line-height: 1.5; transition: all 0.15s; }
     .model-btn strong { display: block; font-size: 15px; color: var(--text); margin-top: 4px; }
     .model-btn:hover:not(.active) { border-color: #4a5a66; color: #d4d4d8; }
-    .model-btn.active { background: rgba(255,59,59,0.15); border-color: var(--accent); color: var(--text); }
+    .model-btn.active { background: rgba(110,148,196,0.15); border-color: var(--accent); color: var(--text); }
 
     .quote-card { background: linear-gradient(150deg, #2a3f5c, #1c2b40); border: 1px solid #36506f; border-radius: 16px; padding: 28px 24px; text-align: center; margin-bottom: 12px; }
     .quote-card .ql { font-size: 11px; font-weight: 400; letter-spacing: 0.07em; color: rgba(255,255,255,0.6); margin-bottom: 8px; }
@@ -142,7 +142,7 @@
     .miles-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
     .miles-row label { margin: 0; white-space: nowrap; flex-shrink: 0; }
     .miles-row input { flex: 1; }
-    .fee-badge { background: rgba(255,59,59,0.12); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+    .fee-badge { background: rgba(110,148,196,0.12); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 14px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
     .fee-badge span:last-child { font-weight: 700; font-size: 16px; color: var(--accent); }
 
     .deal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 12px; }
@@ -183,7 +183,7 @@
       -webkit-tap-highlight-color: transparent; transition: border-color .15s, background .15s, transform .1s; }
     .rtile svg { color: var(--muted); transition: color .15s; }
     .rtile:active { transform: scale(.97); }
-    .rtile.active { border-color: var(--accent); background: rgba(255,59,59,.12); }
+    .rtile.active { border-color: var(--accent); background: rgba(110,148,196,.12); }
     .rtile.active svg { color: var(--accent); }
     .rtile.b2b { font-size: 11.5px; }
     .rtile span, .extras-head span, .quote-bar *, .rtiles-label { text-transform: none !important; }
@@ -205,7 +205,7 @@
     .qb-total { flex: 1; display: flex; flex-direction: column; align-items: flex-start; background: none; border: 0; color: var(--text); font-family: inherit; cursor: pointer; padding: 0; text-transform: none; }
     .qb-total small { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
     .qb-total b { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
-    .qb-copy { padding: 12px 18px; border-radius: 12px; border: 0; background:var(--accent-fill); color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; text-transform: none; cursor: pointer; }
+    .qb-copy { padding: 12px 18px; border-radius: 12px; border: 0; background:var(--brand-red); color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; text-transform: none; cursor: pointer; }
 
     /* settings: grouped, technical keys folded away */
     #profileSubViewSettings .card { margin-top: 0 !important; margin-bottom: 12px; }
@@ -240,7 +240,7 @@
     .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .sh-date { font-size: 13px; font-weight: 600; color: var(--text); }
     .sh-status { font-size: 11.5px; color: var(--muted); padding: 3px 9px; border-radius: 999px; background: var(--surface2); white-space: nowrap; }
-    .sh-status.on { color: #ff7070; background: rgba(255,59,59,.12); }
+    .sh-status.on { color: #a9c3e3; background: rgba(110,148,196,.12); }
     .sh-list { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; }
     .sh-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.05); }
     .sh-row:first-child { border-top: 0; }
@@ -254,7 +254,7 @@
     .sh-bar { height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); margin-top: 5px; overflow: hidden; }
     .sh-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
     .sh-note { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-    .sh-row.on .sh-note { color: #ff7070; }
+    .sh-row.on .sh-note { color: #a9c3e3; }
     .sh-row.past { opacity: .45; }
     /* iPhone model picker */
     select.mp-hidden { display: none !important; }
@@ -265,12 +265,38 @@
     .mp-s.on { background: var(--text); color: #11171b; border-color: var(--text); }
     .mp-models { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .mp-m { padding: 12px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 500; text-transform: none !important; cursor: pointer; text-align: center; }
-    .mp-m.on { border-color: var(--accent); background: rgba(255,59,59,.14); color: #fff; }
+    .mp-m.on { border-color: var(--accent); background: rgba(110,148,196,.14); color: #fff; }
     .mp-m:active { transform: scale(.98); }
+
+    /* SkyMobile saved-photo gallery */
+    #skyImgPreviewWrap { display: none !important; }
+    .sky-gal { margin-top: 14px; }
+    .sky-gal * { text-transform: none !important; }
+    .sky-gal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .sky-gal-title { font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .sky-gal-count { font-size: 11.5px; color: var(--muted); flex: 1; }
+    .sky-gal-sel, .sky-gal-all { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 5px 12px; font-family: inherit; font-size: 12px; cursor: pointer; }
+    .sky-gal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (min-width: 700px) { .sky-gal-grid { grid-template-columns: repeat(4, 1fr); } }
+    .sky-gal-empty { grid-column: 1 / -1; font-size: 12px; color: var(--muted); padding: 14px 0; text-align: center; }
+    .sky-gal-item { position: relative; aspect-ratio: 3 / 4; padding: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface2); cursor: pointer; }
+    .sky-gal-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sky-gal-meta { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 5px; font-size: 10px; color: #e4e4e7; background: linear-gradient(transparent, rgba(0,0,0,.75)); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sky-gal-cur { position: absolute; top: 6px; left: 6px; font-size: 9.5px; font-weight: 700; letter-spacing: .03em; padding: 2px 7px; border-radius: 999px; background: var(--brand-red); color: #fff; }
+    .sky-gal-check { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.85); background: rgba(0,0,0,.35); color: transparent; display: none; place-items: center; }
+    .sky-gal.selecting .sky-gal-check { display: grid; }
+    .sky-gal-item.on { border-color: var(--red-soft); box-shadow: 0 0 0 2px rgba(201,96,91,.45); }
+    .sky-gal-item.on .sky-gal-check { background: var(--brand-red); border-color: var(--brand-red); color: #fff; }
+    .sky-gal-item.on img { opacity: .75; }
+    .sky-gal-bar { display: none; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .sky-gal.selecting .sky-gal-bar { display: flex; }
+    .sky-gal-bar span { flex: 1; }
+    .sky-gal-del { background: var(--brand-red); border: 0; color: #fff; border-radius: 8px; padding: 7px 14px; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .sky-gal-del:disabled { opacity: .4; cursor: default; }
     /* SkyMobile price photo drop zone */
     .sky-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 14px; border: 1.5px dashed #34424d; border-radius: 14px; background: rgba(255,255,255,.02); color: var(--muted); text-align: center; cursor: pointer; outline: none; transition: border-color .15s, background .15s; }
     .sky-drop:hover, .sky-drop:focus-visible { border-color: #4a5a66; }
-    .sky-drop.over { border-color: var(--accent); background: rgba(255,59,59,.08); color: var(--text); }
+    .sky-drop.over { border-color: var(--accent); background: rgba(110,148,196,.08); color: var(--text); }
     .sky-drop-main { font-size: 13px; color: var(--text); text-transform: none !important; margin-top: 4px; }
     .sky-drop-sub { font-size: 11.5px; text-transform: none !important; }
     .sky-drop-btns { display: flex; gap: 8px; margin-top: 10px; }
@@ -295,7 +321,7 @@
     .inv-search::placeholder { color: var(--muted); }
     .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
     .filter-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 12px; font-weight: 400; font-family: inherit; color: var(--muted); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
-    .filter-btn.active { background: rgba(255,59,59,0.15); border-color: var(--accent); color: var(--text); }
+    .filter-btn.active { background: rgba(110,148,196,0.15); border-color: var(--accent); color: var(--text); }
     .inv-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 10px; }
     .inv-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .inv-item-name { font-size: 14px; font-weight: 600; line-height: 1.3; }
@@ -310,13 +336,13 @@
     .inv-btn { flex: 1; padding: 9px; font-size: 13px; font-weight: 400; font-family: inherit; border-radius: 8px; cursor: pointer; border: 1px solid var(--border); background: var(--surface2); color: var(--text); transition: all 0.15s; }
     .inv-btn.receive { border-color: var(--accent); color: var(--accent); }
     .inv-btn.used    { border-color: var(--green); color: var(--green); }
-    .inv-btn.remove  { border-color: #b00000; color: #ff7070; background: rgba(139,92,246,0.08); }
+    .inv-btn.remove  { border-color: #24405f; color: #a9c3e3; background: rgba(139,92,246,0.08); }
     .inv-btn:hover   { opacity: 0.8; }
     
     .orders-section  { margin-top: 20px; }
     .orders-header   { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .orders-header-title { font-size: 13px; font-weight: 400; letter-spacing: 0.04em; color: var(--muted); }
-    .orders-new-btn  { padding: 7px 14px; font-size: 12px; font-weight: 700; font-family: inherit; background: rgba(255,59,59,0.12); border: 1px solid var(--accent); color: var(--accent); border-radius: 8px; cursor: pointer; }
+    .orders-new-btn  { padding: 7px 14px; font-size: 12px; font-weight: 700; font-family: inherit; background: rgba(110,148,196,0.12); border: 1px solid var(--accent); color: var(--accent); border-radius: 8px; cursor: pointer; }
     .order-item      { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 8px; }
     .order-item-top  { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .order-item-name { font-size: 13px; font-weight: 600; }
@@ -385,8 +411,8 @@
     .auth-box { width: 100%; max-width: 320px; text-align: center; }
     .auth-box h2 { font-size: 15px; font-weight: 400; letter-spacing: 0.08em; color: var(--muted); text-transform: none; margin-bottom: 32px; } /* "AlmaTek": capital A and T only */
     .auth-box input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 15px 16px; color: var(--text); font-size: 16px; font-family: inherit; outline: none; text-align: center; letter-spacing: 0.18em; margin-bottom: 12px; transition: border-color 0.15s; box-sizing: border-box; }
-    .auth-box input:focus { border-color: var(--accent); background: rgba(255,59,59,0.06); }
-    .auth-box .auth-submit { width: 100%; padding: 15px; border-radius: 12px; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer; border: none; background: linear-gradient(135deg, #ff3b3b, #b00000); color: #fff; letter-spacing: 0.04em; box-shadow: 0 4px 20px rgba(255,59,59,0.4); transition: opacity 0.15s; }
+    .auth-box input:focus { border-color: var(--accent); background: rgba(110,148,196,0.06); }
+    .auth-box .auth-submit { width: 100%; padding: 15px; border-radius: 12px; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer; border: none; background: linear-gradient(135deg, #8fb0d6, #24405f); color: #fff; letter-spacing: 0.04em; box-shadow: 0 4px 20px rgba(110,148,196,0.4); transition: opacity 0.15s; }
     .auth-box .auth-submit:active { opacity: 0.82; }
     .auth-error { color: #ef4444; font-size: 12px; margin-top: 10px; min-height: 18px; letter-spacing: 0.02em; }
     .auth-dismiss { position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%); background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; font-family: inherit; letter-spacing: 0.04em; white-space: nowrap; padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.08); transition: border-color 0.15s, color 0.15s; }
@@ -396,7 +422,7 @@
     #profileBtn:hover { border-color: #4a5a66; }
     .auth-setup-toggle[hidden] { display: none !important; }
     @media (max-width: 480px) { #profileBtn { top: 4px; right: 0; padding: 4px; } #profileName { display: none; } } /* phones: just the round avatar, clear of the title */
-    #profileAvatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #ff3b3b, #b00000); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+    #profileAvatar { width: 28px; height: 28px; border-radius: 50%; background: var(--brand-red); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
     #profileName { font-size: 12px; color: var(--muted); font-weight: 400; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #profileDropdown { position: absolute; top: calc(100% + 8px); right: 0; z-index: 300; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 8px; min-width: 200px; box-shadow: 0 12px 36px rgba(0,0,0,0.5); display: none; }
     #profileDropdown.open { display: flex; flex-direction: column; gap: 2px; }
@@ -412,7 +438,7 @@
     .pdrop-item.danger svg { color: #ef4444; }
     .pdrop-item { font-size: 14px; padding: 10px 10px; border-radius: 10px; text-decoration: none; }
     .pdrop-head { display: flex; align-items: center; gap: 12px; padding: 8px 8px 12px; border-bottom: 1px solid rgba(255,255,255,.07); margin-bottom: 6px; }
-    .pdrop-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #ff3b3b, #b00000); display: grid; place-items: center; font-size: 15px; font-weight: 700; color: #fff; flex: none; }
+    .pdrop-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #8fb0d6, #24405f); display: grid; place-items: center; font-size: 15px; font-weight: 700; color: #fff; flex: none; }
     .pdrop-name { font-size: 15px; font-weight: 600; color: var(--text); }
     .pdrop-role { font-size: 12px; color: var(--muted); margin-top: 1px; }
     .pdrop-label { font-size: 11px; color: var(--muted); letter-spacing: .06em; padding: 4px 10px 6px; }
@@ -447,7 +473,7 @@
     .orders-items-list { display: flex; flex-direction: column; gap: 10px; }
     .orders-empty-state { color: var(--muted); text-align: center; padding: 30px 20px; }
     .order-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .order-item.in-cart { border-color: var(--accent); background: rgba(255,59,59,0.06); }
+    .order-item.in-cart { border-color: var(--accent); background: rgba(110,148,196,0.06); }
     .order-item-info { flex: 1; min-width: 0; }
     .order-item-qty { display: flex; align-items: center; gap: 4px; }
     .order-item-qty input { width: 50px; padding: 4px 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 13px; font-family: inherit; text-align: center; }
@@ -455,7 +481,7 @@
     .order-item-btn:hover { opacity: 0.9; }
     .order-item-btn.remove { background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
     .order-item-btn.receive { background: var(--green); }
-    .order-item-btn.added { background: rgba(255,59,59,0.15); color: var(--accent); border: 1px solid var(--accent); }
+    .order-item-btn.added { background: rgba(110,148,196,0.15); color: var(--accent); border: 1px solid var(--accent); }
     .cart-qty-ctrl { display: flex; align-items: center; gap: 0; }
     .cart-qty-ctrl button { width: 28px; height: 28px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); font-size: 16px; font-family: inherit; cursor: pointer; line-height: 1; display: flex; align-items: center; justify-content: center; }
     .cart-qty-ctrl button:first-child { border-radius: 6px 0 0 6px; }
@@ -480,12 +506,12 @@
 
     .need-sub-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
     .need-sub-btn { flex: 1; padding: 7px 8px; font-size: 12px; font-weight: 400; font-family: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--muted); cursor: pointer; transition: all 0.15s; white-space: nowrap; text-align: center; }
-    .need-sub-btn.active { background: rgba(255,59,59,0.15); border-color: var(--accent); color: var(--text); }
+    .need-sub-btn.active { background: rgba(110,148,196,0.15); border-color: var(--accent); color: var(--text); }
     
     .tier-options { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
     .tier-option { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: all 0.15s; }
     .tier-option:hover { border-color: #4a5a66; }
-    .tier-option.active { background: rgba(255,59,59,0.15); border-color: var(--accent); }
+    .tier-option.active { background: rgba(110,148,196,0.15); border-color: var(--accent); }
     .tier-option.na { opacity: 0.3; pointer-events: none; }
     .tier-option-header { display: flex; justify-content: space-between; align-items: center; }
     .tier-option-label { font-size: 12px; font-weight: 400; letter-spacing: 0.04em; color: var(--muted); }
@@ -499,7 +525,7 @@
     
     .hlink-copied { background: rgba(16,185,129,0.15) !important; border-color: var(--green) !important; color: var(--green) !important; }
     .sel-action-bar { position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; gap: 10px; z-index: 300; box-shadow: 0 4px 20px rgba(0,0,0,0.5); white-space: nowrap; }
-    .inv-item.sel-selected { border-color: var(--accent) !important; background: rgba(255,59,59,0.08) !important; }
+    .inv-item.sel-selected { border-color: var(--accent) !important; background: rgba(110,148,196,0.08) !important; }
     .receive-alert { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.4); border-radius: 10px; padding: 12px 14px; margin-top: 10px; font-size: 13px; color: #ef4444; line-height: 1.5; }
     .receive-alert strong { display: block; font-size: 14px; margin-bottom: 4px; }
     
@@ -507,16 +533,16 @@
     .hlink-dropdown-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 200; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 4px; min-width: 210px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); white-space: nowrap; }
     .hlink-dropdown-menu .hlink { display: block; text-align: left; width: 100%; box-sizing: border-box; }
     
-    .owner-badge { background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.4); color: #ff7070; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; cursor: pointer; font-family: inherit; }
+    .owner-badge { background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.4); color: #a9c3e3; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; cursor: pointer; font-family: inherit; }
     
     .booker-model-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 14px; }
-    .booker-model-tag.m1 { background: rgba(255,59,59,0.15); color: var(--accent); border: 1px solid rgba(255,59,59,0.3); }
-    .booker-model-tag.m2 { background: rgba(139,92,246,0.15); color: #ff7070; border: 1px solid rgba(139,92,246,0.3); }
+    .booker-model-tag.m1 { background: rgba(110,148,196,0.15); color: var(--accent); border: 1px solid rgba(110,148,196,0.3); }
+    .booker-model-tag.m2 { background: rgba(139,92,246,0.15); color: #a9c3e3; border: 1px solid rgba(139,92,246,0.3); }
     .booker-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
     .booker-row:last-child { border-bottom: none; }
     .booker-row .bl { color: var(--muted); }
     .booker-row .bv { font-weight: 700; }
-    .booker-total { background: rgba(255,59,59,0.1); border: 1px solid rgba(255,59,59,0.3); border-radius: 12px; padding: 16px; margin: 12px 0; text-align: center; }
+    .booker-total { background: rgba(110,148,196,0.1); border: 1px solid rgba(110,148,196,0.3); border-radius: 12px; padding: 16px; margin: 12px 0; text-align: center; }
     .booker-total .bt-label { font-size: 11px; font-weight: 400; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
     .booker-total .bt-amt { font-size: 42px; font-weight: 800; letter-spacing: -0.03em; }
     .owner-take { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); border-radius: 12px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
@@ -568,7 +594,7 @@
     .tab-btn { flex: none; max-width: none; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 10px 12px; font-size: 14px; border-radius: 10px; color: #a1a1aa; }
     .tab-btn svg { width: 20px; height: 20px; }
     .tab-btn:hover { background: rgba(255,255,255,.04); color: var(--text); }
-    .tab-btn.active { background: rgba(255,59,59,.13); color: #fff; }
+    .tab-btn.active { background: rgba(110,148,196,.13); color: #fff; }
     .tab-btn.active svg { color: var(--accent); transform: none; }
     .tab-btn #reviewNavBadge { position: static; margin-left: auto; }
     .container { max-width: 1040px !important; }
@@ -581,6 +607,50 @@
     .repair-tiles { grid-template-columns: repeat(3, 1fr); }
     .mp-models { grid-template-columns: repeat(3, 1fr); }
     #profileDropdown { right: 0; }
+  }
+
+  /* premium pass: blue carries selection, red only on the main action */
+  #claudeChatBtn { background: var(--brand-red) !important; box-shadow: 0 6px 18px rgba(0,0,0,.35) !important; }
+  .tab-btn.active { color: #fff !important; }
+  .tab-btn.active svg { color: var(--accent) !important; }
+  .rtile.on, .rtile.active, .mp-m.on, .tier-option.active { border-color: #a2474a !important; background: rgba(120,36,38,.28) !important; box-shadow: none !important; }
+  .rtile.active svg { color: var(--red-soft) !important; }
+  .tier-option.active .tier-option-label { color: #d99a96 !important; }
+  .quote-card { box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+
+  /* a measured amount of brand red: main actions, the active section, switches */
+  .qc-primary { background: var(--brand-red) !important; border-color: rgba(255,255,255,.12) !important; }
+  .qc-primary:hover { background: #ad3132 !important; }
+  .qc-soft { background: rgba(158,42,43,.55) !important; }
+  .qc-soft:hover { background: rgba(158,42,43,.7) !important; }
+  .qc-ghost { border-color: rgba(201,96,91,.45) !important; color: #e9c3c0 !important; }
+  .qc-tint { background: rgba(158,42,43,.12) !important; border-color: rgba(201,96,91,.35) !important; color: #d99a96 !important; }
+  .tab-btn.active svg { color: var(--red-soft) !important; }
+  .switch.on { background: var(--brand-red) !important; border-color: var(--brand-red) !important; }
+  .mp-s.on { background: var(--brand-red) !important; color: #fff !important; border-color: var(--brand-red) !important; }
+  #newLeadBtn, #placeOrderBtn, #saveLeadBtn, .staff-add-btn { background: var(--brand-red) !important; }
+  .page-title, .more-title { position: relative; }
+  .sh-row.on .sh-av { border-color: var(--red-soft); }
+  .rtiles-label, .field-label { color: var(--muted); }
+  @media (min-width: 1024px) {
+    .tab-btn.active { box-shadow: inset 3px 0 0 var(--red-soft); }
+  }
+  @media (max-width: 1023px) {
+    .tab-btn.active::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 2px; border-radius: 0 0 2px 2px; background: var(--red-soft); }
+    .tab-btn { position: relative; }
+  }
+
+  @media (min-width: 1024px) {
+    #globalClockBar.in-nav { max-width: none !important; width: auto; margin: 18px 4px 0; padding: 14px 12px 10px !important; border-top: 1px solid rgba(255,255,255,.07); }
+    #globalClockBar.in-nav .world-clock { flex-direction: column; align-items: stretch; gap: 10px; padding: 0 !important; margin: 0; }
+    #globalClockBar.in-nav .wc-item { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 8px; flex-wrap: wrap; }
+    #globalClockBar.in-nav .wc-label { width: 30px; font-size: 10px; letter-spacing: .06em; color: var(--muted); }
+    #globalClockBar.in-nav .wc-time { font-size: 15px; }
+    #globalClockBar.in-nav .wc-weather { flex-basis: 100%; padding-left: 38px; font-size: 11px; color: var(--muted); }
+    #globalClockBar.in-nav .world-clock { display: grid !important; grid-template-columns: auto auto auto 1fr; gap: 10px 8px; align-items: center; }
+    #globalClockBar.in-nav .wc-item { grid-column: 1 / -1; }
+    #globalClockBar.in-nav .wc-edit-btn, #globalClockBar.in-nav #forecastToggleBtn, #globalClockBar.in-nav .wc-mock-badge { justify-self: start; }
+    #globalClockBar.in-nav #forecastStrip { max-width: 196px; }
   }
   </style>
 </head>
@@ -795,7 +865,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
             </div>
           </div>
         </div>
-        <button id="tierBtn1Man" onclick="selectTier1('manual')" style="margin-top:10px;background:rgba(255,59,59,0.08);border:1px solid rgba(255,59,59,0.25);color:var(--accent);font-size:12px;font-weight:500;cursor:pointer;padding:7px 14px;font-family:inherit;border-radius:8px;letter-spacing:0.02em;display:inline-flex;align-items:center;gap:6px;">✏️ Enter cost manually</button>
+        <button id="tierBtn1Man" class="qc-tint" onclick="selectTier1('manual')" style="margin-top:10px;background:rgba(110,148,196,0.08);border:1px solid rgba(110,148,196,0.25);color:var(--accent);font-size:12px;font-weight:500;cursor:pointer;padding:7px 14px;font-family:inherit;border-radius:8px;letter-spacing:0.02em;display:inline-flex;align-items:center;gap:6px;">✏️ Enter cost manually</button>
         <div id="manualCostRow1" class="hidden" style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">STD COST</div><input type="number" id="partCostIphoneStd" placeholder="$0" min="0" step="1" oninput="onManualCost1Change()" style="width:100%;box-sizing:border-box;" /></div>
           <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">PREM COST</div><input type="number" id="partCostIphonePre" placeholder="$0" min="0" step="1" oninput="onManualCost1Change()" style="width:100%;box-sizing:border-box;" /></div>
@@ -877,7 +947,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
         <option value="5">Ridgewood</option>
         <option value="5">Williamsburg</option>
       </select>
-      <button onclick="copyNbrAsk(this)" title="Copy ask-the-customer message" style="padding:9px 12px;background:rgba(255,59,59,0.08);border:1px solid rgba(255,59,59,0.25);color:var(--accent);border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0;">📋 Ask</button>
+      <button onclick="copyNbrAsk(this)" title="Copy ask-the-customer message" style="padding:9px 12px;background:rgba(110,148,196,0.08);border:1px solid rgba(110,148,196,0.25);color:var(--accent);border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0;">📋 Ask</button>
       <button onclick="copyDiagMsg(this)" title="Copy diagnostic message" style="padding:9px 12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);color:#f59e0b;border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0;">📋 Diag</button>
     </div>
   </div>
@@ -933,11 +1003,11 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
     <div class="qsub hidden" id="taxIncludedLine"></div>
     <div class="qsub hidden" id="mobileSubline">includes mobile service fee</div>
     <div class="qsub hidden" id="quoteStockLine"></div>
-    <button onclick="showAddToTicketModal()" style="margin-top:16px;width:100%;padding:10px 0;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:10px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:0.02em;">🎫 Add to Ticket</button>
-    <button onclick="showAddToLeadModal()" style="margin-top:8px;width:100%;padding:10px 0;background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:10px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:0.02em;">👤 Add to Lead</button>
+    <button class="qc-primary" onclick="showAddToTicketModal()" style="margin-top:16px;width:100%;padding:10px 0;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:10px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:0.02em;">🎫 Add to Ticket</button>
+    <button class="qc-primary qc-soft" onclick="showAddToLeadModal()" style="margin-top:8px;width:100%;padding:10px 0;background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.25);color:#fff;border-radius:10px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:0.02em;">👤 Add to Lead</button>
     <div style="display:flex;gap:8px;margin-top:8px;">
-      <button onclick="copyQuote(this)" style="flex:1;padding:9px 0;background:none;border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.65);border-radius:10px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:0.02em;display:flex;align-items:center;justify-content:center;gap:6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button>
-      <button onclick="shareQuote()" style="flex:1;padding:9px 0;background:none;border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.65);border-radius:10px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:0.02em;display:flex;align-items:center;justify-content:center;gap:6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg> Share</button>
+      <button class="qc-ghost" onclick="copyQuote(this)" style="flex:1;padding:9px 0;background:none;border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.65);border-radius:10px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:0.02em;display:flex;align-items:center;justify-content:center;gap:6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button>
+      <button class="qc-ghost" onclick="shareQuote()" style="flex:1;padding:9px 0;background:none;border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.65);border-radius:10px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;letter-spacing:0.02em;display:flex;align-items:center;justify-content:center;gap:6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg> Share</button>
     </div>
     <button onclick="resetQuote()" style="margin-top:10px;width:100%;padding:8px 0;background:none;border:none;color:rgba(255,255,255,0.4);border-radius:10px;font-size:12px;font-family:inherit;cursor:pointer;letter-spacing:0.02em;">↺ New Quote</button>
   </div>
@@ -996,7 +1066,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
               </div>
             </div>
           </div>
-          <button id="tierBtn2Man" onclick="selectTier2('manual')" style="margin-top:10px;background:rgba(255,59,59,0.08);border:1px solid rgba(255,59,59,0.25);color:var(--accent);font-size:12px;font-weight:500;cursor:pointer;padding:7px 14px;font-family:inherit;border-radius:8px;letter-spacing:0.02em;display:inline-flex;align-items:center;gap:6px;">✏️ Enter cost manually</button>
+          <button id="tierBtn2Man" class="qc-tint" onclick="selectTier2('manual')" style="margin-top:10px;background:rgba(110,148,196,0.08);border:1px solid rgba(110,148,196,0.25);color:var(--accent);font-size:12px;font-weight:500;cursor:pointer;padding:7px 14px;font-family:inherit;border-radius:8px;letter-spacing:0.02em;display:inline-flex;align-items:center;gap:6px;">✏️ Enter cost manually</button>
           <div id="manualCostRow2" class="hidden" style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">STD COST</div><input type="number" id="partCostIphoneStd2" placeholder="$0" min="0" step="1" oninput="onManualCost2Change()" style="width:100%;box-sizing:border-box;" /></div>
             <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">PREM COST</div><input type="number" id="partCostIphonePre2" placeholder="$0" min="0" step="1" oninput="onManualCost2Change()" style="width:100%;box-sizing:border-box;" /></div>
@@ -1200,10 +1270,10 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
   </header>
 
   <div class="orders-tab-nav" style="display:flex;align-items:center;gap:4px;">
-    <button class="orders-tab-btn active" id="leadSubBtnLeads" onclick="switchLeadSubTab('leads')">Leads <span id="leadsBadge" class="hidden" style="background:#ff3b3b;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:2px;"></span></button>
-    <button class="orders-tab-btn" id="leadSubBtnTickets" onclick="switchLeadSubTab('tickets')">🎫 Tickets <span id="ticketsBadge" class="hidden" style="background:#ff3b3b;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:2px;"></span></button>
+    <button class="orders-tab-btn active" id="leadSubBtnLeads" onclick="switchLeadSubTab('leads')">Leads <span id="leadsBadge" class="hidden" style="background:#8fb0d6;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:2px;"></span></button>
+    <button class="orders-tab-btn" id="leadSubBtnTickets" onclick="switchLeadSubTab('tickets')">🎫 Tickets <span id="ticketsBadge" class="hidden" style="background:#8fb0d6;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:2px;"></span></button>
     <button class="orders-tab-btn" id="leadSubBtnFollowUp" onclick="switchLeadSubTab('followup')">📅 Follow-up <span id="followUpBadge" class="hidden" style="background:#ef4444;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:2px;"></span></button>
-    <button class="orders-tab-btn" id="leadSubBtnSpecial" onclick="switchLeadSubTab('specialorder')">📦 Special Order <span id="specialOrderBadge" class="hidden" style="background:#ff3b3b;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:2px;"></span></button>
+    <button class="orders-tab-btn" id="leadSubBtnSpecial" onclick="switchLeadSubTab('specialorder')">📦 Special Order <span id="specialOrderBadge" class="hidden" style="background:#8fb0d6;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:2px;"></span></button>
     <button class="orders-tab-btn" id="leadSubBtnClosed" onclick="switchLeadSubTab('closed')">🗂 Closed <span id="closedBadge" class="hidden" style="background:#6b7280;color:#fff;border-radius:10px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:2px;"></span></button>
     <button id="syncBtn" onclick="syncFromSheets()" title="Sync with cloud" style="margin-left:auto;background:none;border:none;font-size:18px;cursor:pointer;padding:4px 8px;color:var(--muted);line-height:1;">↻</button>
   </div>
@@ -1303,17 +1373,17 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
           <input type="date" id="followUpDateInput" style="width:100%;margin-bottom:8px;" />
           <textarea id="followUpNotesInput" rows="2" placeholder="Notes (optional)" style="width:100%;margin-bottom:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);font-family:inherit;resize:vertical;"></textarea>
           <div style="display:flex;gap:8px;">
-            <button onclick="saveFollowUpDate()" style="flex:1;padding:8px;background:#ff3b3b;border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Save</button>
+            <button onclick="saveFollowUpDate()" style="flex:1;padding:8px;background:#8fb0d6;border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Save</button>
             <button onclick="el('followUpPickerRow').classList.add('hidden')" style="flex:1;padding:8px;background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:13px;cursor:pointer;">Cancel</button>
           </div>
         </div>
       </div>
       <div style="display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);flex-wrap:wrap;flex-shrink:0;">
-        <button onclick="markLeadContacted()" id="contactedBtn" style="flex:1;padding:8px;background:#ff3b3b;border:none;color:#fff;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">✓ Contacted</button>
-        <button onclick="showFollowUpPicker()" style="flex:1;padding:8px;background:#ff3b3b;border:none;color:#fff;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">📅 Follow-up</button>
+        <button onclick="markLeadContacted()" id="contactedBtn" style="flex:1;padding:8px;background:#8fb0d6;border:none;color:#fff;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">✓ Contacted</button>
+        <button onclick="showFollowUpPicker()" style="flex:1;padding:8px;background:#8fb0d6;border:none;color:#fff;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">📅 Follow-up</button>
         <button onclick="markLeadBooked()" style="flex:1;padding:8px;background:#10b981;border:none;color:#fff;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">💰 Booked</button>
         <button onclick="markLeadClosed()" style="flex:1;padding:8px;background:#ef4444;border:none;color:#fff;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">❌ Closed Lost</button>
-        <button onclick="convertLeadToTicket()" style="width:100%;padding:8px;background:rgba(255,59,59,0.12);border:1px solid rgba(255,59,59,0.3);color:var(--accent);border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;margin-top:2px;">🎫 Convert to Ticket</button>
+        <button onclick="convertLeadToTicket()" style="width:100%;padding:8px;background:rgba(110,148,196,0.12);border:1px solid rgba(110,148,196,0.3);color:var(--accent);border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;margin-top:2px;">🎫 Convert to Ticket</button>
       </div>
     </div>
   </div>
@@ -1341,9 +1411,9 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
           <div style="font-size:18px;font-weight:700;letter-spacing:0.04em;font-family:Georgia,serif;">Repaired Collective</div>
           <div style="font-size:12px;color:var(--muted);margin-top:3px;">repairedcollective.com</div>
         </div>
-        <div id="b2bStoreCode" style="display:none;font-size:11px;font-weight:700;color:#ff3b3b;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);border-radius:6px;padding:3px 8px;white-space:nowrap;line-height:1.6;">B323</div>
+        <div id="b2bStoreCode" style="display:none;font-size:11px;font-weight:700;color:#8fb0d6;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);border-radius:6px;padding:3px 8px;white-space:nowrap;line-height:1.6;">B323</div>
       </div>
-      <div style="font-size:10px;color:#ff3b3b;text-align:right;margin-bottom:8px;letter-spacing:0.03em;">✏ All fields editable</div>
+      <div style="font-size:10px;color:#8fb0d6;text-align:right;margin-bottom:8px;letter-spacing:0.03em;">✏ All fields editable</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;">
         <div><div style="font-size:10px;color:var(--muted);margin-bottom:4px;letter-spacing:0.05em;">DATE</div><div id="b2bFormDate" style="font-weight:600;font-size:13px;"></div></div>
         <div>
@@ -1364,7 +1434,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
       <button onclick="saveB2BForm()" style="padding:10px;background:#10b981;border:none;color:#fff;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Save</button>
-      <button onclick="shareB2BForm()" style="padding:10px;background:#ff3b3b;border:none;color:#fff;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Share / Copy</button>
+      <button onclick="shareB2BForm()" style="padding:10px;background:#8fb0d6;border:none;color:#fff;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Share / Copy</button>
     </div>
     <button onclick="closeB2BForm()" style="width:100%;padding:10px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Close</button>
   </div>
@@ -1377,7 +1447,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
       <h3 style="margin:0;font-size:16px;">🎫 New Ticket</h3>
       <button onclick="closeAddToTicketModal()" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;">✕</button>
     </div>
-    <div id="attQuoteSummary" style="background:rgba(255,59,59,0.08);border:1px solid rgba(255,59,59,0.2);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;"></div>
+    <div id="attQuoteSummary" style="background:rgba(110,148,196,0.08);border:1px solid rgba(110,148,196,0.2);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;"></div>
     <div id="attFlowRow" style="margin-bottom:14px;">
       <div style="font-size:11px;color:var(--muted);letter-spacing:0.05em;margin-bottom:6px;">TICKET TYPE</div>
       <div style="display:flex;gap:6px;">
@@ -1390,7 +1460,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
     <input type="text" id="attPhone" placeholder="Phone Number *" style="width:100%;margin-bottom:10px;box-sizing:border-box;" />
     <input type="email" id="attEmail" placeholder="Email (optional)" style="width:100%;margin-bottom:10px;box-sizing:border-box;" />
     <div id="attB2BFields" class="hidden" style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.25);border-radius:10px;padding:12px;margin-bottom:10px;">
-      <div style="font-size:11px;color:#ff3b3b;letter-spacing:0.05em;margin-bottom:8px;font-weight:600;">🔧 B2B Details</div>
+      <div style="font-size:11px;color:#8fb0d6;letter-spacing:0.05em;margin-bottom:8px;font-weight:600;">🔧 B2B Details</div>
       <select id="attB2BVendor" style="width:100%;margin-bottom:8px;box-sizing:border-box;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-family:inherit;font-size:13px;"><option value="kimi">Kimi Soho</option><option value="skymobile">SkyMobile</option><option value="king">King Digital Soho</option></select>
       <input type="text" id="attB2BImei" placeholder="IMEI / Serial Number" style="width:100%;margin-bottom:8px;box-sizing:border-box;" />
       <div style="display:flex;gap:8px;">
@@ -1417,7 +1487,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
       <h3 style="margin:0;font-size:16px;">👤 New Lead</h3>
       <button onclick="closeAddToLeadModal()" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;">✕</button>
     </div>
-    <div id="atlQuoteSummary" style="background:rgba(255,59,59,0.08);border:1px solid rgba(255,59,59,0.2);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;"></div>
+    <div id="atlQuoteSummary" style="background:rgba(110,148,196,0.08);border:1px solid rgba(110,148,196,0.2);border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;"></div>
     <input type="text" id="atlName" placeholder="Customer Name *" style="width:100%;margin-bottom:10px;box-sizing:border-box;" />
     <input type="text" id="atlPhone" placeholder="Phone Number *" style="width:100%;margin-bottom:10px;box-sizing:border-box;" />
     <input type="email" id="atlEmail" placeholder="Email (optional)" style="width:100%;margin-bottom:10px;box-sizing:border-box;" />
@@ -1595,6 +1665,11 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
           <div class="sky-drop-btns"><button type="button" class="sky-drop-btn" onclick="event.stopPropagation();skyPasteBtn()">Paste</button><button type="button" class="sky-drop-btn" onclick="event.stopPropagation();el('skyFileInput').click()">Choose photo</button></div>
           <input type="file" id="skyFileInput" accept="image/*" style="display:none;" onchange="onSkyImgUpload(this)">
         </div>
+        <div id="skyGallery" class="sky-gal">
+          <div class="sky-gal-head"><span class="sky-gal-title">Saved price lists</span><span class="sky-gal-count" id="skyGalCount"></span><button type="button" class="sky-gal-sel" id="skyGalSelBtn" onclick="skyGalToggleSelect()">Select</button></div>
+          <div class="sky-gal-grid" id="skyGalGrid"><div class="sky-gal-empty">Loading…</div></div>
+          <div class="sky-gal-bar" id="skyGalBar"><span id="skyGalSelCount">0 selected</span><button type="button" class="sky-gal-all" onclick="skyGalSelectAll()">Select all</button><button type="button" class="sky-gal-del" id="skyGalDelBtn" onclick="skyGalDelete()" disabled>Delete</button></div>
+        </div>
         <div id="skyImgPreviewWrap" style="display:none;margin-top:8px;position:relative;">
           <img id="skyImgPreviewEl" src="" style="width:100%;max-height:180px;object-fit:contain;border-radius:8px;border:1px solid var(--border);" />
           <button onclick="clearSkyImg()" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.65);border:none;color:#fff;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit;">Remove</button>
@@ -1646,7 +1721,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
           <button onclick="saveReviewTblId()" style="padding:8px 14px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Save</button>
         </div>
         <button id="createReviewTblBtn" onclick="createReviewAskrTable()" style="width:100%;padding:9px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);color:#f59e0b;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">⭐ Create ReviewAskr Table in Airtable</button>
-        <button id="migrateReviewTblBtn" onclick="migrateReviewAskrFields()" style="width:100%;margin-top:6px;padding:9px;background:rgba(255,59,59,0.1);border:1px solid rgba(255,59,59,0.3);color:var(--accent);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">＋ Add Contact Tracking Fields to Existing Table</button>
+        <button id="migrateReviewTblBtn" onclick="migrateReviewAskrFields()" style="width:100%;margin-top:6px;padding:9px;background:rgba(110,148,196,0.1);border:1px solid rgba(110,148,196,0.3);color:var(--accent);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">＋ Add Contact Tracking Fields to Existing Table</button>
         <p style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;">Creates the table and all fields automatically. Token must have <strong style="color:var(--text);">schema:bases:write</strong> scope (update at airtable.com/create/tokens). Use the second button if your table already exists but is missing SMS/Email/Call tracking fields.</p>
       </div>
     </div>
@@ -1738,9 +1813,9 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
     <div class="tt-title">Shop</div>
     <div class="tt-grid"><button type="button" class="tt" onclick="openCalc()"><span class="tt-ic" style="background:#f59e0b"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg></span><span class="tt-lbl">Calculator</span></button><a class="tt" href="https://clockify.me/tracker" target="_blank" rel="noopener"><span class="tt-ic" style="background:#0ea5e9"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span><span class="tt-lbl">Clockify</span></a></div>
     <div class="tt-title">Google</div>
-    <div class="tt-grid"><a class="tt" href="https://meet.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#16a34a"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l6-3.5v11L15 14"/></svg></span><span class="tt-lbl">Meet</span></a><a class="tt" href="https://calendar.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#d00000"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><span class="tt-lbl">Calendar</span></a><a class="tt" href="https://docs.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#ff3b3b"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5z"/><path d="M14 2.5v5h5M9 13h6M9 17h6"/></svg></span><span class="tt-lbl">Docs</span></a><a class="tt" href="https://sheets.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#15803d"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M4 9h16M4 15h16M10 9v12.5"/></svg></span><span class="tt-lbl">Sheets</span></a><a class="tt" href="https://drive.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#ca8a04"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l6 10.5-4 7H6l-4-7z"/><path d="M8 3l6 10.5M16 3l-8 14M2 13.5h20"/></svg></span><span class="tt-lbl">Drive</span></a></div>
+    <div class="tt-grid"><a class="tt" href="https://meet.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#16a34a"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l6-3.5v11L15 14"/></svg></span><span class="tt-lbl">Meet</span></a><a class="tt" href="https://calendar.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#2f4b6e"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg></span><span class="tt-lbl">Calendar</span></a><a class="tt" href="https://docs.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#8fb0d6"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5z"/><path d="M14 2.5v5h5M9 13h6M9 17h6"/></svg></span><span class="tt-lbl">Docs</span></a><a class="tt" href="https://sheets.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#15803d"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M4 9h16M4 15h16M10 9v12.5"/></svg></span><span class="tt-lbl">Sheets</span></a><a class="tt" href="https://drive.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#ca8a04"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l6 10.5-4 7H6l-4-7z"/><path d="M8 3l6 10.5M16 3l-8 14M2 13.5h20"/></svg></span><span class="tt-lbl">Drive</span></a></div>
     <div class="tt-title">AI</div>
-    <div class="tt-grid"><a class="tt" href="https://claude.ai" target="_blank" rel="noopener"><span class="tt-ic" style="background:#d97706"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></span><span class="tt-lbl">Claude</span></a><a class="tt" href="https://gemini.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#6366f1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.6 5 4.9 9.4 10 10-5.1.6-9.4 5-10 10-.6-5-4.9-9.4-10-10 5.1-.6 9.4-5 10-10z"/></svg></span><span class="tt-lbl">Gemini</span></a><a class="tt" href="https://perplexity.ai" target="_blank" rel="noopener"><span class="tt-ic" style="background:#0f766e"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></span><span class="tt-lbl">Perplexity</span></a><a class="tt" href="https://chat.deepseek.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#b00000"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13c3-6 9-8 15-5 2 1 3 3 3 5-3 4-9 6-14 3"/><circle cx="16" cy="10" r=".8"/></svg></span><span class="tt-lbl">DeepSeek</span></a></div>
+    <div class="tt-grid"><a class="tt" href="https://claude.ai" target="_blank" rel="noopener"><span class="tt-ic" style="background:#d97706"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></span><span class="tt-lbl">Claude</span></a><a class="tt" href="https://gemini.google.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#6366f1"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.6 5 4.9 9.4 10 10-5.1.6-9.4 5-10 10-.6-5-4.9-9.4-10-10 5.1-.6 9.4-5 10-10z"/></svg></span><span class="tt-lbl">Gemini</span></a><a class="tt" href="https://perplexity.ai" target="_blank" rel="noopener"><span class="tt-ic" style="background:#0f766e"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></span><span class="tt-lbl">Perplexity</span></a><a class="tt" href="https://chat.deepseek.com" target="_blank" rel="noopener"><span class="tt-ic" style="background:#24405f"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13c3-6 9-8 15-5 2 1 3 3 3 5-3 4-9 6-14 3"/><circle cx="16" cy="10" r=".8"/></svg></span><span class="tt-lbl">DeepSeek</span></a></div>
   </div>
 
   <!-- PKR / USD Converter -->
@@ -1964,7 +2039,7 @@ function updateFactoryScreenBadge(model) {
   if (!type) { badge.classList.add('hidden'); return; }
   var isOled = type === 'OLED';
   badge.textContent = model + ' · ' + type + ' from factory';
-  badge.style.color = isOled ? '#ff7070' : '#ff7070';
+  badge.style.color = isOled ? '#a9c3e3' : '#a9c3e3';
   badge.classList.remove('hidden');
 }
 
@@ -2301,7 +2376,7 @@ function setTicketFlow(flow) {
   var inactive = 'flex:1;padding:8px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:12px;font-family:inherit;cursor:pointer;font-weight:600;';
   el('attFlowInStock').style.cssText = flow === 'in_stock' ? 'flex:1;padding:8px;background:var(--accent-fill);border:none;color:#fff;border-radius:8px;font-size:12px;font-family:inherit;cursor:pointer;font-weight:600;' : inactive;
   el('attFlowSpecial').style.cssText = flow === 'special_order' ? 'flex:1;padding:8px;background:#f59e0b;border:none;color:#fff;border-radius:8px;font-size:12px;font-family:inherit;cursor:pointer;font-weight:600;' : inactive;
-  el('attFlowB2B').style.cssText = flow === 'b2b_repair' ? 'flex:1;padding:8px;background:#ff3b3b;border:none;color:#fff;border-radius:8px;font-size:12px;font-family:inherit;cursor:pointer;font-weight:600;' : inactive;
+  el('attFlowB2B').style.cssText = flow === 'b2b_repair' ? 'flex:1;padding:8px;background:#8fb0d6;border:none;color:#fff;border-radius:8px;font-size:12px;font-family:inherit;cursor:pointer;font-weight:600;' : inactive;
   var b2bFields = el('attB2BFields'); if (b2bFields) b2bFields.classList.toggle('hidden', flow !== 'b2b_repair');
 }
 function detectTicketFlow() {
@@ -2330,7 +2405,7 @@ function showAddToTicketModal() {
   if (selectedNeighborhood) rows.push('<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">📍 Area</span><span style="font-weight:600;">' + selectedNeighborhood + (isOwner && neighborhoodSurcharge > 0 ? ' <span style="color:#f59e0b;font-size:11px;">+' + Math.round(neighborhoodSurcharge*100) + '%</span>' : '') + '</span></div>');
   if (selectedTimeWindow) rows.push('<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">🕐 After-Hours</span><span style="font-weight:600;">' + selectedTimeWindow + (isOwner && afterHoursFee > 0 ? ' <span style="color:#ef4444;font-size:11px;">+$' + afterHoursFee + '</span>' : '') + '</span></div>');
   if (mobileFee > 0) rows.push('<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Mobile Fee</span><span style="font-weight:600;">$' + mobileFee + '</span></div>');
-  rows.push('<div style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,59,59,0.2);margin-top:8px;padding-top:8px;"><span style="color:var(--muted);">Quote</span><span style="font-size:16px;font-weight:800;color:var(--accent);">$' + total + '</span></div>');
+  rows.push('<div style="display:flex;justify-content:space-between;border-top:1px solid rgba(110,148,196,0.2);margin-top:8px;padding-top:8px;"><span style="color:var(--muted);">Quote</span><span style="font-size:16px;font-weight:800;color:var(--accent);">$' + total + '</span></div>');
   el('attQuoteSummary').innerHTML = rows.join('');
   ['attName','attPhone','attEmail','attDeposit'].forEach(function(id) { var e = el(id); if (e) e.value = ''; });
   if (el('attManualTotal')) el('attManualTotal').value = total || '';
@@ -2362,7 +2437,7 @@ function showAddToLeadModal() {
   if (selectedNeighborhood) rows.push('<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">📍 Area</span><span style="font-weight:600;">' + selectedNeighborhood + (neighborhoodSurcharge > 0 ? ' <span style="color:#f59e0b;font-size:11px;">+' + Math.round(neighborhoodSurcharge*100) + '%</span>' : '') + '</span></div>');
   if (selectedTimeWindow) rows.push('<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">🕐 After-Hours</span><span style="font-weight:600;">' + selectedTimeWindow + (isOwner && afterHoursFee > 0 ? ' <span style="color:#ef4444;font-size:11px;">+$' + afterHoursFee + '</span>' : '') + '</span></div>');
   if (mobileFee > 0) rows.push('<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Mobile Fee</span><span style="font-weight:600;">$' + mobileFee + '</span></div>');
-  rows.push('<div style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,59,59,0.2);margin-top:8px;padding-top:8px;"><span style="color:var(--muted);">Quote</span><span style="font-size:16px;font-weight:800;color:var(--accent);">$' + total + '</span></div>');
+  rows.push('<div style="display:flex;justify-content:space-between;border-top:1px solid rgba(110,148,196,0.2);margin-top:8px;padding-top:8px;"><span style="color:var(--muted);">Quote</span><span style="font-size:16px;font-weight:800;color:var(--accent);">$' + total + '</span></div>');
   el('atlQuoteSummary').innerHTML = rows.join('');
   ['atlName','atlPhone','atlEmail'].forEach(function(id) { var e = el(id); if (e) e.value = ''; });
   var qnl = el('atlNotes'); if (qnl) qnl.value = '';
@@ -3548,22 +3623,23 @@ function handleSkyImgFile(file) {
 }
 function _saveSkyImgToServer(data) {
   var errEl = el('b2bPricingErr');
-  if (!apiPass) { if (errEl) { errEl.style.color = '#f59e0b'; errEl.textContent = 'Saved locally only (connect Airtable to share with team)'; } return; }
-  if (errEl) { errEl.style.color = 'var(--muted)'; errEl.textContent = 'Syncing to team…'; }
-  atFetch(AT_BASE + '/settings/' + SKY_IMG_WORKER_KEY, { method: 'PUT', body: JSON.stringify({ img: data }) })
+  if (!authd) { if (errEl) { errEl.style.color = '#f59e0b'; errEl.textContent = 'Saved on this device only (sign in to share with the team)'; } return; }
+  if (errEl) { errEl.style.color = 'var(--muted)'; errEl.textContent = 'Saving to Supabase…'; }
+  atFetch(AT_BASE + '/skymobile', { method: 'POST', body: JSON.stringify({ img: data, by: currentUser || '' }) })
     .then(function(r) {
+      if (r && r.ok && r.url) { localStorage.setItem(SKY_IMG_KEY, r.url); } if (r && r.ok && typeof skyGalLoad === 'function') skyGalLoad();
       if (errEl) {
-        if (r && !r.error) { errEl.style.color = 'var(--green)'; errEl.textContent = 'Price list shared with team ✓'; }
-        else { errEl.style.color = '#f59e0b'; errEl.textContent = 'Saved locally — sync failed'; }
-        setTimeout(function(){ if(errEl) errEl.textContent = ''; }, 3000);
+        if (r && r.ok) { errEl.style.color = 'var(--green)'; errEl.textContent = 'Price list saved and shared with the team ✓'; }
+        else { errEl.style.color = '#f59e0b'; errEl.textContent = 'Saved on this device — upload failed' + (r && r.error ? ' (' + (typeof r.error === 'string' ? r.error : 'server') + ')' : ''); }
+        setTimeout(function(){ if(errEl) errEl.textContent = ''; }, 4000);
       }
     }).catch(function() {
-      if (errEl) { errEl.style.color = '#f59e0b'; errEl.textContent = 'Saved locally — no network'; setTimeout(function(){ if(errEl) errEl.textContent = ''; }, 3000); }
+      if (errEl) { errEl.style.color = '#f59e0b'; errEl.textContent = 'Saved on this device — no network'; setTimeout(function(){ if(errEl) errEl.textContent = ''; }, 4000); }
     });
 }
 function clearSkyImg() {
+  // hides it on this device; earlier photos stay in Supabase as history
   localStorage.removeItem(SKY_IMG_KEY); _renderSkyImg(null);
-  if (apiPass) atFetch(AT_BASE + '/settings/' + SKY_IMG_WORKER_KEY, { method: 'PUT', body: JSON.stringify({ img: null }) }).catch(function(){});
 }
 function _renderSkyImg(data) {
   var wrap = el('skyImgPreviewWrap'), imgEl = el('skyImgPreviewEl');
@@ -3572,12 +3648,9 @@ function _renderSkyImg(data) {
 }
 function loadSkyImgPreview() { _renderSkyImg(localStorage.getItem(SKY_IMG_KEY)); }
 function fetchSkyImgFromServer() {
-  if (!apiPass) return;
-  atFetch(AT_BASE + '/settings/' + SKY_IMG_WORKER_KEY).then(function(r) {
-    if (r && r.value && r.value.img) {
-      localStorage.setItem(SKY_IMG_KEY, r.value.img);
-      _renderSkyImg(r.value.img);
-    }
+  if (!authd) return;
+  atFetch(AT_BASE + '/skymobile/latest').then(function(r) {
+    if (r && r.url) { localStorage.setItem(SKY_IMG_KEY, r.url); _renderSkyImg(r.url); }
   }).catch(function(){});
 }
 function openSkyPricingImg() {
@@ -3810,13 +3883,13 @@ function toggleLeadTier(val) {
 }
 var SO_STAGES = ['need_to_order','part_ordered','part_arrived','repair_done'];
 var SO_LABELS = { need_to_order:'Need to Order', part_ordered:'Part Ordered', part_arrived:'Part Arrived · Called CX', repair_done:'Repair Done · Called CX' };
-var SO_COLORS = { need_to_order:'#f59e0b', part_ordered:'#ff3b3b', part_arrived:'#ff3b3b', repair_done:'#10b981' };
+var SO_COLORS = { need_to_order:'#f59e0b', part_ordered:'#8fb0d6', part_arrived:'#8fb0d6', repair_done:'#10b981' };
 var REPAIR_STAGES = ['waiting_for_repair','in_repair','ready_for_pickup'];
 var REPAIR_LABELS = { waiting_for_repair:'Waiting for Repair', in_repair:'In Repair', ready_for_pickup:'Ready for Pickup' };
-var REPAIR_COLORS = { waiting_for_repair:'#f59e0b', in_repair:'#ff3b3b', ready_for_pickup:'#10b981' };
+var REPAIR_COLORS = { waiting_for_repair:'#f59e0b', in_repair:'#8fb0d6', ready_for_pickup:'#10b981' };
 var B2B_STAGES = ['sent_to_vendor','in_repair_b2b','ready_to_collect'];
 var B2B_LABELS = { sent_to_vendor:'Sent to Vendor', in_repair_b2b:'In Repair at Vendor', ready_to_collect:'Ready to Collect' };
-var B2B_COLORS = { sent_to_vendor:'#f59e0b', in_repair_b2b:'#ff3b3b', ready_to_collect:'#10b981' };
+var B2B_COLORS = { sent_to_vendor:'#f59e0b', in_repair_b2b:'#8fb0d6', ready_to_collect:'#10b981' };
 function hideNewLeadForm() { el('newLeadForm').classList.add('hidden'); el('newLeadBtn').style.display = 'block'; ['leadName','leadPhone','leadEmail','leadDevice','leadIssue','leadQuoteInput'].forEach(id => { var e = el(id); if (e) e.value = ''; }); var fup = el('leadFollowUp'); if (fup) fup.value = ''; toggleLeadTier('standard'); el('saveLeadBtn').textContent = 'Save Lead'; el('saveLeadBtn').setAttribute('onclick', 'createNewLead()'); }
 
 var _savingLead = false;
@@ -3832,7 +3905,7 @@ function filterLeads() { renderLeadsList(); }
 function filterLeadsByStatus(status, btn) { leadFilterStatus = status; document.querySelectorAll('#leadFilters .filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderLeadsList(); }
 
 function getStatusLabel(s) { var labels = { new:'New', contacted:'Contacted', follow_up_scheduled:'Follow-up', booked:'Booked', closed_lost:'Closed' }; return labels[s] || s; }
-function getStatusColor(s) { var colors = { new:'#ff3b3b', contacted:'#10b981', follow_up_scheduled:'#ff3b3b', booked:'#06b6d4', closed_lost:'#ef4444' }; return colors[s] || '#6b7280'; }
+function getStatusColor(s) { var colors = { new:'#8fb0d6', contacted:'#10b981', follow_up_scheduled:'#8fb0d6', booked:'#06b6d4', closed_lost:'#ef4444' }; return colors[s] || '#6b7280'; }
 
 function renderLeadsList() {
   if (!authd) { el('leadsList').innerHTML = '<div class="demo-inv-note">Sample Data · Log in to see real data</div>' + DEMO_LEADS.map(function(l) { var badge = '<span class="stock-badge" style="background:' + getStatusColor(l.status) + '20;color:' + getStatusColor(l.status) + '">' + getStatusLabel(l.status) + '</span>'; var dateStr = new Date(l.createdAt).toLocaleDateString('en-US', {timeZone:'America/New_York',month:'short',day:'numeric'}); return '<div class="inv-item"><div class="inv-item-top"><div><div class="inv-item-name cx-name">' + l.name + '</div><div class="inv-item-model">' + l.phone + (l.device?' · '+l.device:'') + '</div></div>' + badge + '</div>' + (l.issue?'<div class="inv-item-meta">'+l.issue.substring(0,60)+'</div>':'') + '<div class="inv-item-meta" style="font-size:11px;color:var(--muted);">Added ' + dateStr + '</div></div>'; }).join(''); return; }
@@ -3845,7 +3918,7 @@ function renderLeadsList() {
     var mainBadge = '<span class="stock-badge" style="background:' + getStatusColor(l.status) + '20;color:' + getStatusColor(l.status) + '">' + getStatusLabel(l.status) + '</span>';
     var shareBtn = leadSelectMode ? '' : '<button onclick="shareLeadCard(\'' + l.id + '\',event)" style="background:none;border:none;color:var(--muted);cursor:pointer;padding:2px 6px;line-height:1;flex-shrink:0;display:flex;align-items:center;" title="Share">' + SHARE_ICON + '</button>';
     var closeBtn = leadSelectMode ? '' : '<button onclick="closeLeadInline(\'' + l.id + '\',event)" style="background:none;border:none;color:var(--muted);cursor:pointer;padding:2px 4px;font-size:16px;line-height:1;flex-shrink:0;" title="Close lead">✕</button>';
-    var b2bLeadBtn = leadSelectMode ? '' : '<button onclick="openB2BTicketFromLead(\'' + l.id + '\',event)" style="background:none;border:none;color:#ff3b3b;cursor:pointer;padding:2px 4px;font-size:11px;font-weight:600;line-height:1;flex-shrink:0;" title="Add to B2B form">🔧</button>';
+    var b2bLeadBtn = leadSelectMode ? '' : '<button onclick="openB2BTicketFromLead(\'' + l.id + '\',event)" style="background:none;border:none;color:#8fb0d6;cursor:pointer;padding:2px 4px;font-size:11px;font-weight:600;line-height:1;flex-shrink:0;" title="Add to B2B form">🔧</button>';
     var _ld = new Date(l.createdAt); var dateStr = isNaN(_ld.getTime()) ? '' : _ld.toLocaleDateString('en-US', {timeZone:'America/New_York',month:'short',day:'numeric'});
     var selClass = (leadSelectMode && selectedLeadIds.has(l.id)) ? ' sel-selected' : '';
     var checkIndicator = leadSelectMode ? '<span style="width:18px;height:18px;border-radius:4px;border:2px solid ' + (selectedLeadIds.has(l.id) ? 'var(--accent)' : 'var(--border)') + ';background:' + (selectedLeadIds.has(l.id) ? 'var(--accent)' : 'transparent') + ';display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;flex-shrink:0;margin-right:8px;">' + (selectedLeadIds.has(l.id) ? '✓' : '') + '</span>' : '';
@@ -4037,7 +4110,7 @@ function openLeadDetail(leadId) {
   html += '<div style="background:var(--surface2);border-radius:8px;padding:10px 12px;margin-bottom:10px;"><div style="font-size:10px;color:var(--muted);margin-bottom:6px;letter-spacing:0.05em;">ISSUE</div><textarea id="leadIssueEdit" rows="2" style="width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;resize:vertical;outline:none;" onfocus="this.style.borderColor=\'var(--accent)\'" onblur="this.style.borderColor=\'var(--border)\'">' + (lead.issue||'').replace(/</g,'&lt;') + '</textarea><button onclick="saveLeadField(\'' + lead.id + '\',\'issue\',\'leadIssueEdit\')" style="margin-top:6px;padding:6px 14px;background:var(--accent-fill);border:none;color:#fff;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">Save</button></div>';
   var qVal = lead.quote || 0;
   var inputStyle = 'width:100%;margin-bottom:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:14px;font-weight:700;font-family:inherit;box-sizing:border-box;';
-  html += '<div style="background:rgba(255,59,59,0.06);border:1px solid rgba(255,59,59,0.2);border-radius:10px;padding:14px;margin-bottom:10px;">';
+  html += '<div style="background:rgba(110,148,196,0.06);border:1px solid rgba(110,148,196,0.2);border-radius:10px;padding:14px;margin-bottom:10px;">';
   html += '<div style="margin-bottom:8px;">';
   html += '<div style="font-size:10px;color:var(--muted);margin-bottom:4px;letter-spacing:0.05em;">QUOTE</div><input type="number" id="detailQuoteInput" value="' + qVal + '" min="0" step="1" placeholder="$0" oninput="updateDetailBalance()" style="' + inputStyle + '" />';
   html += '</div>';
@@ -4637,14 +4710,14 @@ function renderReviewStats() {
   function mLabel(k){var p=k.split('-');return new Date(+p[0],+p[1]-1).toLocaleDateString('en-US',{month:'short',year:'numeric'});}
   var thisWk=wKey(now),thisMk=mKey(now);
   var thead='<tr style="border-bottom:1px solid var(--border);"><th style="padding:5px 8px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Period</th><th style="padding:5px 8px;text-align:right;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Added</th><th style="padding:5px 8px;text-align:right;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Contacted</th><th style="padding:5px 8px;text-align:right;font-size:10px;font-weight:700;color:#f59e0b;text-transform:uppercase;letter-spacing:0.05em;">⭐ Captured</th></tr>';
-  function trow(label,a,c,r,hi){var bg=hi?'background:rgba(255,59,59,0.07);':'';return '<tr style="'+bg+'border-bottom:1px solid var(--border);"><td style="padding:5px 8px;color:var(--text);font-size:12px;">'+label+'</td><td style="padding:5px 8px;text-align:right;color:var(--accent);font-weight:600;font-size:12px;">'+a+'</td><td style="padding:5px 8px;text-align:right;color:#ff3b3b;font-weight:600;font-size:12px;">'+c+'</td><td style="padding:5px 8px;text-align:right;color:#f59e0b;font-weight:700;font-size:12px;">'+r+'</td></tr>';}
+  function trow(label,a,c,r,hi){var bg=hi?'background:rgba(110,148,196,0.07);':'';return '<tr style="'+bg+'border-bottom:1px solid var(--border);"><td style="padding:5px 8px;color:var(--text);font-size:12px;">'+label+'</td><td style="padding:5px 8px;text-align:right;color:var(--accent);font-weight:600;font-size:12px;">'+a+'</td><td style="padding:5px 8px;text-align:right;color:#8fb0d6;font-weight:600;font-size:12px;">'+c+'</td><td style="padding:5px 8px;text-align:right;color:#f59e0b;font-weight:700;font-size:12px;">'+r+'</td></tr>';}
   var weekRows=weekKeys.map(function(k){return trow(wLabel(k),wA[k]||0,wC[k]||0,wR[k]||0,k===thisWk);}).join('');
   var monthRows=monthKeys.map(function(k){return trow(mLabel(k),mA[k]||0,mC[k]||0,mR[k]||0,k===thisMk);}).join('');
   content.innerHTML=
     '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0 16px;">'
     +'<div style="background:var(--surface2);border-radius:10px;padding:12px 8px;text-align:center;border:1px solid var(--border);"><div style="font-size:26px;font-weight:700;color:var(--text);">'+totalPending+'</div><div style="font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.05em;">Pending</div></div>'
     +'<div style="background:var(--surface2);border-radius:10px;padding:12px 8px;text-align:center;border:1px solid var(--border);"><div style="font-size:26px;font-weight:700;color:#f59e0b;">'+totalCaptured+'</div><div style="font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.05em;">⭐ Captured</div></div>'
-    +'<div style="background:var(--surface2);border-radius:10px;padding:12px 8px;text-align:center;border:1px solid var(--border);"><div style="font-size:26px;font-weight:700;color:#ff3b3b;">'+totalContacts+'</div><div style="font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.05em;">Contacts Sent</div></div>'
+    +'<div style="background:var(--surface2);border-radius:10px;padding:12px 8px;text-align:center;border:1px solid var(--border);"><div style="font-size:26px;font-weight:700;color:#8fb0d6;">'+totalContacts+'</div><div style="font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:0.05em;">Contacts Sent</div></div>'
     +'</div>'
     +'<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin:0 0 5px;">By Week</div>'
     +'<div style="background:var(--surface2);border-radius:10px;overflow:hidden;border:1px solid var(--border);margin-bottom:16px;"><table style="width:100%;border-collapse:collapse;">'+thead+weekRows+'</table></div>'
@@ -4660,8 +4733,8 @@ function renderReviewAskrPending() {
   var bBase = 'padding:7px 4px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;';
   var bNeutral = bBase + 'background:var(--surface2);border:1px solid var(--border);color:var(--text);';
   var bGreen   = bBase + 'background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#10b981;';
-  var bBlue    = bBase + 'background:rgba(255,59,59,0.1);border:1px solid rgba(255,59,59,0.3);color:var(--accent);';
-  var bPurple  = bBase + 'background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);color:#ff3b3b;';
+  var bBlue    = bBase + 'background:rgba(110,148,196,0.1);border:1px solid rgba(110,148,196,0.3);color:var(--accent);';
+  var bPurple  = bBase + 'background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);color:#8fb0d6;';
   var bOrange  = bBase + 'background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.3);color:#f97316;';
   list.innerHTML = pending.map(function(r) {
     var sms = r.smsCount || 0, email = r.emailCount || 0, call = r.callCount || 0;
@@ -4676,7 +4749,7 @@ function renderReviewAskrPending() {
     var callBtnLabel  = '📞 Call'  + (call  > 0 ? ' ×' + call  : '');
     return '<div class="inv-item">' +
       '<div class="inv-item-top"><div><div class="inv-item-name cx-name">' + (r.name||'Unnamed') + '</div>' +
-      '<div class="inv-item-model" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">' + (r.phone ? '<button onclick="navigator.clipboard.writeText(\'' + (r.phone||'').replace(/'/g,"\\'") + '\').then(function(){showToast(\'Phone copied ✓\')}).catch(function(){showToast(r.phone)})" style="background:rgba(255,59,59,0.08);border:1px solid rgba(255,59,59,0.25);color:var(--accent);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">' + (r.phone||'') + ' 📋</button>' : '') + (r.device ? '<span>' + (r.phone ? '· ' : '') + r.device + '</span>' : '') + '</div></div>' +
+      '<div class="inv-item-model" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">' + (r.phone ? '<button onclick="navigator.clipboard.writeText(\'' + (r.phone||'').replace(/'/g,"\\'") + '\').then(function(){showToast(\'Phone copied ✓\')}).catch(function(){showToast(r.phone)})" style="background:rgba(110,148,196,0.08);border:1px solid rgba(110,148,196,0.25);color:var(--accent);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">' + (r.phone||'') + ' 📋</button>' : '') + (r.device ? '<span>' + (r.phone ? '· ' : '') + r.device + '</span>' : '') + '</div></div>' +
       '<span style="font-size:11px;font-weight:600;color:' + tallyColor + ';text-align:right;line-height:1.4;">' + tallyStr + '</span></div>' +
       '<div class="inv-item-meta" style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;">Added ' + addedStr + ' &nbsp;·&nbsp; <button onclick="reviewSetLoc(\'' + r.id + '\',\'' + (r.location === 'dumbo' ? 'bedstuy' : 'dumbo') + '\')" style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:#f59e0b;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">📍 ' + (r.location === 'dumbo' ? 'Dumbo' : 'BedStuy') + '</button></div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">' +
@@ -4708,7 +4781,7 @@ function renderReviewAskrCaptured() {
     var capturedStr = r.capturedAt ? new Date(r.capturedAt).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric'}) : '';
     return '<div class="inv-item" style="opacity:0.85;">' +
       '<div class="inv-item-top"><div><div class="inv-item-name cx-name">' + (r.name||'Unnamed') + '</div>' +
-      '<div class="inv-item-model" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">' + (r.phone ? '<button onclick="navigator.clipboard.writeText(\'' + (r.phone||'').replace(/'/g,"\\'") + '\').then(function(){showToast(\'Phone copied ✓\')}).catch(function(){showToast(r.phone)})" style="background:rgba(255,59,59,0.08);border:1px solid rgba(255,59,59,0.25);color:var(--accent);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">' + (r.phone||'') + ' 📋</button>' : '') + (r.device ? '<span>' + (r.phone ? '· ' : '') + r.device + '</span>' : '') + '</div></div>' +
+      '<div class="inv-item-model" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">' + (r.phone ? '<button onclick="navigator.clipboard.writeText(\'' + (r.phone||'').replace(/'/g,"\\'") + '\').then(function(){showToast(\'Phone copied ✓\')}).catch(function(){showToast(r.phone)})" style="background:rgba(110,148,196,0.08);border:1px solid rgba(110,148,196,0.25);color:var(--accent);border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">' + (r.phone||'') + ' 📋</button>' : '') + (r.device ? '<span>' + (r.phone ? '· ' : '') + r.device + '</span>' : '') + '</div></div>' +
       '<span style="font-size:22px;line-height:1;">⭐</span></div>' +
       (r.contactCount ? '<div class="inv-item-meta">Contacted ' + r.contactCount + 'x before capture' + ((r.smsCount||r.emailCount||r.callCount) ? ' · 📱×' + (r.smsCount||0) + ' 📧×' + (r.emailCount||0) + ' 📞×' + (r.callCount||0) : '') + '</div>' : '') +
       '<div class="inv-item-meta" style="font-size:11px;color:var(--muted);">Captured ' + capturedStr + '</div>' +
@@ -4724,7 +4797,7 @@ function renderFollowUpTab() {
     var demoLeads = DEMO_LEADS.filter(function(l) { return l.status === 'follow_up_scheduled' || l.status === 'new'; });
     var demoTickets = DEMO_TICKETS.filter(function(t) { return t.status === 'ready_for_pickup' || t.status === 'part_arrived'; });
     if (info) info.textContent = DEMO_LEADS.length + ' leads · ' + DEMO_TICKETS.length + ' tickets loaded';
-    var demoTicketHtml = demoTickets.map(function(t) { var labels = t.flow==='in_stock' ? REPAIR_LABELS : SO_LABELS; var colors = t.flow==='in_stock' ? REPAIR_COLORS : SO_COLORS; var color = colors[t.status]||'#ff3b3b'; var tag = '<span class="stock-badge" style="background:'+color+'20;color:'+color+';">🎫 '+(labels[t.status]||t.status)+'</span>'; return '<div class="inv-item"><div class="inv-item-top"><div><div class="inv-item-name cx-name">'+t.name+'</div><div class="inv-item-model">'+t.phone+' · '+t.device+'</div></div>'+tag+'</div><div class="inv-item-meta">'+(t.flow==='in_stock'?'In-Stock Repair':'Special Order')+' · '+t.issue.substring(0,40)+'</div></div>'; }).join('');
+    var demoTicketHtml = demoTickets.map(function(t) { var labels = t.flow==='in_stock' ? REPAIR_LABELS : SO_LABELS; var colors = t.flow==='in_stock' ? REPAIR_COLORS : SO_COLORS; var color = colors[t.status]||'#8fb0d6'; var tag = '<span class="stock-badge" style="background:'+color+'20;color:'+color+';">🎫 '+(labels[t.status]||t.status)+'</span>'; return '<div class="inv-item"><div class="inv-item-top"><div><div class="inv-item-name cx-name">'+t.name+'</div><div class="inv-item-model">'+t.phone+' · '+t.device+'</div></div>'+tag+'</div><div class="inv-item-meta">'+(t.flow==='in_stock'?'In-Stock Repair':'Special Order')+' · '+t.issue.substring(0,40)+'</div></div>'; }).join('');
     var demoLeadHtml = demoLeads.map(function(l) { var isScheduled = l.status === 'follow_up_scheduled'; var tag = isScheduled ? '<span class="stock-badge low">Follow-up</span>' : '<span class="stock-badge low">Uncontacted</span>'; var sub = l.followUpAt ? 'Follow-up: ' + l.followUpAt : 'Created: ' + new Date(l.createdAt).toLocaleDateString('en-US',{timeZone:'America/New_York'}); return '<div class="inv-item"><div class="inv-item-top"><div><div class="inv-item-name cx-name">'+l.name+'</div><div class="inv-item-model">'+l.phone+' · '+l.device+'</div></div>'+tag+'</div><div class="inv-item-meta">'+sub+'</div></div>'; }).join('');
     list.innerHTML = (demoTicketHtml + demoLeadHtml) || '<div class="orders-empty-state">No follow-ups needed right now</div>';
     return;
@@ -4738,7 +4811,7 @@ function renderFollowUpTab() {
     var stages = t.flow === 'in_stock' ? REPAIR_STAGES : SO_STAGES;
     var labels = t.flow === 'in_stock' ? REPAIR_LABELS : SO_LABELS;
     var colors = t.flow === 'in_stock' ? REPAIR_COLORS : SO_COLORS;
-    var color = colors[t.status] || '#ff3b3b';
+    var color = colors[t.status] || '#8fb0d6';
     var tag = '<span class="stock-badge" style="background:' + color + '20;color:' + color + ';">🎫 ' + (labels[t.status] || t.status) + '</span>';
     var sub = (t.flow === 'in_stock' ? 'In-Stock Repair' : 'Special Order') + ' · ' + (t.device || t.issue || '').substring(0, 40);
     return '<div class="inv-item" onclick="switchLeadSubTab(\'tickets\');setTimeout(function(){openTicketDetail(\'' + t.id + '\')},50)" style="cursor:pointer;">' +
@@ -5123,7 +5196,7 @@ function renderSpecialOrdersList() {
 
 function renderTicketsList() {
   var container = el('ticketsList'); if (!container) return;
-  if (!authd) { container.innerHTML = '<div class="demo-inv-note">Sample Data · Log in to see real data</div>' + DEMO_TICKETS.map(function(t) { var labels = t.flow==='in_stock' ? REPAIR_LABELS : (t.flow==='b2b_repair' ? B2B_LABELS : SO_LABELS); var colors = t.flow==='in_stock' ? REPAIR_COLORS : (t.flow==='b2b_repair' ? B2B_COLORS : SO_COLORS); var color = colors[t.status]||'#ff3b3b'; var badge = '<span class="stock-badge" style="background:'+color+'20;color:'+color+';">'+(labels[t.status]||t.status)+'</span>'; var flowIcon = t.flow==='in_stock' ? '✅' : (t.flow==='b2b_repair' ? '🔧' : '📦'); var dateStr = new Date(t.createdAt).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'}); return '<div class="inv-item"><div class="inv-item-top"><div><div class="inv-item-name cx-name">'+t.name+' <span style="font-size:11px;color:var(--muted);">'+flowIcon+'</span></div><div class="inv-item-model">'+(t.phone||'')+' · '+t.device+'</div></div>'+badge+'</div>'+(t.issue?'<div class="inv-item-meta">'+t.issue.substring(0,60)+'</div>':'')+'<div class="inv-item-meta" style="font-size:11px;color:var(--muted);">Added '+dateStr+'</div></div>'; }).join(''); return; }
+  if (!authd) { container.innerHTML = '<div class="demo-inv-note">Sample Data · Log in to see real data</div>' + DEMO_TICKETS.map(function(t) { var labels = t.flow==='in_stock' ? REPAIR_LABELS : (t.flow==='b2b_repair' ? B2B_LABELS : SO_LABELS); var colors = t.flow==='in_stock' ? REPAIR_COLORS : (t.flow==='b2b_repair' ? B2B_COLORS : SO_COLORS); var color = colors[t.status]||'#8fb0d6'; var badge = '<span class="stock-badge" style="background:'+color+'20;color:'+color+';">'+(labels[t.status]||t.status)+'</span>'; var flowIcon = t.flow==='in_stock' ? '✅' : (t.flow==='b2b_repair' ? '🔧' : '📦'); var dateStr = new Date(t.createdAt).toLocaleDateString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric'}); return '<div class="inv-item"><div class="inv-item-top"><div><div class="inv-item-name cx-name">'+t.name+' <span style="font-size:11px;color:var(--muted);">'+flowIcon+'</span></div><div class="inv-item-model">'+(t.phone||'')+' · '+t.device+'</div></div>'+badge+'</div>'+(t.issue?'<div class="inv-item-meta">'+t.issue.substring(0,60)+'</div>':'')+'<div class="inv-item-meta" style="font-size:11px;color:var(--muted);">Added '+dateStr+'</div></div>'; }).join(''); return; }
   var active = ticketsStorage.filter(function(t) { return t.status !== 'completed' && t.status !== 'cancelled'; });
   if (ticketSearchQuery) {
     var sq = ticketSearchQuery;
@@ -5139,7 +5212,7 @@ function renderTicketsList() {
     var stages = t.flow === 'in_stock' ? REPAIR_STAGES : (t.flow === 'b2b_repair' ? B2B_STAGES : SO_STAGES);
     var labels = t.flow === 'in_stock' ? REPAIR_LABELS : (t.flow === 'b2b_repair' ? B2B_LABELS : SO_LABELS);
     var colors = t.flow === 'in_stock' ? REPAIR_COLORS : (t.flow === 'b2b_repair' ? B2B_COLORS : SO_COLORS);
-    var color = colors[t.status] || '#ff3b3b';
+    var color = colors[t.status] || '#8fb0d6';
     var flowIcon = t.flow === 'in_stock' ? '✅' : (t.flow === 'b2b_repair' ? '🔧' : '📦');
     var badge = '<span class="stock-badge" style="background:' + color + '20;color:' + color + ';">' + (labels[t.status] || t.status) + '</span>';
     var tierPip = t.tier === 'premium' ? '<span style="font-size:11px;margin-left:4px;">⭐</span>' : '';
@@ -5148,7 +5221,7 @@ function renderTicketsList() {
     var selClass = (ticketSelectMode && selectedTicketIds.has(t.id)) ? ' sel-selected' : '';
     var checkIndicator = ticketSelectMode ? '<span style="width:18px;height:18px;border-radius:4px;border:2px solid ' + (selectedTicketIds.has(t.id) ? 'var(--accent)' : 'var(--border)') + ';background:' + (selectedTicketIds.has(t.id) ? 'var(--accent)' : 'transparent') + ';display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;flex-shrink:0;margin-right:8px;">' + (selectedTicketIds.has(t.id) ? '✓' : '') + '</span>' : '';
     var onclickAttr = ticketSelectMode ? 'toggleTicketSelection(\'' + t.id + '\')' : 'openTicketDetail(\'' + t.id + '\')';
-    var b2bFormBtn = t.flow === 'b2b_repair' ? '<button onclick="openB2BForm(\'' + t.id + '\',event)" style="flex:1;padding:6px 0;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.35);color:#ff3b3b;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">📋 B2B Form</button>' : '';
+    var b2bFormBtn = t.flow === 'b2b_repair' ? '<button onclick="openB2BForm(\'' + t.id + '\',event)" style="flex:1;padding:6px 0;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.35);color:#8fb0d6;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">📋 B2B Form</button>' : '';
     var actionRow = ticketSelectMode ? '' : '<div style="display:flex;gap:6px;margin-top:7px;" onclick="event.stopPropagation()">' + b2bFormBtn + '<button onclick="closeTicketInline(\'' + t.id + '\',event)" style="flex:1;padding:6px 0;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.35);color:#10b981;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">✓ Close</button><button onclick="cancelTicketInline(\'' + t.id + '\',event)" style="flex:1;padding:6px 0;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.3);color:#ef4444;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">✕ Cancel</button></div>';
     return '<div class="inv-item' + selClass + '" data-tid="' + t.id + '" onclick="' + onclickAttr + '" style="cursor:pointer;">' +
       '<div class="inv-item-top"><div style="display:flex;align-items:center;">' + checkIndicator + '<div><div class="inv-item-name cx-name">' + (t.name||'Unnamed') + tierPip + ' <span style="font-size:11px;color:var(--muted);">' + flowIcon + '</span></div>' +
@@ -5188,7 +5261,7 @@ function openTicketDetail(ticketId) {
   var labels = isInStock ? REPAIR_LABELS : (isB2B ? B2B_LABELS : SO_LABELS);
   var colors = isInStock ? REPAIR_COLORS : (isB2B ? B2B_COLORS : SO_COLORS);
   var status = ticket.status;
-  var color = colors[status] || (status === 'cancelled' ? '#ef4444' : '#ff3b3b');
+  var color = colors[status] || (status === 'cancelled' ? '#ef4444' : '#8fb0d6');
   var stageIdx = stages.indexOf(status);
   var flowLabel = isInStock ? '✅ In-Stock Repair' : (isB2B ? '🔧 B2B Repair' : '📦 Special Order');
   var isPremium = ticket.tier === 'premium';
@@ -5202,7 +5275,7 @@ function openTicketDetail(ticketId) {
   var _fIn = 'flex:1;padding:7px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:11px;font-family:inherit;cursor:pointer;font-weight:600;';
   var inStockFlowStyle = isInStock ? _fi+'background:var(--accent-fill);color:#fff;' : _fIn;
   var soFlowStyle = (!isInStock && !isB2B) ? _fi+'background:#f59e0b;color:#fff;' : _fIn;
-  var b2bFlowStyle = isB2B ? _fi+'background:#ff3b3b;color:#fff;' : _fIn;
+  var b2bFlowStyle = isB2B ? _fi+'background:#8fb0d6;color:#fff;' : _fIn;
   html += '<div style="margin-bottom:8px;"><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:5px;">FLOW</div><div style="display:flex;gap:6px;">';
   html += '<button type="button" onclick="setTicketFlow2(\'' + ticket.id + '\',\'in_stock\')" style="' + inStockFlowStyle + '">✅ In-Stock</button>';
   html += '<button type="button" onclick="setTicketFlow2(\'' + ticket.id + '\',\'special_order\')" style="' + soFlowStyle + '">📦 Special Order</button>';
@@ -5218,8 +5291,8 @@ function openTicketDetail(ticketId) {
   if (isB2B) {
     var vendorName = ticket.b2bVendor === 'skymobile' ? 'SkyMobile' : (ticket.b2bVendor === 'king' ? 'King Digital Soho' : 'Kimi Soho');
     html += '<div style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.25);border-radius:10px;padding:12px;margin-bottom:10px;">';
-    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div style="font-size:10px;color:#ff3b3b;letter-spacing:0.05em;font-weight:600;">🔧 B2B REPAIR · ' + vendorName.toUpperCase() + '</div>';
-    html += '<button onclick="openB2BForm(\'' + ticket.id + '\',event)" style="padding:4px 10px;background:#ff3b3b;border:none;color:#fff;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">📋 View Form</button></div>';
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div style="font-size:10px;color:#8fb0d6;letter-spacing:0.05em;font-weight:600;">🔧 B2B REPAIR · ' + vendorName.toUpperCase() + '</div>';
+    html += '<button onclick="openB2BForm(\'' + ticket.id + '\',event)" style="padding:4px 10px;background:#8fb0d6;border:none;color:#fff;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">📋 View Form</button></div>';
     html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">';
     if (ticket.b2bImei) html += '<div><div style="color:var(--muted);font-size:10px;margin-bottom:2px;">IMEI / Serial</div><div style="font-weight:600;">' + ticket.b2bImei + '</div></div>';
     if (ticket.b2bColor) html += '<div><div style="color:var(--muted);font-size:10px;margin-bottom:2px;">Color</div><div style="font-weight:600;">' + ticket.b2bColor + '</div></div>';
@@ -5243,7 +5316,7 @@ function openTicketDetail(ticketId) {
   html += '<div style="background:var(--surface2);border-radius:8px;padding:10px 12px;margin-bottom:10px;">';
   html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
   html += '<div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;">IMEI / SERIAL #</div>';
-  html += '<button onclick="triggerImeiScan()" style="padding:3px 10px;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);color:#ff3b3b;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">📷 Scan</button>';
+  html += '<button onclick="triggerImeiScan()" style="padding:3px 10px;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);color:#8fb0d6;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">📷 Scan</button>';
   html += '</div>';
   html += '<div style="display:flex;gap:6px;align-items:center;">';
   html += '<input type="text" id="ticketImeiEdit" value="' + escQ(ticket.deviceImei || '') + '" placeholder="Enter or scan…" style="' + tInStyle + '" />';
@@ -5261,7 +5334,7 @@ function openTicketDetail(ticketId) {
       var lbl = '<span style="font-size:9px;color:' + (active ? color : (done ? '#10b981' : 'var(--muted)')) + ';font-weight:' + (active?'700':'400') + ';margin-top:3px;display:block;text-align:center;line-height:1.2;">' + (labels[s]||s).split(' · ')[0] + '</span>';
       return '<div style="display:flex;flex-direction:column;align-items:center;flex:1;"><div style="width:24px;height:24px;border-radius:50%;background:' + bg + ';color:' + col + ';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">' + dot + '</div>' + lbl + '</div>';
     }).join('<div style="flex:1;height:2px;background:var(--border);margin-top:11px;max-width:20px;"></div>');
-    html += '<div style="background:rgba(255,59,59,0.06);border:1px solid rgba(255,59,59,0.2);border-radius:10px;padding:14px;margin-bottom:10px;">';
+    html += '<div style="background:rgba(110,148,196,0.06);border:1px solid rgba(110,148,196,0.2);border-radius:10px;padding:14px;margin-bottom:10px;">';
     html += '<div style="display:flex;align-items:flex-start;margin-bottom:14px;">' + stepperHtml + '</div>';
     var lastStage = stages[stages.length - 1];
     if (stageIdx >= 0 && status !== lastStage) {
@@ -5281,7 +5354,7 @@ function openTicketDetail(ticketId) {
   var dVal = ticket.deposit || 0;
   var balVal = totalQuote - dVal;
   var rowInputStyle2 = 'background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 8px;color:var(--text);font-size:13px;font-family:inherit;box-sizing:border-box;';
-  html += '<div style="background:rgba(255,59,59,0.06);border:1px solid rgba(255,59,59,0.2);border-radius:10px;padding:14px;margin-bottom:10px;">';
+  html += '<div style="background:rgba(110,148,196,0.06);border:1px solid rgba(110,148,196,0.2);border-radius:10px;padding:14px;margin-bottom:10px;">';
   html += '<div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:10px;">REPAIRS &amp; PRICING</div>';
   // Item rows
   if (ticket.items.length) {
@@ -5318,7 +5391,7 @@ function openTicketDetail(ticketId) {
   html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span style="font-size:13px;font-weight:600;">Quote Total</span><span id="ticketTotalDisplay" style="font-size:20px;font-weight:800;color:var(--accent);">$' + totalQuote + '</span></div>';
   html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-size:12px;font-weight:700;color:var(--green);letter-spacing:0.05em;">💰 DEPOSIT PAID</span>' + (dVal > 0 ? '<span style="font-size:16px;font-weight:800;color:var(--green);">$' + dVal + '</span>' : '') + '</div>';
   html += '<input type="number" id="ticketDepositInput" value="' + dVal + '" min="0" step="1" placeholder="$0" oninput="updateTicketBalance()" style="width:100%;margin-bottom:10px;' + rowInputStyle2 + '" />';
-  html += '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,59,59,0.2);padding-top:10px;margin-bottom:10px;"><span style="font-size:13px;font-weight:600;">Balance Due</span><span id="ticketBalanceAmt" style="font-size:20px;font-weight:800;color:' + (balVal > 0 ? 'var(--accent)' : '#10b981') + ';">$' + balVal + '</span></div>';
+  html += '<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(110,148,196,0.2);padding-top:10px;margin-bottom:10px;"><span style="font-size:13px;font-weight:600;">Balance Due</span><span id="ticketBalanceAmt" style="font-size:20px;font-weight:800;color:' + (balVal > 0 ? 'var(--accent)' : '#10b981') + ';">$' + balVal + '</span></div>';
   html += '<button onclick="saveTicketFinancials()" style="width:100%;padding:9px;background:var(--accent-fill);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">Save</button>';
   html += '</div></div>';
   if (ticket.notes && ticket.notes.length) {
@@ -5759,6 +5832,7 @@ function resetUserPassword() {
 function showChangePass() { switchTab('profile'); }
 function saveNewPassword() { saveSettingsPassword(); }
 function openSettingsTab() {
+  setTimeout(function(){ if (typeof skyGalLoad === 'function') skyGalLoad(); }, 50);
   if (USERS_SCRIPT_URL) el('settingsScriptUrl').value = USERS_SCRIPT_URL;
   if (USERS_SCRIPT_URL && el('pricingScriptUrl')) el('pricingScriptUrl').value = USERS_SCRIPT_URL;
   el('settingsPassCurrent').value = ''; el('settingsPassNew').value = ''; el('settingsPassConfirm').value = '';
@@ -6125,7 +6199,7 @@ function shareB2BForm() {
   var ix = cx + CP, iw = cw - CP*2;
 
   // Header
-  ctx.fillStyle = '#b00000';
+  ctx.fillStyle = '#24405f';
   ctx.font = 'bold 18px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.fillText('Repaired Collective', cx + cw/2, cy + CP + 20);
@@ -6139,7 +6213,7 @@ function shareB2BForm() {
     _b2bRRect(ctx, bx, by, 72, 20, 5);
     ctx.fillStyle = 'rgba(139,92,246,0.12)'; ctx.fill();
     ctx.strokeStyle = 'rgba(139,92,246,0.3)'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = '#ff3b3b'; ctx.font = 'bold 10.5px system-ui, sans-serif';
+    ctx.fillStyle = '#8fb0d6'; ctx.font = 'bold 10.5px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('B323', bx + 36, by + 14);
   }
@@ -6201,7 +6275,7 @@ function shareB2BForm() {
   // Footer
   ctx.strokeStyle = 'rgba(139,92,246,0.2)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(ix, fy+4); ctx.lineTo(ix+iw, fy+4); ctx.stroke();
-  ctx.fillStyle = '#ff7070'; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#a9c3e3'; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('AlmaTek · B2B Repair Form', cx+cw/2, fy+20);
 
   // Export as image
@@ -6354,7 +6428,7 @@ function renderReports() {
   var periodLabel = { day:'Today', week:'This Week', month:'This Month', ytd:'This Year' }[reportPeriod];
   var summaryEl = el('reportsSummary');
   summaryEl.innerHTML =
-    '<div style="background:linear-gradient(135deg,#1e3a5f,#d00000);border-radius:14px;padding:20px;text-align:center;margin-bottom:8px;">' +
+    '<div style="background:linear-gradient(135deg,#1e3a5f,#2f4b6e);border-radius:14px;padding:20px;text-align:center;margin-bottom:8px;">' +
       '<div style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:4px;">' + periodLabel + ' · ' + closed.length + ' ticket' + (closed.length !== 1 ? 's' : '') + '</div>' +
       '<div style="font-size:38px;font-weight:800;color:#fff;">$' + totalBilled.toLocaleString() + '</div>' +
       '<div style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:4px;">total billed</div>' +
@@ -6366,7 +6440,7 @@ function renderReports() {
       '</div>' +
       '<div style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;">' +
         '<div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Collected at Pickup</div>' +
-        '<div style="font-size:20px;font-weight:700;color:#ff3b3b;">$' + totalPickup.toLocaleString() + '</div>' +
+        '<div style="font-size:20px;font-weight:700;color:#8fb0d6;">$' + totalPickup.toLocaleString() + '</div>' +
       '</div>' +
     '</div>';
   var listEl = el('reportsTicketList');
@@ -6430,13 +6504,13 @@ function shareReport() {
   <button type="button" class="qb-total" onclick="var c=el('quoteCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})"><small>Quote</small><b id="qbAmt">$—</b></button>
   <button type="button" class="qb-copy" onclick="copyQuote(this)">Copy quote</button>
 </div>
-<div id="claudeChatBtn" onclick="toggleClaudeChat()" title="Chat with Claude" style="position:fixed;bottom:24px;right:20px;z-index:500;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ff3b3b,#b00000);box-shadow:0 4px 20px rgba(255,59,59,0.4),0 2px 8px rgba(0,0,0,0.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border:none;transition:transform 0.2s,box-shadow 0.2s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
+<div id="claudeChatBtn" onclick="toggleClaudeChat()" title="Chat with Claude" style="position:fixed;bottom:24px;right:20px;z-index:500;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#8fb0d6,#24405f);box-shadow:0 4px 20px rgba(110,148,196,0.4),0 2px 8px rgba(0,0,0,0.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border:none;transition:transform 0.2s,box-shadow 0.2s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
 </div>
 <div id="claudeChatPanel" style="position:fixed;inset:0;z-index:600;display:none;flex-direction:column;background:#11171b;">
   <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:#1a2227;border-bottom:1px solid #34424d;flex-shrink:0;">
     <div style="display:flex;align-items:center;gap:10px;">
-      <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#ff3b3b,#b00000);display:flex;align-items:center;justify-content:center;">
+      <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#8fb0d6,#24405f);display:flex;align-items:center;justify-content:center;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       </div>
       <div>
@@ -6456,12 +6530,12 @@ function shareReport() {
       <div style="font-size:13px;font-weight:600;color:#fafafa;margin-bottom:4px;">Custom Instructions</div>
       <div style="font-size:12px;color:#71717a;line-height:1.5;">Saved permanently. Included in every message — add pricing for services not in your sheet, preferred quote formats, anything Claude should always know.</div>
     </div>
-    <textarea id="claudeCustomInstructions" placeholder="e.g. Battery replacement is $89 for most iPhones. Always include warranty in quotes. Format quotes with model, service, and total on separate lines…" style="flex:1;margin:0 16px;background:#24303a;border:1px solid #34424d;border-radius:12px;padding:14px;color:#fafafa;font-size:14px;font-family:inherit;outline:none;resize:none;line-height:1.6;" onfocus="this.style.borderColor='#ff3b3b'" onblur="this.style.borderColor='#34424d'"></textarea>
+    <textarea id="claudeCustomInstructions" placeholder="e.g. Battery replacement is $89 for most iPhones. Always include warranty in quotes. Format quotes with model, service, and total on separate lines…" style="flex:1;margin:0 16px;background:#24303a;border:1px solid #34424d;border-radius:12px;padding:14px;color:#fafafa;font-size:14px;font-family:inherit;outline:none;resize:none;line-height:1.6;" onfocus="this.style.borderColor='#8fb0d6'" onblur="this.style.borderColor='#34424d'"></textarea>
     <div style="padding:8px 16px 0;flex-shrink:0;">
       <button onclick="openSkyPricingImg()" style="display:inline-flex;align-items:center;gap:5px;padding:7px 12px;background:#24303a;border:1px solid #34424d;border-radius:8px;font-size:12px;color:#71717a;cursor:pointer;font-family:inherit;">📷 SkyMobile parts price</button>
     </div>
     <div style="padding:12px 16px;display:flex;gap:8px;flex-shrink:0;">
-      <button onclick="saveClaudeInstructions()" style="flex:1;background:#ff3b3b;border:none;color:#fff;border-radius:10px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Save Instructions</button>
+      <button onclick="saveClaudeInstructions()" style="flex:1;background:#8fb0d6;border:none;color:#fff;border-radius:10px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Save Instructions</button>
       <button onclick="toggleClaudeInstructions()" style="background:none;border:1px solid #34424d;color:#71717a;border-radius:10px;padding:12px 16px;font-size:14px;cursor:pointer;font-family:inherit;">Back</button>
     </div>
   </div>
@@ -6469,13 +6543,13 @@ function shareReport() {
   <div id="claudeApiKeyPrompt" style="display:none;padding:16px 20px;background:#1a2227;border-top:1px solid #34424d;">
     <div style="font-size:13px;color:#71717a;margin-bottom:10px;">Enter your Anthropic API key to enable chat:</div>
     <div style="display:flex;gap:8px;">
-      <input type="password" id="claudeApiKeyInput" placeholder="sk-ant-..." style="flex:1;background:#24303a;border:1px solid #34424d;border-radius:8px;padding:10px 14px;color:#fafafa;font-size:14px;font-family:inherit;outline:none;" onfocus="this.style.borderColor='#ff3b3b'" onblur="this.style.borderColor='#34424d'" onkeydown="if(event.key==='Enter')saveClaudeKey()">
-      <button onclick="saveClaudeKey()" style="background:#ff3b3b;border:none;color:#fff;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;">Save</button>
+      <input type="password" id="claudeApiKeyInput" placeholder="sk-ant-..." style="flex:1;background:#24303a;border:1px solid #34424d;border-radius:8px;padding:10px 14px;color:#fafafa;font-size:14px;font-family:inherit;outline:none;" onfocus="this.style.borderColor='#8fb0d6'" onblur="this.style.borderColor='#34424d'" onkeydown="if(event.key==='Enter')saveClaudeKey()">
+      <button onclick="saveClaudeKey()" style="background:#8fb0d6;border:none;color:#fff;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;">Save</button>
     </div>
   </div>
   <div id="claudeChatInput" style="padding:14px 16px;background:#1a2227;border-top:1px solid #34424d;display:flex;gap:8px;flex-shrink:0;">
-    <textarea id="claudeMsgInput" placeholder="Ask anything&#x2026;" rows="1" style="flex:1;background:#24303a;border:1px solid #34424d;border-radius:12px;padding:11px 14px;color:#fafafa;font-size:15px;font-family:inherit;outline:none;resize:none;line-height:1.5;max-height:120px;overflow-y:auto;" onfocus="this.style.borderColor='#ff3b3b'" onblur="this.style.borderColor='#34424d'" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendClaudeMsg();}"></textarea>
-    <button onclick="sendClaudeMsg()" id="claudeSendBtn" style="background:#ff3b3b;border:none;color:#fff;border-radius:12px;width:46px;height:46px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;align-self:flex-end;">
+    <textarea id="claudeMsgInput" placeholder="Ask anything&#x2026;" rows="1" style="flex:1;background:#24303a;border:1px solid #34424d;border-radius:12px;padding:11px 14px;color:#fafafa;font-size:15px;font-family:inherit;outline:none;resize:none;line-height:1.5;max-height:120px;overflow-y:auto;" onfocus="this.style.borderColor='#8fb0d6'" onblur="this.style.borderColor='#34424d'" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendClaudeMsg();}"></textarea>
+    <button onclick="sendClaudeMsg()" id="claudeSendBtn" style="background:#8fb0d6;border:none;color:#fff;border-radius:12px;width:46px;height:46px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;align-self:flex-end;">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
     </button>
   </div>
@@ -6487,7 +6561,7 @@ function toggleClaudeChat(){claudeChatOpen=!claudeChatOpen;var panel=el('claudeC
 function checkClaudeKey(){var key=localStorage.getItem('claudeApiKey')||'';var kp=el('claudeApiKeyPrompt'),ci=el('claudeChatInput');if(kp)kp.style.display=key?'none':'block';if(ci)ci.style.display=key?'flex':'none';}
 function saveClaudeKey(){var inp=el('claudeApiKeyInput');var key=inp?inp.value.trim():'';if(!key)return;localStorage.setItem('claudeApiKey',key);checkClaudeKey();if(inp)inp.value='';appendClaudeMsg('assistant','API key saved. What can I help with?');}
 function clearClaudeChat(){claudeChatHistory=[];localStorage.removeItem('claudeChatHistory');var msgs=el('claudeChatMsgs');if(msgs)msgs.innerHTML='';appendClaudeMsg('assistant','Chat cleared. How can I help?');}
-function appendClaudeMsg(role,text){var msgs=el('claudeChatMsgs');if(!msgs)return;var isUser=role==='user';var div=document.createElement('div');div.style.cssText='display:flex;'+(isUser?'justify-content:flex-end;':'justify-content:flex-start;');var bubble=document.createElement('div');bubble.style.cssText='max-width:82%;padding:11px 14px;border-radius:'+(isUser?'16px 16px 4px 16px':'16px 16px 16px 4px')+';font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;'+(isUser?'background:#b00000;color:#fff;':'background:#1a2227;border:1px solid #34424d;color:#fafafa;');bubble.textContent=text;div.appendChild(bubble);msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;return bubble;}
+function appendClaudeMsg(role,text){var msgs=el('claudeChatMsgs');if(!msgs)return;var isUser=role==='user';var div=document.createElement('div');div.style.cssText='display:flex;'+(isUser?'justify-content:flex-end;':'justify-content:flex-start;');var bubble=document.createElement('div');bubble.style.cssText='max-width:82%;padding:11px 14px;border-radius:'+(isUser?'16px 16px 4px 16px':'16px 16px 16px 4px')+';font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;'+(isUser?'background:#24405f;color:#fff;':'background:#1a2227;border:1px solid #34424d;color:#fafafa;');bubble.textContent=text;div.appendChild(bubble);msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;return bubble;}
 function toggleClaudeInstructions(){
   var chat=el('claudeChatMsgs'),inp=el('claudeChatInput'),panel=el('claudeInstructionsPanel'),apiPrmt=el('claudeApiKeyPrompt');
   var showing=panel&&panel.style.display==='flex';
@@ -6649,6 +6723,83 @@ function buildClaudePricingContext(){
   if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place); else place();
 })();
+// newest SkyMobile price photo from Supabase each time the app opens (signed-in devices)
+window.addEventListener('load', function(){ setTimeout(function(){ if (typeof authd !== 'undefined' && authd && typeof fetchSkyImgFromServer === 'function') fetchSkyImgFromServer(); }, 1500); });
+
+// ── SkyMobile price photo gallery (Settings): preview, select, delete — photos live in Supabase ──
+var _skyGal = { photos: [], selecting: false, sel: {} };
+function skyGalLoad() {
+  var grid = el('skyGalGrid'); if (!grid) return;
+  if (!authd) { grid.innerHTML = '<div class="sky-gal-empty">Sign in to see the team’s saved price lists</div>'; return; }
+  atFetch(AT_BASE + '/skymobile').then(function(r) {
+    _skyGal.photos = (r && r.photos) || []; _skyGal.sel = {}; skyGalRender();
+  }).catch(function(){ grid.innerHTML = '<div class="sky-gal-empty">Couldn’t load saved photos — check the connection</div>'; });
+}
+function _skyFmt(iso) { try { return new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch(e) { return ''; } }
+function skyGalRender() {
+  var grid = el('skyGalGrid'), ph = _skyGal.photos; if (!grid) return;
+  el('skyGalCount').textContent = ph.length ? ph.length + (ph.length === 1 ? ' photo' : ' photos') : '';
+  el('skyGalSelBtn').style.display = ph.length ? '' : 'none';
+  el('skyGalSelBtn').textContent = _skyGal.selecting ? 'Done' : 'Select';
+  el('skyGallery').classList.toggle('selecting', _skyGal.selecting);
+  if (!ph.length) { grid.innerHTML = '<div class="sky-gal-empty">No photos saved yet — add one above</div>'; skyGalBar(); return; }
+  grid.innerHTML = ph.map(function(p, i) {
+    var on = !!_skyGal.sel[p.id];
+    return '<button type="button" class="sky-gal-item' + (on ? ' on' : '') + '" data-i="' + i + '">'
+      + '<img loading="lazy" src="' + String(p.url || '').replace(/"/g, '&quot;') + '" alt="">'
+      + (i === 0 ? '<span class="sky-gal-cur">Current</span>' : '')
+      + '<span class="sky-gal-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>'
+      + '<span class="sky-gal-meta">' + _skyFmt(p.created_at) + (p.uploaded_by ? ' · ' + String(p.uploaded_by).replace(/[<>&]/g, '') : '') + '</span></button>';
+  }).join('');
+  skyGalBar();
+}
+function skyGalBar() {
+  var n = Object.keys(_skyGal.sel).length;
+  el('skyGalSelCount').textContent = n + ' selected';
+  el('skyGalDelBtn').disabled = !n;
+  el('skyGalDelBtn').textContent = n ? 'Delete ' + n : 'Delete';
+}
+function skyGalToggleSelect() { _skyGal.selecting = !_skyGal.selecting; _skyGal.sel = {}; skyGalRender(); }
+function skyGalSelectAll() { var all = _skyGal.photos.every(function(p){ return _skyGal.sel[p.id]; }); _skyGal.sel = {}; if (!all) _skyGal.photos.forEach(function(p){ _skyGal.sel[p.id] = 1; }); skyGalRender(); }
+function skyGalPreview(i) {
+  var p = _skyGal.photos[i]; if (!p) return;
+  var lb = el('skyImgLightbox'), im = el('skyImgLightboxEl'); if (!lb || !im) return;
+  im.src = p.url; lb.classList.remove('hidden');
+}
+function skyGalDelete() {
+  var ids = Object.keys(_skyGal.sel).map(Number); if (!ids.length) return;
+  var curGone = _skyGal.photos[0] && _skyGal.sel[_skyGal.photos[0].id];
+  if (!confirm('Delete ' + ids.length + (ids.length === 1 ? ' photo' : ' photos') + ' from AlmaTek? This removes ' + (ids.length === 1 ? 'it' : 'them') + ' for the whole team.' + (curGone ? '\n\nThis includes the current price list — the next newest becomes current.' : ''))) return;
+  var btn = el('skyGalDelBtn'); btn.disabled = true; btn.textContent = 'Deleting…';
+  var failed = 0;
+  ids.reduce(function(pr, id) {
+    return pr.then(function(){ return atFetch(AT_BASE + '/skymobile/' + id, { method: 'DELETE' }).then(function(r){ if (!r || !r.deleted) failed++; }).catch(function(){ failed++; }); });
+  }, Promise.resolve()).then(function() {
+    showToast(failed ? (ids.length - failed) + ' deleted, ' + failed + ' failed' : (ids.length === 1 ? 'Photo deleted' : ids.length + ' photos deleted'));
+    _skyGal.selecting = false;
+    atFetch(AT_BASE + '/skymobile/latest').then(function(r){ if (r && r.url) { localStorage.setItem(SKY_IMG_KEY, r.url); } else { localStorage.removeItem(SKY_IMG_KEY); } }).catch(function(){});
+    skyGalLoad();
+  });
+}
+document.addEventListener('click', function(e) {
+  var it = e.target.closest && e.target.closest('.sky-gal-item'); if (!it) return;
+  var i = +it.dataset.i, p = _skyGal.photos[i]; if (!p) return;
+  if (_skyGal.selecting) { if (_skyGal.sel[p.id]) delete _skyGal.sel[p.id]; else _skyGal.sel[p.id] = 1; skyGalRender(); }
+  else skyGalPreview(i);
+});
+
+// desktop: the EST/PKT clock and weather sit in the left sidebar under the sections; phones and iPads keep it at the top
+(function(){
+  var mq = window.matchMedia('(min-width: 1024px)'), mark = document.createComment('clock-home');
+  function place(){
+    var c = el('globalClockBar'), nav = document.querySelector('nav.tab-bar'); if (!c || !nav) return;
+    if (!mark.parentNode) c.parentNode.insertBefore(mark, c);
+    if (mq.matches) { if (c.parentNode !== nav) nav.appendChild(c); c.classList.add('in-nav'); }
+    else { if (c.previousSibling !== mark) mark.parentNode.insertBefore(c, mark.nextSibling); c.classList.remove('in-nav'); }
+  }
+  if (mq.addEventListener) mq.addEventListener('change', place); else mq.addListener(place);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place); else place();
+})();
 // ── Profile dropdown ──────────────────────────────────────────
 function dismissAuthOverlay() {
   var ov = el('authOverlay'); if (ov) ov.classList.add('hidden');
@@ -6692,7 +6843,7 @@ function updateProfileBtn() {
 }
 // ── End Profile dropdown ──────────────────────────────────────
 function sendClaudeMsg(){if(claudeTyping)return;var inp=el('claudeMsgInput');var key=localStorage.getItem('claudeApiKey')||'';if(!inp||!key){checkClaudeKey();return;}var text=inp.value.trim();if(!text)return;inp.value='';inp.style.height='auto';appendClaudeMsg('user',text);claudeChatHistory.push({role:'user',content:text});saveClaudeChatHistory();claudeTyping=true;var sendBtn=el('claudeSendBtn');if(sendBtn)sendBtn.style.opacity='0.5';var typingBubble=appendClaudeMsg('assistant','…');var customInstr=localStorage.getItem('claudeCustomInstructions')||'';
-var skyImgData=localStorage.getItem(SKY_IMG_KEY);var skyNote=skyImgData?' The SkyMobile parts pricing photo has been provided in this conversation — reference it for parts cost estimates.':'';var sysPrompt='You are a helpful assistant for Repaired Collective, a mobile phone repair shop in NYC. Help with repair quotes, customer communication, pricing, parts, and business operations. Be concise and practical. When quoting, use the exact customer prices from the pricing data.'+skyNote+(customInstr?'\n\nOWNER INSTRUCTIONS (always follow these):\n'+customInstr:'')+buildClaudePricingContext();var msgsToSend=claudeChatHistory.slice();if(skyImgData){var skyMt=skyImgData.startsWith('data:image/png')?'image/png':'image/jpeg';var skyB64=skyImgData.replace(/^data:[^;]+;base64,/,'');msgsToSend.unshift({role:'user',content:[{type:'image',source:{type:'base64',media_type:skyMt,data:skyB64}},{type:'text',text:'[SkyMobile parts pricing photo — use this to look up parts costs when asked]'}]},{role:'assistant',content:'Got it — I can see the SkyMobile parts pricing photo and will reference it for parts cost questions.'});}fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1024,system:sysPrompt,messages:msgsToSend})}).then(function(r){return r.json();}).then(function(d){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';var reply=(d.content&&d.content[0]&&d.content[0].text)?d.content[0].text:(d.error?('Error: '+d.error.message):'No response.');if(typingBubble)typingBubble.textContent=reply;claudeChatHistory.push({role:'assistant',content:reply});saveClaudeChatHistory();var msgs=el('claudeChatMsgs');if(msgs)msgs.scrollTop=msgs.scrollHeight;}).catch(function(e){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';if(typingBubble)typingBubble.textContent='Network error. Check your API key and connection.';});}
+var sysPrompt='You are a helpful assistant for Repaired Collective, a mobile phone repair shop in NYC. Help with repair quotes, customer communication, pricing, parts, and business operations. Be concise and practical. When quoting, use the exact customer prices from the pricing data.'+(customInstr?'\n\nOWNER INSTRUCTIONS (always follow these):\n'+customInstr:'')+buildClaudePricingContext();fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-allow-browser':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1024,system:sysPrompt,messages:claudeChatHistory})}).then(function(r){return r.json();}).then(function(d){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';var reply=(d.content&&d.content[0]&&d.content[0].text)?d.content[0].text:(d.error?('Error: '+d.error.message):'No response.');if(typingBubble)typingBubble.textContent=reply;claudeChatHistory.push({role:'assistant',content:reply});saveClaudeChatHistory();var msgs=el('claudeChatMsgs');if(msgs)msgs.scrollTop=msgs.scrollHeight;}).catch(function(e){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';if(typingBubble)typingBubble.textContent='Network error. Check your API key and connection.';});}
 </script>
 </div><!-- /appShell -->
 </body>
