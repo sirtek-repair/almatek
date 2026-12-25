@@ -94,8 +94,8 @@ export default {
         return null;
       };
       const lc = v => String(v || '').trim().toLowerCase();
-      const inStock = (keys, test) => inv.data.some(r =>
-        keys.includes(lc(r.model)) && test(lc(r.category), lc(r.name)) && r.stock_status === 'In Stock' && (+r.qty || 0) > 0);
+      const inStock = (keys, test) => inv.data.filter(r =>
+        keys.includes(lc(r.model)) && test(lc(r.category), lc(r.name)) && r.stock_status === 'In Stock' && (+r.qty || 0) > 0).reduce((n, r) => n + (+r.qty || 0), 0);
 
       // iPhone tiers we quote: Standard = Incell, Premium = Soft OLED ("OLED" on the price list).
       // iPhone 8 series: Standard = Copy, Premium = Copy Premium. Never OEM. We quote back to the iPhone 8 only.
@@ -141,11 +141,12 @@ export default {
       const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       // For in-stock parts ORDER_FEE is 0 (part already purchased); for order-and-repair it applies.
       const priceNoFee = (cost, labor, area) => Math.ceil(((cost * (1 + MARKUP / 100) + labor) * (1 + area / 100)) * TAX);
-      const cells = (cost, labor, inStk = false) => cost == null
+      const src = (inStk, cost) => inStk ? `<td class="src in">STOCK (${inStk} on hand)</td>` : cost == null ? `<td class="src na">—</td>` : `<td class="src ord">ORDER</td>`;
+      const cells = (cost, labor, inStk = 0) => src(inStk, cost) + (cost == null
         ? (inStk
             ? `<td colspan="5" class="in">IN STOCK — no catalog cost — quote your standard rate</td>`
             : `<td colspan="5" class="na">not available — take details, a team member will text a quote</td>`)
-        : AREAS.map(a => `<td${inStk ? ' class="in"' : ''}>$${inStk ? priceNoFee(cost, labor, a) : price(cost, labor, a)}</td>`).join('');
+        : AREAS.map(a => `<td${inStk ? ' class="in"' : ''}>$${inStk ? priceNoFee(cost, labor, a) : price(cost, labor, a)}</td>`).join(''));
 
       let screenRows = '', batteryRows = '';
       for (const [name, scr, bat, keys, prem] of M) {
@@ -175,13 +176,14 @@ export default {
       }
 
       const now = new Date().toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' });
-      const head = `<tr><th>Model</th>${'<th></th>'}<th>Area A</th><th>Area B</th><th>Area C</th><th>Area D</th><th>Area E</th></tr>`;
+      const head = `<tr><th>Model</th>${'<th></th>'}<th>Source</th><th>Area A</th><th>Area B</th><th>Area C</th><th>Area D</th><th>Area E</th></tr>`;
       return page(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Repair pricing — receptionist guide</title>
 <style>body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#1a2227}
 h1{font-size:22px}h2{font-size:18px;margin-top:32px}table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:14px}
 th,td{border:1px solid #d5dbe0;padding:5px 8px;text-align:left}thead th{background:#233650;color:#fff}td.in{color:#1d5c2e;font-weight:600}
-td.na{color:#7a858e}td.t{color:#555}.box{background:#f3f5f7;border-left:4px solid #233650;padding:10px 14px;margin:12px 0}</style></head><body>
+td.na{color:#7a858e}td.t{color:#555}.box{background:#f3f5f7;border-left:4px solid #233650;padding:10px 14px;margin:12px 0}
+td.src{white-space:nowrap;font-size:13px}td.ord{color:#8a5a00;font-weight:600}</style></head><body>
 <h1>Repair pricing — instructions for the AI receptionist</h1>
 <p><b>Live page.</b> Stock and prices are read fresh every time this page is opened. Last built: ${esc(now)} (New York time). Always re-open it before quoting.</p>
 
@@ -205,8 +207,8 @@ td.na{color:#7a858e}td.t{color:#555}.box{background:#f3f5f7;border-left:4px soli
 <li>For a screen, ask whether they want <b>Standard</b> (good quality, lower price) or <b>Premium</b> (closest to the original display). If they don't care, quote Standard and mention Premium is available.</li>
 <li>Once you have their specific neighborhood (see the rule above), find its <b>area column</b> in the list below. This is for you only; never mention it.</li>
 <li>Find the model in the table:
-  <ul><li><b>"IN STOCK — quote your regular price"</b> → the part is on hand. Quote our regular price for that repair, the same price you already know.</li>
-  <li><b>A dollar amount</b> → the part is not in stock and has to be ordered. Quote the amount in the customer's area column. Tell them we need to order the part and a team member will confirm when it arrives. Do not say who it comes from.</li>
+  <ul><li>Quote the dollar amount in the customer's area column, whatever the Source column says. If Source says "STOCK", quote that same dollar amount — it is already calculated at our standard rate. If Source shows a cost but no stock note, quote the amount shown.</li>
+  <li>Always finish with: <b>"A team member will confirm the part is available and your final price, and reach out to set up your appointment."</b> Never promise a part is in stock or has to be ordered, and never say where parts come from.</li>
   <li><b>"not available"</b> → don't guess a price. Take their name, number, model and issue and say a team member will text them a quote shortly.</li></ul></li>
 <li>Prices below <b>already include tax</b>. Quote the number as written; don't add tax again.</li>
 <li>Add-ons, added on top of the repair price (tax included):
@@ -216,6 +218,13 @@ td.na{color:#7a858e}td.t{color:#555}.box{background:#f3f5f7;border-left:4px soli
 <li>We repair iPhone 8 and newer. For older iPhones, or any other device or repair (iPad, back glass, charging port, water damage, MacBook, etc.), or anything not on this page, take their details and say a team member will text a quote shortly.</li>
 <li>Prices are quotes, not guarantees. Final price is confirmed by the technician after seeing the phone.</li>
 </ol>
+
+<div class="box"><b>For the owner's Claude chat.</b> When the owner asks for a quote, re-open this page first (it is live), find the model, tier and the neighborhood's area column, and answer with the source:
+<ul>
+<li><b>STOCK</b> → "From stock (N on hand): $price."</li>
+<li><b>ORDER</b> → "Sky order: $price (the part has to be ordered; the $15 pickup is already in that price)."</li>
+</ul>
+If both tiers are asked about, give both. These notes are for the owner only, never for customers.</div>
 
 <h2>Area columns</h2>
 <table><thead><tr><th>Column</th><th>Neighborhoods</th></tr></thead><tbody>
@@ -230,13 +239,13 @@ td.na{color:#7a858e}td.t{color:#555}.box{background:#f3f5f7;border-left:4px soli
 <table><thead>${head}</thead><tbody>${screenRows}</tbody></table>
 
 <h2>iPhone battery replacement</h2>
-<table><thead><tr><th>Model</th><th>Area A</th><th>Area B</th><th>Area C</th><th>Area D</th><th>Area E</th></tr></thead><tbody>${batteryRows}</tbody></table>
+<table><thead><tr><th>Model</th><th>Source</th><th>Area A</th><th>Area B</th><th>Area C</th><th>Area D</th><th>Area E</th></tr></thead><tbody>${batteryRows}</tbody></table>
 
 <h2>Samsung Galaxy screen replacement</h2>
 <table><thead>${head}</thead><tbody>${samRows}</tbody></table>
 
 <h2>Samsung Galaxy battery replacement</h2>
-<table><thead><tr><th>Model</th><th>Area A</th><th>Area B</th><th>Area C</th><th>Area D</th><th>Area E</th></tr></thead><tbody>${samBatRows}</tbody></table>
+<table><thead><tr><th>Model</th><th>Source</th><th>Area A</th><th>Area B</th><th>Area C</th><th>Area D</th><th>Area E</th></tr></thead><tbody>${samBatRows}</tbody></table>
 </body></html>`);
     }
 
