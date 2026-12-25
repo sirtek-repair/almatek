@@ -139,19 +139,22 @@ export default {
       ];
 
       const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      const cells = (cost, labor) => cost == null
-        ? `<td colspan="5" class="na">not available — take details, a team member will text a quote</td>`
-        : AREAS.map(a => `<td>$${price(cost, labor, a)}</td>`).join('');
-      const IN = `<td colspan="5" class="in">IN STOCK — quote your regular price</td>`;
+      // For in-stock parts ORDER_FEE is 0 (part already purchased); for order-and-repair it applies.
+      const priceNoFee = (cost, labor, area) => Math.ceil(((cost * (1 + MARKUP / 100) + labor) * (1 + area / 100)) * TAX);
+      const cells = (cost, labor, inStk = false) => cost == null
+        ? (inStk
+            ? `<td colspan="5" class="in">IN STOCK — no catalog cost — quote your standard rate</td>`
+            : `<td colspan="5" class="na">not available — take details, a team member will text a quote</td>`)
+        : AREAS.map(a => `<td${inStk ? ' class="in"' : ''}>$${inStk ? priceNoFee(cost, labor, a) : price(cost, labor, a)}</td>`).join('');
 
       let screenRows = '', batteryRows = '';
       for (const [name, scr, bat, keys, prem] of M) {
         const stdIn = inStock(keys, (c, n) => c.includes('standard') && c.includes('screen'));
         const preIn = inStock(keys, (c, n) => c.includes('premium') && c.includes('screen'));
-        screenRows += `<tr><th rowspan="2">${esc(name)}</th><td class="t">Standard</td>${stdIn ? IN : cells(skyCost(scr, 'Screen', STD), LABOR.screen)}</tr>`
-                    + `<tr><td class="t">Premium</td>${preIn ? IN : cells(skyCost(scr, 'Screen', prem), LABOR.screen)}</tr>`;
+        screenRows += `<tr><th rowspan="2">${esc(name)}</th><td class="t">Standard</td>${cells(skyCost(scr, 'Screen', STD), LABOR.screen, stdIn)}</tr>`
+                    + `<tr><td class="t">Premium</td>${cells(skyCost(scr, 'Screen', prem), LABOR.screen, preIn)}</tr>`;
         const batIn = inStock(keys, (c, n) => c.includes('battery') || n.includes('battery'));
-        batteryRows += `<tr><th>${esc(name)}</th>${batIn ? IN : cells(skyCost(bat, 'Battery', ['Standard']), LABOR.battery)}</tr>`;
+        batteryRows += `<tr><th>${esc(name)}</th>${cells(skyCost(bat, 'Battery', ['Standard']), LABOR.battery, batIn)}</tr>`;
       }
 
       // Samsung: Standard = AM (A series: "Standard"), Premium = REF (A series: "OLED")
@@ -163,12 +166,12 @@ export default {
         const k = [lc(d)];
         const stdIn = inStock(k, c => c.includes('standard') && c.includes('screen'));
         const preIn = inStock(k, c => c.includes('premium') && c.includes('screen'));
-        samRows += `<tr><th rowspan="2">${esc(d)}</th><td class="t">Standard</td>${stdIn ? IN : cells(sCost(d, 'Screen', ['AM', 'Standard']), LABOR.android)}</tr>`
-                 + `<tr><td class="t">Premium</td>${preIn ? IN : cells(sCost(d, 'Screen', ['REF', 'OLED']), LABOR.android)}</tr>`;
+        samRows += `<tr><th rowspan="2">${esc(d)}</th><td class="t">Standard</td>${cells(sCost(d, 'Screen', ['AM', 'Standard']), LABOR.android, stdIn)}</tr>`
+                 + `<tr><td class="t">Premium</td>${cells(sCost(d, 'Screen', ['REF', 'OLED']), LABOR.android, preIn)}</tr>`;
       }
       for (const d of devs('Battery')) {
         const batIn = inStock([lc(d)], (c, n) => c.includes('battery') || n.includes('battery'));
-        samBatRows += `<tr><th>${esc(d)}</th>${batIn ? IN : cells(sCost(d, 'Battery', ['Standard']), LABOR.battery)}</tr>`;
+        samBatRows += `<tr><th>${esc(d)}</th>${cells(sCost(d, 'Battery', ['Standard']), LABOR.battery, batIn)}</tr>`;
       }
 
       const now = new Date().toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' });
