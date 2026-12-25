@@ -225,6 +225,23 @@ td.na{color:#7a858e}td.t{color:#555}.box{background:#f3f5f7;border-left:4px soli
 </body></html>`);
     }
 
+    // ── Claude AI proxy  POST /v0/{base}/claude ──────────────────────
+    if (url.pathname.match(/^\/v0\/[^/]+\/claude$/) && request.method === 'POST') {
+      if (!env.ANTHROPIC_API_KEY) return json({ error: 'Claude not configured on server' }, 503);
+      const body = await request.json();
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'x-api-key': env.ANTHROPIC_API_KEY,
+          'anthropic-version': '2023-06-01',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+      const data = await resp.json();
+      return json(data, resp.status);
+    }
+
     const pathRest = url.pathname.slice('/v0/'.length); // e.g. "appXXX/tblXXX" or "meta/..."
 
     // ── No-op for Airtable metadata API (ReviewAskr table/field creation) ──
