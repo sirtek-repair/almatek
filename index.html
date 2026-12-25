@@ -206,6 +206,7 @@
     .qb-total small { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
     .qb-total b { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
     .qb-copy { padding: 12px 18px; border-radius: 12px; border: 0; background:var(--brand-red); color: #fff; font-family: inherit; font-size: 14px; font-weight: 600; text-transform: none; cursor: pointer; }
+    .qb-btn { padding: 8px 12px; border-radius: 10px; border: 0; background: rgba(255,255,255,0.12); color: #fff; font-family: inherit; font-size: 13px; font-weight: 600; text-transform: none; cursor: pointer; white-space: nowrap; }
 
     /* settings: grouped, technical keys folded away */
     #profileSubViewSettings .card { margin-top: 0 !important; margin-bottom: 12px; }
@@ -6562,7 +6563,10 @@ function shareReport() {
 <!-- Claude Chat Widget -->
 <div id="quoteBar" class="quote-bar" aria-live="polite">
   <button type="button" class="qb-total" onclick="var c=el('quoteCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})"><small>Quote</small><b id="qbAmt">$—</b></button>
-  <button type="button" class="qb-copy" onclick="copyQuote(this)">Copy quote</button>
+  <button type="button" class="qb-btn" onclick="openCalc(el('qbAmt').textContent)">Calc</button>
+  <button type="button" class="qb-btn" onclick="saveLeadFromQuote()">Lead</button>
+  <button type="button" class="qb-btn" onclick="saveTicketFromQuote()">Ticket</button>
+  <button type="button" class="qb-copy" onclick="copyQuote(this)">Copy</button>
 </div>
 <div id="claudeChatBtn" onclick="toggleClaudeChat()" title="Chat with Claude" style="position:fixed;bottom:24px;right:20px;z-index:500;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#8fb0d6,#24405f);box-shadow:0 4px 20px rgba(110,148,196,0.4),0 2px 8px rgba(0,0,0,0.3);cursor:pointer;display:flex;align-items:center;justify-content:center;border:none;transition:transform 0.2s,box-shadow 0.2s;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'">
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -6932,7 +6936,7 @@ document.addEventListener('click', function(e) {
   function orderOn() { skyOn = true; applyOrderFee(); }
   function orderOff() { if (skyOn) { skyOn = false; applyOrderFee(); } }
   function chip(o, i, on, fn, labor) {
-    return '<button type="button" class="sp-chip' + (on ? ' on' : '') + '" onclick="' + fn + '(' + i + ')"><b>' + o.tier + ' · ' + money(+o.r.cost) + '</b><span>' + qualName(o.r) + ' · cx $' + custPrice(+o.r.cost, labor) + '</span></button>';
+    return '<button type="button" class="sp-chip' + (on ? ' on' : '') + '" onclick="' + fn + '(' + i + ')"><b>$' + custPrice(+o.r.cost, labor) + '</b><span>' + o.tier + ' · ' + qualName(o.r) + ' · cost ' + money(+o.r.cost) + '</span></button>';
   }
   var NOTE = '<div class="sp-note" style="width:100%">Includes the $15 Uber/order fee (no need for the toggle). cx price includes tax.</div>';
 
@@ -6948,10 +6952,10 @@ document.addEventListener('click', function(e) {
     var html;
     if (!sky1 || sky1.m !== model1) {
       html = '<button type="button" class="sp-btn" onclick="skyUse1()">Use <span class="sp-brand">SkyMobile</span> pricing</button>'
-           + '<div class="sp-note">' + opts.map(function(o){ return o.tier + ' ' + money(+o.r.cost); }).join(' · ') + '</div>';
+           + '<div class="sp-note">' + opts.map(function(o){ return o.tier + ' cx $' + custPrice(+o.r.cost, 'iphone_screen'); }).join(' · ') + '</div>';
     } else {
       html = '<div class="sp-head"><span class="sp-brand">SkyMobile</span> pricing on</div><div class="sp-chips">'
-           + opts.map(function(o){ return '<div class="sp-chip on"><b>' + o.tier + ' · ' + money(+o.r.cost) + '</b><span>' + qualName(o.r) + ' · cx $' + custPrice(+o.r.cost, 'iphone_screen') + '</span></div>'; }).join('')
+           + opts.map(function(o){ return '<div class="sp-chip on"><b>$' + custPrice(+o.r.cost, 'iphone_screen') + '</b><span>' + o.tier + ' · ' + qualName(o.r) + ' · cost ' + money(+o.r.cost) + '</span></div>'; }).join('')
            + '</div>' + NOTE + '<button type="button" class="sp-btn ghost" onclick="skyOff1()">Back to regular pricing</button>';
     }
     box.innerHTML = html; box.classList.remove('hidden');
