@@ -3532,11 +3532,19 @@ function loadCachedPricing() {
 }
 function setPricingStatus(msg) { var el2 = el('pricingStatusLine'); if (el2) el2.textContent = msg; }
 function refreshPricingIfStale() {
-  if (!USERS_SCRIPT_URL || !authd) { setPricingStatus('Not logged in or no script URL'); return; }
+  if (!authd) { setPricingStatus('Not logged in'); return; }
   setPricingStatus('Fetching…');
-  sheetsCall({ action: 'getPricing' }).then(function(data) {
-    if (data && data.ok && data.prices && Object.keys(data.prices).length > 0) {
-      var norm = normalizePricingTiers(data.prices);
+  atFetch(AT_BASE + '/skymobile/prices').then(function(data) {
+    if (data && data.prices && data.prices.length > 0) {
+      var norm = {};
+      data.prices.forEach(function(r) {
+        if (r.brand !== 'Apple' || r.part !== 'Screen' || r.cost == null) return;
+        var key = r.device.trim().toLowerCase();
+        norm[key] = norm[key] || {};
+        var q = (r.quality || '').toLowerCase();
+        if (q === 'incell' || q === 'copy') norm[key].standard = +r.cost;
+        else if (q === 'soft oled' || q === 'oled') norm[key].premium = +r.cost;
+      });
       SCREEN_PRICES = norm;
       localStorage.setItem('almatek_pricing', JSON.stringify({ prices: norm, ts: Date.now() }));
       initGlassPriceTags();
@@ -3546,9 +3554,8 @@ function refreshPricingIfStale() {
       if (model1 && type1 === 'iphone_screen') selectTier1(tier1 || 'standard');
       if (model2 && type2 === 'iphone_screen') selectTier2(tier2 || 'standard');
     } else {
-      var msg = data && data.error ? data.error : (data && !data.ok ? 'Sheet returned no prices' : 'Pricing fetch failed');
-      setPricingStatus('Error: ' + msg);
-      showToast('⚠️ Pricing error — see Settings', 5000);
+      setPricingStatus('No pricing data from server');
+      showToast('⚠️ Pricing unavailable', 5000);
     }
   }).catch(function(err) {
     setPricingStatus('Network error: ' + err);
