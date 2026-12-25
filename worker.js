@@ -269,10 +269,88 @@ td.na{color:#7a858e}td.t{color:#555}.box{background:#f3f5f7;border-left:4px soli
       return json({ tables: [] });
     }
 
-    // Path format: {base}/{tableId}[/{recordId}]
+    // Path format: {base}/{tableId}[/{recordId}[/{subId}]]
     const parts = pathRest.split('/');
     const tableId = parts[1];
     const recordId = parts[2];
+    const subId   = parts[3];
+
+    // ════════════════════════════════════════════════════════════════
+    // AUTH endpoints  — no X-Auth validation needed (used before login)
+    //   POST {base}/auth/login          { pass }  → { ok, name, structure }
+    //   GET  {base}/auth/users          → list staff
+    //   POST {base}/auth/users          { name, pass, structure }  → add
+    //   DELETE {base}/auth/users/{name} → remove
+    //   PATCH  {base}/auth/users/{name} { pass }  → reset password
+    // ════════════════════════════════════════════════════════════════
+    if (tableId === 'auth') {
+      if (recordId === 'login' && request.method === 'POST') {
+        const { pass } = await request.json().catch(() => ({}));
+        if (!pass) return json({ ok: false, error: 'pass required' }, 400);
+        const { ok, data } = await sb(`staff_users?pass=eq.${encodeURIComponent(pass)}&select=name,structure&limit=1`);
+        if (!ok || !data || !data[0]) return json({ ok: false, error: 'Invalid password' }, 401);
+        return json({ ok: true, name: data[0].name, structure: data[0].structure, apiPass: 'connected' });
+      }
+      if (recordId === 'users') {
+        if (request.method === 'GET') {
+          const { ok, data } = await sb('staff_users?select=name,structure,created_at&order=name.asc');
+          if (!ok) return json({ error: data }, 500);
+          return json({ ok: true, users: (data || []).map(u => ({ name: u.name, structure: u.structure })) });
+        }
+        if (request.method === 'POST') {
+          const body = await request.json().catch(() => ({}));
+          if (!body.name || !body.pass) return json({ ok: false, error: 'name and pass required' }, 400);
+          const { ok, data } = await sb('staff_users', { method: 'POST', headers: { 'Prefer': 'return=representation' },
+            body: JSON.stringify({ name: body.name, pass: body.pass, structure: body.structure || 'standard' }) });
+          if (!ok) return json({ ok: false, error: data }, 500);
+          return json({ ok: true });
+        }
+        if (request.method === 'DELETE' && subId) {
+          const { ok, data } = await sb(`staff_users?name=eq.${encodeURIComponent(subId)}`, { method: 'DELETE' });
+          if (!ok) return json({ ok: false, error: data }, 500);
+          return json({ ok: true });
+        }
+        if (request.method === 'PATCH' && subId) {
+          const body = await request.json().catch(() => ({}));
+          if (!body.pass) return json({ ok: false, error: 'pass required' }, 400);
+          const { ok, data } = await sb(`staff_users?name=eq.${encodeURIComponent(subId)}`,
+            { method: 'PATCH', body: JSON.stringify({ pass: body.pass }) });
+          if (!ok) return json({ ok: false, error: data }, 500);
+          return json({ ok: true });
+        }
+      }
+      return json({ error: 'Not found' }, 404);
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // SCHEDULE endpoints
+    //   GET  {base}/schedule          → upcoming events as { events: [...] }
+    //   POST {base}/schedule          { name, start_at, end_at, notes?, created_by? }
+    //   DELETE {base}/schedule/{id}   → remove one shift
+    // ════════════════════════════════════════════════════════════════
+    if (tableId === 'schedule') {
+      if (request.method === 'GET') {
+        const now = new Date().toISOString();
+        const future = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
+        const { ok, data } = await sb(`schedule?start_at=lte.${future}&end_at=gte.${now}&order=start_at.asc&limit=200`);
+        if (!ok) return json({ error: data }, 500);
+        return json({ events: (data || []).map(r => ({ id: r.id, name: r.name, start: r.start_at, end: r.end_at, allDay: false })) });
+      }
+      if (request.method === 'POST') {
+        const body = await request.json().catch(() => ({}));
+        if (!body.name || !body.start_at || !body.end_at) return json({ ok: false, error: 'name, start_at, end_at required' }, 400);
+        const { ok, data } = await sb('schedule', { method: 'POST', headers: { 'Prefer': 'return=representation' },
+          body: JSON.stringify({ name: body.name, start_at: body.start_at, end_at: body.end_at, notes: body.notes || null, created_by: body.created_by || null }) });
+        if (!ok) return json({ ok: false, error: data }, 500);
+        return json({ ok: true, id: data && data[0] && data[0].id });
+      }
+      if (request.method === 'DELETE' && recordId) {
+        const { ok, data } = await sb(`schedule?id=eq.${encodeURIComponent(recordId)}`, { method: 'DELETE' });
+        if (!ok) return json({ ok: false, error: data }, 500);
+        return json({ ok: true });
+      }
+      return json({ error: 'Method not allowed' }, 405);
+    }
 
     // Map Airtable table IDs → Supabase table names
     const TABLE_MAP = {
@@ -327,8 +405,14 @@ td.na{color:#7a858e}td.t{color:#555}.box{background:#f3f5f7;border-left:4px soli
         return json({ ok: true, path, url: s.url || null, created_at: data && data[0] && data[0].created_at });
       }
       if (method === 'GET' && recordId === 'prices') {
-        // GET {base}/skymobile/prices → current SkyMobile part costs (for the quote screen)
+        // GET {base}/skymobile/prices → SkyMobile vendor costs (source='skymobile')
         const { ok, data } = await sb('skymobile_current_prices?select=brand,device,part,quality,cost,notes&limit=2000');
+        if (!ok) return json({ error: data }, 500);
+        return json({ prices: data || [] });
+      }
+      if (method === 'GET' && recordId === 'p4c-prices') {
+        // GET {base}/skymobile/p4c-prices → P4C vendor costs (source='p4c') — used for SCREEN_PRICES
+        const { ok, data } = await sb('p4c_current_prices?select=brand,device,part,quality,cost&limit=2000');
         if (!ok) return json({ error: data }, 500);
         return json({ prices: data || [] });
       }

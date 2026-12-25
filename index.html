@@ -2770,10 +2770,10 @@ function renderScheduleStrip(events) {
   content.innerHTML=html; strip.style.display='';
 }
 function loadSchedule(force) {
-  if(!authd||!USERS_SCRIPT_URL) return;
+  if(!authd) return;
   var now=Date.now();
   if(!force && _schedCache && now-_schedCacheAt < 15*60*1000){renderScheduleStrip(_schedCache);return;}
-  sheetsCall({action:'getSchedule',calendarId:SCHEDULE_CAL_ID}).then(function(data){
+  atFetch(AT_BASE + '/schedule').then(function(data){
     var evts=(data && Array.isArray(data.events))?data.events:[];
     _schedCache=evts; _schedCacheAt=Date.now();
     renderScheduleStrip(evts);
@@ -3446,33 +3446,37 @@ function tryAuth() {
   var lockMsg = _checkAuthLock();
   if (lockMsg) { el('authError').textContent = lockMsg; el('authError').style.color = '#ef4444'; el('authInput').disabled = true; setTimeout(function(){ el('authInput').disabled = false; el('authError').textContent = ''; el('authError').style.color = ''; }, Math.min(AUTH_LOCKOUT_MS, 5000)); return; }
   el('authError').textContent = 'Checking…'; el('authError').style.color = '';
-  function doStaffCheck() {
-    if (!USERS_SCRIPT_URL) {
-      el('authError').textContent = 'Connection not set up — tap ⚙ below to configure';
-      el('authSetupBox').classList.remove('hidden');
-      el('authSetupUrl').focus();
-      return;
+  function handleWrongPass() {
+    var lock = _recordAuthFailure();
+    var remaining = AUTH_MAX_ATTEMPTS - lock.attempts;
+    if (lock.lockedUntil) {
+      el('authError').textContent = 'Too many failed attempts. Locked for 5 minutes.';
+      el('authError').style.color = '#ef4444';
+      el('authInput').disabled = true;
+      setTimeout(function(){ el('authInput').disabled = false; el('authInput').value = ''; el('authError').textContent = ''; el('authError').style.color = ''; }, AUTH_LOCKOUT_MS);
+    } else {
+      el('authError').textContent = 'Wrong code — ' + remaining + ' attempt' + (remaining !== 1 ? 's' : '') + ' left';
+      el('authError').style.color = remaining <= 2 ? '#ef4444' : '';
     }
+  }
+  function trySheetsFallback() {
+    if (!USERS_SCRIPT_URL) { handleWrongPass(); return; }
     sheetsCall({ action: 'login', pass: input }).then(function(data) {
+      if (data && data.ok) { _clearAuthLock(); onStaffLoginSuccess(input, data.name, data.structure, data); }
+      else if (data && data._httpError) { el('authError').textContent = 'Server error (' + data._httpError + ') — check with owner'; }
+      else { handleWrongPass(); }
+    }).catch(function() { el('authError').textContent = 'Connection error — check network'; });
+  }
+  function doStaffCheck() {
+    el('authError').textContent = 'Checking…'; el('authError').style.color = '';
+    atFetch(AT_BASE + '/auth/login', { method: 'POST', body: JSON.stringify({ pass: input }) }).then(function(data) {
       if (data && data.ok) {
         _clearAuthLock();
         onStaffLoginSuccess(input, data.name, data.structure, data);
-      } else if (data && data._httpError) {
-        el('authError').textContent = 'Server error (' + data._httpError + ') — check with owner';
       } else {
-        var lock = _recordAuthFailure();
-        var remaining = AUTH_MAX_ATTEMPTS - lock.attempts;
-        if (lock.lockedUntil) {
-          el('authError').textContent = 'Too many failed attempts. Locked for 5 minutes.';
-          el('authError').style.color = '#ef4444';
-          el('authInput').disabled = true;
-          setTimeout(function(){ el('authInput').disabled = false; el('authInput').value = ''; el('authError').textContent = ''; el('authError').style.color = ''; }, AUTH_LOCKOUT_MS);
-        } else {
-          el('authError').textContent = 'Wrong code — ' + remaining + ' attempt' + (remaining !== 1 ? 's' : '') + ' left';
-          el('authError').style.color = remaining <= 2 ? '#ef4444' : '';
-        }
+        trySheetsFallback();
       }
-    }).catch(function() { el('authError').textContent = 'Connection error — check network'; });
+    }).catch(function() { trySheetsFallback(); });
   }
   try {
     crypto.subtle.digest('SHA-256', new TextEncoder().encode(input)).then(function(buf) {
@@ -3487,16 +3491,7 @@ function tryAuth() {
         updateAuthBtn(); updateProfileBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
         if (AT_REVIEW_TBL && apiPass) fetchReviewAskrFromAT();
         setTimeout(fetchSkyImgFromServer, 800);
-        if (USERS_SCRIPT_URL) {
-          sheetsCall({ action: 'getConfig' }).then(function(cfg) {
-            if (cfg && cfg.ok) applyLoginConfig(cfg);
-            if (!apiPass) showApiPassModal();
-            syncFromSheets(); refreshPricingIfStale(); loadSchedule(); startScheduleRefresh(); setTimeout(loadPricingFromServer, 500);
-          }).catch(function() { if (!apiPass) showApiPassModal(); syncFromSheets(); refreshPricingIfStale(); loadSchedule(); startScheduleRefresh(); setTimeout(loadPricingFromServer, 500); });
-        } else {
-          syncFromSheets(); refreshPricingIfStale(); loadSchedule(); startScheduleRefresh(); setTimeout(loadPricingFromServer, 500);
-          if (!apiPass) setTimeout(showApiPassModal, 400);
-        }
+        syncFromSheets(); refreshPricingIfStale(); loadSchedule(); startScheduleRefresh(); setTimeout(loadPricingFromServer, 500);
         return;
       }
       doStaffCheck();
@@ -3534,7 +3529,7 @@ function setPricingStatus(msg) { var el2 = el('pricingStatusLine'); if (el2) el2
 function refreshPricingIfStale() {
   if (!authd) { setPricingStatus('Not logged in'); return; }
   setPricingStatus('Fetching…');
-  atFetch(AT_BASE + '/skymobile/prices').then(function(data) {
+  atFetch(AT_BASE + '/skymobile/p4c-prices').then(function(data) {
     if (data && data.prices && data.prices.length > 0) {
       var norm = {};
       data.prices.forEach(function(r) {
@@ -3580,15 +3575,7 @@ function onStaffLoginSuccess(pass, name, structure, data) {
   updateAuthBtn(); updateProfileBtn(); if (!invLoaded) { allInvRecords = []; loadInventoryPage(null, true); }
   if (AT_REVIEW_TBL && apiPass) fetchReviewAskrFromAT();
   setTimeout(fetchSkyImgFromServer, 800);
-  if (!apiPass && USERS_SCRIPT_URL) {
-    sheetsCall({ action: 'getConfig' }).then(function(cfg) {
-      if (cfg && cfg.ok) applyLoginConfig(cfg);
-      fetchSkyImgFromServer();
-      syncFromSheets(); refreshPricingIfStale(); setTimeout(loadPricingFromServer, 500);
-    }).catch(function() { syncFromSheets(); refreshPricingIfStale(); setTimeout(loadPricingFromServer, 500); });
-  } else {
-    syncFromSheets(); refreshPricingIfStale(); setTimeout(loadPricingFromServer, 500);
-  }
+  syncFromSheets(); refreshPricingIfStale(); loadSchedule(); startScheduleRefresh(); setTimeout(loadPricingFromServer, 500);
 }
 function onReviewClick(btn, loc) {
   if (!authd) { showToast('Log in to use'); return; }
@@ -3821,19 +3808,11 @@ function atSaveTicket(ticket) {
 }
 function atDeleteLead(lead) {
   if (!lead) return;
-  if (USERS_SCRIPT_URL) {
-    sheetsCall({ action: 'createLead', lead: lead });
-    sheetsCall({ action: 'updateLead', leadId: lead.id, updates: { status: 'archived', updatedAt: new Date().toISOString() } });
-  }
-  if (apiPass && lead._atId) atFetch(AT_BASE + '/' + AT_LEADS_TBL + '/' + lead._atId, { method: 'DELETE' });
+  if (lead._atId) atFetch(AT_BASE + '/' + AT_LEADS_TBL + '/' + lead._atId, { method: 'DELETE' });
 }
 function atDeleteTicket(ticket) {
   if (!ticket) return;
-  if (USERS_SCRIPT_URL) {
-    sheetsCall({ action: 'createTicket', ticket: ticket });
-    sheetsCall({ action: 'updateTicket', ticketId: ticket.id, updates: { status: 'archived', updatedAt: new Date().toISOString() } });
-  }
-  if (apiPass && ticket._atId) atFetch(AT_BASE + '/' + AT_TICKETS_TBL + '/' + ticket._atId, { method: 'DELETE' });
+  if (ticket._atId) atFetch(AT_BASE + '/' + AT_TICKETS_TBL + '/' + ticket._atId, { method: 'DELETE' });
 }
 // Thin wrappers — all lead/ticket writes now go to Airtable
 function syncLeadToSheet(lead) { atSaveLead(lead); }
@@ -5793,21 +5772,12 @@ function shareBookerResults() {
 
 // Staff Management
 function renderStaffTab() {
-  if (!USERS_SCRIPT_URL) {
-    if (el('adminNoScriptMsg')) el('adminNoScriptMsg').classList.remove('hidden');
-    el('staffMainSection').classList.add('hidden');
-    return;
-  }
   if (el('adminNoScriptMsg')) el('adminNoScriptMsg').classList.add('hidden');
   el('staffMainSection').classList.remove('hidden');
   el('staffUserList').innerHTML = '<p style="color:var(--muted);font-size:13px;">Loading…</p>';
-  sheetsCall({ action: 'list' }).then(function(data) {
-    if (!data.ok && !data.users) {
-      var isParseErr = !!data._parseError;
-      var detail = data._httpError ? 'HTTP ' + data._httpError : isParseErr ? 'Script URL returned non-JSON — make sure the URL in Settings points to your Apps Script, not a calendar link' : data.error ? data.error : 'No response from script';
-      var rawPreview = data._body ? data._body.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') : '';
-      var preview = rawPreview ? '<br><span style="font-size:10px;opacity:.7;word-break:break-all;">' + rawPreview.slice(0,120) + '</span>' : '';
-      el('staffUserList').innerHTML = '<p style="color:#ef4444;font-size:13px;">Error: ' + detail + preview + '</p>';
+  atFetch(AT_BASE + '/auth/users').then(function(data) {
+    if (!data || !data.ok) {
+      el('staffUserList').innerHTML = '<p style="color:#ef4444;font-size:13px;">Error loading staff: ' + (data && data.error ? data.error : 'Network error') + '</p>';
       return;
     }
     var users = data.users || [];
@@ -5833,13 +5803,7 @@ function saveApiPassModal() {
   syncFromSheets();
 }
 
-function pushTokenToScript() {
-  if (!apiPass) { showToast('Set the Airtable Token first (🔑 button)'); return; }
-  if (!USERS_SCRIPT_URL) { showToast('Connect the Google Script first'); return; }
-  sheetsCall({ action: 'saveConfig', apiPass: apiPass }).then(function(r) {
-    showToast(r && r.ok ? 'Inventory token saved ✓ — staff can now auto-configure on login' : 'Save failed');
-  }).catch(function() { showToast('Network error'); });
-}
+function pushTokenToScript() { showToast('Staff auth now uses Supabase — no token push needed'); }
 
 function saveScriptSetup() {
   var urlEl = el('scriptUrlInput'), errEl = el('setupErr');
@@ -5864,17 +5828,18 @@ function addStaffUser() {
   var structure = el('newStructFlat').classList.contains('active') ? 'flat' : 'standard';
   if (!name || !pass) { el('addUserErr').textContent = 'Name and password required.'; return; }
   el('addUserErr').textContent = '';
-  sheetsCall({ action: 'add', name: name, pass: pass, structure: structure }).then(function(data) {
-    if (data.ok) { el('newUserName').value = ''; el('newUserPass').value = ''; renderStaffTab(); showToast(name + ' added ✓'); }
-    else { el('addUserErr').textContent = 'Error adding user.'; }
+  atFetch(AT_BASE + '/auth/users', { method: 'POST', body: JSON.stringify({ name: name, pass: pass, structure: structure }) }).then(function(data) {
+    if (data && data.ok) { el('newUserName').value = ''; el('newUserPass').value = ''; renderStaffTab(); showToast(name + ' added ✓'); }
+    else { el('addUserErr').textContent = (data && data.error) || 'Error adding user.'; }
   }).catch(function() { el('addUserErr').textContent = 'Network error.'; });
 }
 
 function deleteStaffUser(name) {
   if (!confirm('Remove ' + name + '?')) return;
-  sheetsCall({ action: 'delete', name: name }).then(function(data) {
-    if (data.ok) { renderStaffTab(); showToast(name + ' removed'); }
-  });
+  atFetch(AT_BASE + '/auth/users/' + encodeURIComponent(name), { method: 'DELETE' }).then(function(data) {
+    if (data && data.ok) { renderStaffTab(); showToast(name + ' removed'); }
+    else { showToast('Error removing user'); }
+  }).catch(function() { showToast('Network error'); });
 }
 
 function resetUserPassword() {
@@ -5882,9 +5847,9 @@ function resetUserPassword() {
   var pass = (el('resetUserPass').value || '').trim();
   if (!name || !pass) { el('resetPassErr').textContent = 'Name and new password required.'; return; }
   el('resetPassErr').textContent = '';
-  sheetsCall({ action: 'resetPass', name: name, newPass: pass }).then(function(data) {
-    if (data.ok) { el('resetUserName').value = ''; el('resetUserPass').value = ''; showToast('Password reset ✓'); }
-    else { el('resetPassErr').textContent = 'User not found.'; }
+  atFetch(AT_BASE + '/auth/users/' + encodeURIComponent(name), { method: 'PATCH', body: JSON.stringify({ pass: pass }) }).then(function(data) {
+    if (data && data.ok) { el('resetUserName').value = ''; el('resetUserPass').value = ''; showToast('Password reset ✓'); }
+    else { el('resetPassErr').textContent = (data && data.error) || 'User not found.'; }
   }).catch(function() { el('resetPassErr').textContent = 'Network error.'; });
 }
 function showChangePass() { switchTab('profile'); }
@@ -6015,14 +5980,14 @@ function saveSettingsPassword() {
   if (!current || !newPass || !confirm) { err.textContent = 'All fields required.'; return; }
   if (newPass !== confirm) { err.textContent = 'Passwords do not match.'; return; }
   if (current !== authPass) { err.textContent = 'Current password is incorrect.'; return; }
-  if (!USERS_SCRIPT_URL) { err.textContent = 'Script URL not configured.'; return; }
-  sheetsCall({ action: 'resetPass', name: currentUser, newPass: newPass }).then(function(data) {
+  if (!currentUser) { err.textContent = 'Not logged in as a named user.'; return; }
+  atFetch(AT_BASE + '/auth/users/' + encodeURIComponent(currentUser), { method: 'PATCH', body: JSON.stringify({ pass: newPass }) }).then(function(data) {
     if (data && data.ok) {
       authPass = newPass; localStorage.setItem('almatek_pass', newPass);
       el('settingsPassCurrent').value = ''; el('settingsPassNew').value = ''; el('settingsPassConfirm').value = '';
       err.textContent = 'Password updated ✓'; err.style.color = 'var(--green)';
       setTimeout(function() { err.textContent = ''; }, 3000);
-    } else { err.textContent = 'Failed to update — check name matches your account.'; }
+    } else { err.textContent = (data && data.error) || 'Failed to update — check name matches your account.'; }
   }).catch(function() { err.textContent = 'Network error.'; });
 }
 
@@ -6030,7 +5995,7 @@ el('tabLeadsBtn').classList.remove('hidden');
 el('tabReviewBtn').classList.remove('hidden');
 
 window.addEventListener('beforeinstallprompt', function(e) { e.preventDefault(); });
-var APP_VERSION = '20260606-77';
+var APP_VERSION = '20261225-78';
 (function() {
   var stored = localStorage.getItem('almatek_version');
   if (stored && stored !== APP_VERSION) { localStorage.setItem('almatek_version', APP_VERSION); localStorage.removeItem('almatek_pricing'); location.reload(true); return; }
