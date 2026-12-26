@@ -98,8 +98,8 @@ export default {
         keys.includes(lc(r.model)) && test(lc(r.category), lc(r.name)) && r.stock_status === 'In Stock' && (+r.qty || 0) > 0).reduce((n, r) => n + (+r.qty || 0), 0);
 
       // iPhone tiers we quote: Standard = Incell, Premium = Soft OLED ("OLED" on the price list).
-      // iPhone 8 series: Standard = Copy, Premium = Copy Premium. Never OEM. We quote back to the iPhone 8 only.
-      const OLED = ['Soft OLED', 'OLED'], LCD_PREM = OLED, OLD_PREM = ['Copy Premium'], STD = ['Incell', 'Copy'];
+      // iPhone 8 series: Standard = Copy, Premium = Copy Premium. iPhone 11/XR: Premium = RJ (LCD, no OLED). Never OEM.
+      const OLED = ['Soft OLED', 'OLED'], LCD_PREM = ['RJ'], OLD_PREM = ['Copy Premium'], STD = ['Incell', 'Copy'];
       // name the customer uses | SkyMobile screen names | SkyMobile battery names | inventory model keys | premium qualities
       const M = [
         ['iPhone 17 Pro Max', ['iPhone 17 Pro Max'], [], ['iphone 17 pro max'], OLED],
