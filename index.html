@@ -314,6 +314,12 @@
     .sp-chip.on { border-color: #a2474a; background: rgba(120,36,38,.28); }
     .sp-note { margin-top: 7px; font-size: 11px; color: var(--muted); }
     .sp-empty { font-size: 12px; color: var(--muted); }
+    /* Supplier sheet */
+    .supplier-link { display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);text-decoration:none;font-size:14px; }
+    .supplier-link:active { opacity:.7; }
+    .supplier-name { flex:1;font-weight:600; }
+    .supplier-loc { font-size:12px;color:var(--muted); }
+    .supplier-arr { color:var(--muted);flex-shrink:0; }
     /* SkyMobile price photo drop zone */
     .sky-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 14px; border: 1.5px dashed #34424d; border-radius: 14px; background: rgba(255,255,255,.02); color: var(--muted); text-align: center; cursor: pointer; outline: none; transition: border-color .15s, background .15s; }
     .sky-drop:hover, .sky-drop:focus-visible { border-color: #4a5a66; }
@@ -908,6 +914,9 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
         </div>
         <button id="tierBtn1Man" class="qc-tint" onclick="selectTier1('manual')" style="margin-top:10px;background:rgba(110,148,196,0.08);border:1px solid rgba(110,148,196,0.25);color:var(--accent);font-size:12px;font-weight:500;cursor:pointer;padding:7px 14px;font-family:inherit;border-radius:8px;letter-spacing:0.02em;display:inline-flex;align-items:center;gap:6px;">✏️ Enter cost manually</button>
         <div id="skyPick1" class="sky-pick hidden"></div>
+        <div id="supplierLookupBtn" class="hidden" style="margin-top:10px;">
+          <button class="sp-btn ghost" onclick="openSupplierSheet()">Check Suppliers Pricing ↗</button>
+        </div>
         <div id="manualCostRow1" class="hidden" style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">STD COST</div><input type="number" id="partCostIphoneStd" placeholder="$0" min="0" step="1" oninput="onManualCost1Change()" style="width:100%;box-sizing:border-box;" /></div>
           <div><div style="font-size:10px;color:var(--muted);letter-spacing:0.05em;margin-bottom:4px;">PREM COST</div><input type="number" id="partCostIphonePre" placeholder="$0" min="0" step="1" oninput="onManualCost1Change()" style="width:100%;box-sizing:border-box;" /></div>
@@ -2346,14 +2355,6 @@ function onManualCost2Change() {
   cost2 = tier2 === 'premium' ? mp2 : ms2;
   updateTierPrices2();
   renderDeal();
-}
-function onToggleSkyMobileOrder() {
-  skyMobileOrderFee = skyMobileOrderFee > 0 ? 0 : 15;
-  var sw = el('skyMobileOrderSw');
-  if (sw) sw.classList.toggle('on', skyMobileOrderFee > 0);
-  updateTierPrices1(); if (typeof updateTierPrices2 === 'function') updateTierPrices2();
-  tryRenderQuote();
-  if (secondOpen) renderDeal();
 }
 function copyDiagMsg(btn) {
   var text = "Hi, this is Repaired Collective! Thanks for the details. Since the issue could be a few different things, we start with a $100 diagnostic to find out exactly what's wrong. Then we text you a repair quote. Your $100 is already credited in that quote, so the price we send is your final total, with nothing extra on top. You can approve or decline. If you decline, you only pay the $100 diagnostic. Want to set up a drop-off or pickup?";
@@ -6855,7 +6856,7 @@ document.addEventListener('click', function(e) {
   var skyOn = false, manualOrder = false;
   function applyOrderFee() {
     skyMobileOrderFee = (skyOn || manualOrder) ? 15 : 0;
-    var sw = el('skyMobileOrderSw'); if (sw) sw.classList.toggle('on', manualOrder);
+    var sw = el('skyMobileOrderSw'); if (sw) sw.classList.toggle('on', skyOn || manualOrder);
     updateTierPrices1(); if (typeof updateTierPrices2 === 'function') updateTierPrices2();
     tryRenderQuote(); if (typeof secondOpen !== 'undefined' && secondOpen && typeof renderDeal === 'function') renderDeal();
   }
@@ -6869,13 +6870,45 @@ document.addEventListener('click', function(e) {
 
   // iPhone screen: regular pricing first; "Use SkyMobile pricing" fills both tiers on request
   var sky1 = null;   // { m: model } while SkyMobile pricing is on
+  function showSupplierBtn(show) {
+    var btn = el('supplierLookupBtn'); if (btn) btn.classList.toggle('hidden', !show);
+  }
+  window.openSupplierSheet = function() {
+    var model = (typeof model1 !== 'undefined' && model1) || '';
+    if (!model) { showToast('Select a model first'); return; }
+    var part = (typeof tier1 !== 'undefined' && tier1 === 'premium') ? 'Premium Screen' : 'Standard Screen';
+    var q = model + ' screen';
+    var SUPPLIERS = [
+      { name: 'Bros Phone Parts', loc: 'Brooklyn, NY', url: 'https://brosphoneparts.com/search?q=' + encodeURIComponent(q) },
+      { name: 'Parts4Cells', loc: 'Houston, TX', url: 'https://parts4cells.com/search?q=' + encodeURIComponent(q) },
+      { name: 'Mobile Sentrix', loc: 'Virginia', url: 'https://www.mobilesentrix.com/index.php?route=product/search&search=' + encodeURIComponent(q) },
+      { name: 'eBay', loc: '', url: 'https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(q + ' replacement') }
+    ];
+    el('supplierSheetModel').textContent = model + ' — ' + part;
+    el('supplierSheetLinks').innerHTML = SUPPLIERS.map(function(s) {
+      return '<a href="' + s.url + '" target="_blank" rel="noopener" class="supplier-link">' +
+        '<span class="supplier-name">' + s.name + '</span>' +
+        (s.loc ? '<span class="supplier-loc">' + s.loc + '</span>' : '') +
+        '<span class="supplier-arr">↗</span>' +
+      '</a>';
+    }).join('');
+    el('supplierSheet').classList.remove('hidden');
+    el('supplierBackdrop').classList.remove('hidden');
+  };
+  window.closeSupplierSheet = function() {
+    el('supplierSheet').classList.add('hidden');
+    el('supplierBackdrop').classList.add('hidden');
+  };
   window.skyRender1 = function() {
     var box = el('skyPick1'); if (!box) return;
-    if (typeof type1 === 'undefined' || type1 !== 'iphone_screen' || !model1 || !isAuth()) { box.classList.add('hidden'); return; }
+    if (typeof type1 === 'undefined' || type1 !== 'iphone_screen' || !model1 || !isAuth()) {
+      box.classList.add('hidden'); showSupplierBtn(false); return;
+    }
     var devs = MAP[model1] || [model1], opts = [];
     devs.forEach(function(d){ if (!opts.length) opts = options(d, 'Screen'); });
     box._opts = opts;
-    if (!opts.length) { box.classList.add('hidden'); return; }
+    if (!opts.length) { box.classList.add('hidden'); showSupplierBtn(true); return; }
+    showSupplierBtn(false);
     var html;
     if (!sky1 || sky1.m !== model1) {
       html = '<button type="button" class="sp-btn" onclick="skyUse1()">Use <span class="sp-brand">SkyMobile</span> pricing</button>'
@@ -7077,6 +7110,15 @@ function updateProfileBtn() {
 function sendClaudeMsg(){if(claudeTyping)return;var inp=el('claudeMsgInput');if(!inp)return;var text=inp.value.trim();if(!text)return;inp.value='';inp.style.height='auto';appendClaudeMsg('user',text);claudeChatHistory.push({role:'user',content:text});saveClaudeChatHistory();claudeTyping=true;var sendBtn=el('claudeSendBtn');if(sendBtn)sendBtn.style.opacity='0.5';var typingBubble=appendClaudeMsg('assistant','…');var customInstr=localStorage.getItem('claudeCustomInstructions')||'';
 var skyImgData=localStorage.getItem(SKY_IMG_KEY)||'';var skyNote=skyImgData?' The SkyMobile parts pricing photo has been provided in this conversation — reference it for parts cost estimates.':'';var sysPrompt='You are a helpful assistant for Repaired Collective, a mobile phone repair shop in NYC. Help with repair quotes, customer communication, pricing, parts, and business operations. Be concise and practical. When quoting, use the exact customer prices from the pricing data.'+skyNote+(customInstr?'\n\nOWNER INSTRUCTIONS (always follow these):\n'+customInstr:'')+buildClaudePricingContext();var msgsToSend=claudeChatHistory.slice();var skySrc=null;if(/^https?:\/\//.test(skyImgData)){skySrc={type:'url',url:skyImgData};}else if(/^data:image\//.test(skyImgData)){skySrc={type:'base64',media_type:skyImgData.startsWith('data:image/png')?'image/png':'image/jpeg',data:skyImgData.replace(/^data:[^;]+;base64,/,'')};}if(skySrc){msgsToSend.unshift({role:'user',content:[{type:'image',source:skySrc},{type:'text',text:'[SkyMobile parts pricing photo — use this to look up parts costs when asked]'}]},{role:'assistant',content:'Got it — I can see the SkyMobile parts pricing photo and will reference it for parts cost questions.'});}atFetch(AT_BASE+'/claude',{method:'POST',body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1024,system:sysPrompt,messages:msgsToSend})}).then(function(d){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';var reply=(d.content&&d.content[0]&&d.content[0].text)?d.content[0].text:(d.error?('Error: '+d.error.message):'No response.');if(typingBubble)typingBubble.textContent=reply;claudeChatHistory.push({role:'assistant',content:reply});saveClaudeChatHistory();var msgs=el('claudeChatMsgs');if(msgs)msgs.scrollTop=msgs.scrollHeight;}).catch(function(e){claudeTyping=false;if(sendBtn)sendBtn.style.opacity='1';if(typingBubble)typingBubble.textContent='Network error. Try again.';});}
 </script>
+<div id="supplierBackdrop" class="hidden" onclick="closeSupplierSheet()" style="position:fixed;inset:0;z-index:198;background:rgba(0,0,0,0.4);"></div>
+<div id="supplierSheet" class="hidden" style="position:fixed;bottom:0;left:0;right:0;z-index:199;background:var(--surface);border-top:1px solid var(--border);border-radius:16px 16px 0 0;padding:20px 16px 32px;max-height:70vh;overflow-y:auto;">
+  <div style="text-align:center;margin-bottom:16px;">
+    <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:var(--muted);text-transform:uppercase;margin-bottom:4px;">Check Suppliers</div>
+    <div id="supplierSheetModel" style="font-size:15px;font-weight:600;"></div>
+  </div>
+  <div id="supplierSheetLinks" style="display:flex;flex-direction:column;gap:8px;"></div>
+  <button onclick="closeSupplierSheet()" style="margin-top:16px;width:100%;padding:12px;background:none;border:1px solid var(--border);border-radius:10px;color:var(--muted);font-family:inherit;font-size:14px;cursor:pointer;">Cancel</button>
+</div>
 </div><!-- /appShell -->
 </body>
 </html>
