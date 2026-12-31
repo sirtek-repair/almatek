@@ -1787,8 +1787,8 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
       </button>
       <div class="set-adv-body">
     <div class="card" id="settingsTokenSection">
-      <div class="staff-section-title">🔑 Airtable Token</div>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Connects to Airtable inventory. Enter your AUTH_PASS token.</p>
+      <div class="staff-section-title">🔑 Inventory Password</div>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Connects to inventory. Enter your inventory password.</p>
       <div style="display:flex;gap:6px;">
         <input type="password" id="settingsApiToken" placeholder="Token value" autocomplete="off" style="flex:1;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;" />
         <button onclick="saveSettingsToken()" style="padding:9px 14px;background:var(--accent-fill);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Save</button>
@@ -1801,9 +1801,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
           <input type="text" id="settingsReviewTbl" placeholder="tbl… (auto-filled after create)" autocomplete="off" style="flex:1;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;font-family:monospace;outline:none;" />
           <button onclick="saveReviewTblId()" style="padding:8px 14px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">Save</button>
         </div>
-        <button id="createReviewTblBtn" onclick="createReviewAskrTable()" style="width:100%;padding:9px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);color:#f59e0b;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">⭐ Create ReviewAskr Table in Airtable</button>
-        <button id="migrateReviewTblBtn" onclick="migrateReviewAskrFields()" style="width:100%;margin-top:6px;padding:9px;background:rgba(110,148,196,0.1);border:1px solid rgba(110,148,196,0.3);color:var(--accent);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">＋ Add Contact Tracking Fields to Existing Table</button>
-        <p style="font-size:11px;color:var(--muted);margin:6px 0 0;line-height:1.5;">Creates the table and all fields automatically. Token must have <strong style="color:var(--text);">schema:bases:write</strong> scope (update at airtable.com/create/tokens). Use the second button if your table already exists but is missing SMS/Email/Call tracking fields.</p>
+        <button id="migrateReviewTblBtn" onclick="migrateReviewAskrFields()" style="width:100%;padding:9px;background:rgba(110,148,196,0.1);border:1px solid rgba(110,148,196,0.3);color:var(--accent);border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;">＋ Add Contact Tracking Fields to Existing Table</button>
       </div>
     </div>
 
@@ -2029,7 +2027,7 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
 
 <!-- API Pass Modal -->
 <div id="apiPassModal" class="chpass-overlay hidden">
-  <div class="chpass-box"><h3>🔑 Airtable Token</h3><p style="font-size:13px;color:var(--muted);margin:0 0 14px;">Enter your Inventory Token (AUTH_PASS) to connect to inventory.</p><input type="password" id="apiPassModalInput" placeholder="AUTH_PASS value" autocomplete="off" onkeydown="if(event.key==='Enter') saveApiPassModal()" /><div class="chpass-err" id="apiPassModalErr"></div><div class="chpass-actions" style="margin-top:10px;"><button class="chpass-cancel" onclick="el('apiPassModal').classList.add('hidden')">Cancel</button><button class="chpass-save" onclick="saveApiPassModal()">Save</button></div></div>
+  <div class="chpass-box"><h3>🔑 Inventory Password</h3><p style="font-size:13px;color:var(--muted);margin:0 0 14px;">Enter your inventory password to connect to inventory.</p><input type="password" id="apiPassModalInput" placeholder="AUTH_PASS value" autocomplete="off" onkeydown="if(event.key==='Enter') saveApiPassModal()" /><div class="chpass-err" id="apiPassModalErr"></div><div class="chpass-actions" style="margin-top:10px;"><button class="chpass-cancel" onclick="el('apiPassModal').classList.add('hidden')">Cancel</button><button class="chpass-save" onclick="saveApiPassModal()">Save</button></div></div>
 </div>
 
 <!-- Change Password Modal -->
@@ -2859,7 +2857,7 @@ function renderInventory() {
   list.sort((a,b) => { var ord = {'O.O.S.':0,'orderSoon':1,'reOrder':1,'In Stock':2}; return (ord[selName(a.fields['fldZEvcZT2JnX5kwh'])]||1) - (ord[selName(b.fields['fldZEvcZT2JnX5kwh'])]||1); });
   if (!list.length) {
     var emptyMsg = (authd && !allInvRecords.length && activeFilter === 'all' && !search)
-      ? '<div class="loading-msg" style="padding:24px 0;">No inventory yet.<br><span style="font-size:13px;color:var(--muted);">Use <b>+ Add</b> to add your first item, or run <a href="migrate-inventory.html" target="_blank" style="color:var(--accent);">migrate-inventory.html</a> to import from Airtable.</span></div>'
+      ? '<div class="loading-msg" style="padding:24px 0;">No inventory yet.<br><span style="font-size:13px;color:var(--muted);">Use <b>+ Add</b> to add your first item.</span></div>'
       : '<div class="loading-msg">No items found.</div>';
     el('invList').innerHTML = emptyMsg; return;
   }
@@ -4499,52 +4497,6 @@ function saveReviewTblId() {
   AT_REVIEW_TBL = val; localStorage.setItem('almatek_review_tbl', val);
   showToast(val ? 'ReviewAskr table saved ✓' : 'ReviewAskr table ID cleared');
   if (val && authd) fetchReviewAskrFromAT();
-}
-function createReviewAskrTable() {
-  if (!apiPass) { showToast('Set the Airtable token first'); return; }
-  var btn = el('createReviewTblBtn');
-  if (btn) { btn.textContent = 'Creating…'; btn.disabled = true; }
-  atFetch('meta/bases/' + AT_BASE + '/tables', {
-    method: 'POST',
-    body: JSON.stringify({
-      name: 'ReviewAskr',
-      fields: [
-        { name: 'Name', type: 'singleLineText' },
-        { name: 'Phone', type: 'singleLineText' },
-        { name: 'Device', type: 'singleLineText' },
-        { name: 'TicketId', type: 'singleLineText' },
-        { name: 'Status', type: 'singleLineText' },
-        { name: 'ContactCount', type: 'number', options: { precision: 0 } },
-        { name: 'SmsCount', type: 'number', options: { precision: 0 } },
-        { name: 'EmailCount', type: 'number', options: { precision: 0 } },
-        { name: 'CallCount', type: 'number', options: { precision: 0 } },
-        { name: 'AddedAt', type: 'singleLineText' },
-        { name: 'CapturedAt', type: 'singleLineText' },
-        { name: 'AddedBy', type: 'singleLineText' }
-      ]
-    })
-  }).then(function(data) {
-    if (btn) { btn.textContent = '⭐ Create ReviewAskr Table in Airtable'; btn.disabled = false; }
-    if (data && data.id) {
-      AT_REVIEW_TBL = data.id;
-      localStorage.setItem('almatek_review_tbl', data.id);
-      var rtbl = el('settingsReviewTbl'); if (rtbl) rtbl.value = data.id;
-      if (btn) { btn.textContent = '✓ Table Created'; btn.style.background = 'rgba(16,185,129,0.12)'; btn.style.borderColor = 'rgba(16,185,129,0.4)'; btn.style.color = '#10b981'; }
-      showToast('ReviewAskr table created ✓');
-    } else {
-      var errType = (data && data.error && data.error.type) ? data.error.type : '';
-      var errMsg = (data && data.error) ? (data.error.message || JSON.stringify(data.error)) : 'Unknown error';
-      var isPermErr = errType === 'INVALID_PERMISSIONS' || errType === 'NOT_AUTHORIZED' || (errMsg && errMsg.toLowerCase().includes('permission'));
-      if (isPermErr) {
-        showToast('Token needs "schema:bases:write" scope — update it at airtable.com/create/tokens', 6000);
-      } else {
-        showToast('Error: ' + errMsg);
-      }
-    }
-  }).catch(function() {
-    if (btn) { btn.textContent = '⭐ Create ReviewAskr Table in Airtable'; btn.disabled = false; }
-    showToast('Network error — check token and try again');
-  });
 }
 function _raBaseFields(r) {
   return { Name: r.name || '', Phone: r.phone || '', Device: r.device || '', TicketId: r.ticketId || '', Status: r.status || 'pending', ContactCount: r.contactCount || 0, AddedAt: r.addedAt || '', CapturedAt: r.capturedAt || '', AddedBy: r.addedBy || '' };
