@@ -173,12 +173,26 @@
     .tab-btn #reviewNavBadge { position: absolute; top: 2px; left: calc(50% + 6px); padding: 1px 5px !important; font-size: 10px !important; line-height: 1.3; }
     #claudeChatBtn { bottom: calc(134px + env(safe-area-inset-bottom)) !important; }
     #invToast { bottom: calc(200px + env(safe-area-inset-bottom)) !important; }
-    /* bottom search bar */
-    #bottomSearchBar { position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 395; background: rgba(16,16,19,.86); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-top: 1px solid rgba(255,255,255,.07); padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px) * 0); }
+    /* bottom search bar + unified search panel */
+    #bottomSearchBar { position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 395; background: rgba(16,16,19,.86); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-top: 1px solid rgba(255,255,255,.07); padding: 6px 12px; }
     #bottomSearchBar .bsb-inner { max-width: 460px; margin: 0 auto; display: flex; align-items: center; gap: 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 0 10px; }
     #bottomSearchInput { flex: 1; background: none; border: none; padding: 9px 0; color: var(--text); font-size: 14px; font-family: inherit; outline: none; }
     #bottomSearchInput::placeholder { color: var(--muted); }
     #bottomSearchClear { display: none; background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 0 2px; line-height: 1; }
+    #searchBackdrop { position: fixed; inset: 0; z-index: 393; display: none; }
+    #searchPanel { position: fixed; left: 0; right: 0; bottom: calc(108px + env(safe-area-inset-bottom)); z-index: 394; max-height: 58vh; overflow-y: auto; -webkit-overflow-scrolling: touch; display: none; padding: 0 10px; }
+    #searchPanelInner { max-width: 460px; margin: 0 auto; background: rgba(22,22,26,.97); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; overflow: hidden; }
+    .sp-section { border-bottom: 1px solid rgba(255,255,255,.06); }
+    .sp-section:last-child { border-bottom: 0; }
+    .sp-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; padding: 10px 14px 4px; }
+    .sp-row { display: flex; align-items: center; gap: 10px; padding: 9px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .12s; }
+    .sp-row:active { background: rgba(255,255,255,.04); }
+    .sp-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sp-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sp-price { font-size: 15px; font-weight: 700; color: #10b981; flex-shrink: 0; }
+    .sp-stock { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; flex-shrink: 0; }
+    .sp-btn { background: none; border: 1px solid var(--border); border-radius: 7px; padding: 4px 10px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; font-family: inherit; flex-shrink: 0; line-height: 1.4; }
+    .sp-btn.review { border-color: rgba(245,158,11,.4); color: #f59e0b; background: rgba(245,158,11,.08); }
 
     /* quote: repair tiles, folded extras, pinned price bar */
     #repairType { display: none; }
@@ -638,7 +652,7 @@
     body.quote-ready { padding-bottom: 48px !important; }
     #claudeChatBtn, body.quote-ready #claudeChatBtn { bottom: 28px !important; right: 28px !important; }
     #invToast, body.quote-ready #invToast { bottom: 28px !important; left: calc(50% + 114px) !important; }
-    #bottomSearchBar { display: none !important; }
+    #bottomSearchBar, #searchPanel, #searchBackdrop { display: none !important; }
     .repair-tiles { grid-template-columns: repeat(3, 1fr); }
     .mp-models { grid-template-columns: repeat(3, 1fr); }
     #profileDropdown { right: 0; }
@@ -5140,24 +5154,112 @@ function clearTicketSearch() {
   var clr = el('ticketSearchClear'); if (clr) clr.style.display = 'none';
   var binp = el('bottomSearchInput'); if (binp) binp.value = '';
   var bclr = el('bottomSearchClear'); if (bclr) bclr.style.display = 'none';
+  closeSearchPanel();
   renderTicketsList();
 }
-function bottomSearchTickets(val) {
-  ticketSearchQuery = (val || '').trim().toLowerCase();
-  var bclr = el('bottomSearchClear'); if (bclr) bclr.style.display = ticketSearchQuery ? '' : 'none';
-  var inp = el('ticketSearchInput'); if (inp) inp.value = val || '';
-  var clr = el('ticketSearchClear'); if (clr) clr.style.display = ticketSearchQuery ? '' : 'none';
-  if (ticketSearchQuery) {
-    var leadsDiv = el('tabLeads');
-    if (leadsDiv && leadsDiv.classList.contains('hidden')) switchTab('leads');
-    if (leadSubTab !== 'tickets') switchLeadSubTab('tickets');
-    if (typeof ticketSubView !== 'undefined' && ticketSubView !== 'active') switchTicketSubView('active');
+function bottomSearchAll(val) {
+  val = val || '';
+  var q = val.trim().toLowerCase();
+  ticketSearchQuery = q;
+  var bclr = el('bottomSearchClear'); if (bclr) bclr.style.display = q ? '' : 'none';
+  var inp = el('ticketSearchInput'); if (inp && document.activeElement !== inp) inp.value = val;
+  var clr = el('ticketSearchClear'); if (clr) clr.style.display = q ? '' : 'none';
+  if (!q) { closeSearchPanel(); return; }
+  renderSearchPanel(q);
+}
+function renderSearchPanel(q) {
+  var panel = el('searchPanel'), backdrop = el('searchBackdrop'); if (!panel) return;
+  var html = '';
+  // 1. Pricing (iPhone screens from SCREEN_PRICES)
+  if (typeof SCREEN_PRICES !== 'undefined' && SCREEN_PRICES) {
+    var pRows = [];
+    Object.keys(SCREEN_PRICES).forEach(function(key) {
+      if (!key.includes(q)) return;
+      var p = SCREEN_PRICES[key], label = key.replace(/\b\w/g, function(c) { return c.toUpperCase(); });
+      if (p.standard > 0) pRows.push({ label: label + ' · Standard Screen', price: '$' + withTax(fullPrice(p.standard, 'iphone_screen')) });
+      if (p.premium  > 0) pRows.push({ label: label + ' · Premium Screen',  price: '$' + withTax(fullPrice(p.premium,  'iphone_screen')) });
+    });
+    if (pRows.length) {
+      html += '<div class="sp-section"><div class="sp-label">Pricing</div>';
+      pRows.slice(0,6).forEach(function(r) {
+        html += '<div class="sp-row"><div class="sp-name">' + r.label + '</div><span class="sp-price">' + r.price + '</span></div>';
+      });
+      html += '</div>';
+    }
   }
-  renderTicketsList();
+  // 2. Inventory
+  if (typeof allInvRecords !== 'undefined' && allInvRecords && allInvRecords.length) {
+    var iRows = [];
+    allInvRecords.forEach(function(r) {
+      var name = (r.fields['fldWzYeFcqm0qnxD8'] || '').toLowerCase();
+      var model = (r.fields['fldV0jSP3xJuinS8t'] || '').toLowerCase();
+      if (!name.includes(q) && !model.includes(q)) return;
+      var qty = r.fields['fldvwFFYSxAJlcFpp'] != null ? r.fields['fldvwFFYSxAJlcFpp'] : 0;
+      var min = r.fields['fldB16jlPFHm11tfW'] != null ? r.fields['fldB16jlPFHm11tfW'] : 0;
+      var status = selName(r.fields['fldZEvcZT2JnX5kwh']);
+      var isIn = status === 'In Stock' && qty > 0;
+      var isLow = isIn && min > 0 && qty <= min;
+      iRows.push({ name: r.fields['fldWzYeFcqm0qnxD8'] || '—', qty: qty, isIn: isIn, isLow: isLow });
+    });
+    if (iRows.length) {
+      html += '<div class="sp-section"><div class="sp-label">Parts in Stock</div>';
+      iRows.slice(0,5).forEach(function(r) {
+        var color = r.isLow ? '#f59e0b' : (r.isIn ? '#10b981' : '#7c7c86');
+        var bg    = r.isLow ? 'rgba(245,158,11,.1)' : (r.isIn ? 'rgba(16,185,129,.1)' : 'rgba(124,124,134,.08)');
+        var lbl   = r.isLow ? '⚠ ' + r.qty + ' left' : (r.isIn ? r.qty + ' in stock' : 'O.O.S.');
+        html += '<div class="sp-row" onclick="closeSearchPanel();switchTab(\'inventory\')"><div class="sp-name">' + r.name + '</div><span class="sp-stock" style="background:' + bg + ';color:' + color + ';">' + lbl + '</span></div>';
+      });
+      html += '</div>';
+    }
+  }
+  // 3. Tickets (active)
+  if (typeof ticketsStorage !== 'undefined' && ticketsStorage) {
+    var tRows = ticketsStorage.filter(function(t) {
+      if (t.status === 'completed' || t.status === 'cancelled') return false;
+      return (t.name||'').toLowerCase().includes(q) || (t.phone||'').includes(q) || (t.device||'').toLowerCase().includes(q) || (t.issue||'').toLowerCase().includes(q);
+    });
+    if (tRows.length) {
+      html += '<div class="sp-section"><div class="sp-label">Tickets</div>';
+      tRows.slice(0,4).forEach(function(t) {
+        var stages = t.flow==='in_stock' ? REPAIR_LABELS : (t.flow==='b2b_repair' ? B2B_LABELS : SO_LABELS);
+        var statusTxt = stages[t.status] || t.status;
+        html += '<div class="sp-row" onclick="closeSearchPanel();(el(\'tabLeads\').classList.contains(\'hidden\')&&switchTab(\'leads\'));switchLeadSubTab(\'tickets\');setTimeout(function(){openTicketDetail(\'' + t.id + '\')},60)">' +
+          '<div style="flex:1;min-width:0;"><div class="sp-name">' + (t.name||'Unnamed') + '</div><div class="sp-sub">' + (t.phone||'') + (t.device ? ' · ' + t.device : '') + ' · ' + statusTxt + '</div></div>' +
+          '<button class="sp-btn review" onclick="event.stopPropagation();closeSearchPanel();addToReviewAskr(\'' + t.id + '\',\'bedstuy\')">⭐</button>' +
+          '</div>';
+      });
+      html += '</div>';
+    }
+  }
+  // 4. Leads (non-archived)
+  if (typeof leadsStorage !== 'undefined' && leadsStorage) {
+    var lRows = leadsStorage.filter(function(l) {
+      if (l.status === 'archived' || l.status === 'closed_lost') return false;
+      return (l.name||'').toLowerCase().includes(q) || (l.phone||'').includes(q) || (l.device||'').toLowerCase().includes(q);
+    });
+    if (lRows.length) {
+      html += '<div class="sp-section"><div class="sp-label">Leads</div>';
+      lRows.slice(0,4).forEach(function(l) {
+        html += '<div class="sp-row" onclick="closeSearchPanel();(el(\'tabLeads\').classList.contains(\'hidden\')&&switchTab(\'leads\'));switchLeadSubTab(\'leads\');setTimeout(function(){openLeadDetail(\'' + l.id + '\')},60)">' +
+          '<div style="flex:1;min-width:0;"><div class="sp-name">' + (l.name||'Unnamed') + '</div><div class="sp-sub">' + (l.phone||'') + (l.device ? ' · ' + l.device : '') + '</div></div>' +
+          '</div>';
+      });
+      html += '</div>';
+    }
+  }
+  if (!html) html = '<div style="padding:18px 14px;text-align:center;color:var(--muted);font-size:13px;">No results for "' + q + '"</div>';
+  el('searchPanelInner').innerHTML = html;
+  panel.style.display = '';
+  backdrop.style.display = '';
+}
+function closeSearchPanel() {
+  var p = el('searchPanel'), b = el('searchBackdrop');
+  if (p) p.style.display = 'none';
+  if (b) b.style.display = 'none';
 }
 function clearBottomSearch() {
   var binp = el('bottomSearchInput'); if (binp) binp.value = '';
-  bottomSearchTickets('');
+  bottomSearchAll('');
 }
 function toggleToolGroup(id) {
   var pane = el(id), chevron = el(id + 'Chevron');
@@ -7154,10 +7256,12 @@ var skyImgData=localStorage.getItem(SKY_IMG_KEY)||'';var skyNote=skyImgData?' Th
   <div id="supplierSheetLinks" style="display:flex;flex-direction:column;gap:8px;"></div>
   <button onclick="closeSupplierSheet()" style="margin-top:16px;width:100%;padding:12px;background:none;border:1px solid var(--border);border-radius:10px;color:var(--muted);font-family:inherit;font-size:14px;cursor:pointer;">Cancel</button>
 </div>
+<div id="searchBackdrop" onclick="closeSearchPanel()"></div>
+<div id="searchPanel"><div id="searchPanelInner"></div></div>
 <div id="bottomSearchBar">
   <div class="bsb-inner">
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input type="search" id="bottomSearchInput" placeholder="Search quotes…" oninput="bottomSearchTickets(this.value)" autocomplete="off" autocorrect="off" spellcheck="false" />
+    <input type="search" id="bottomSearchInput" placeholder="Search quotes, customers…" oninput="bottomSearchAll(this.value)" onfocus="if(this.value)bottomSearchAll(this.value)" autocomplete="off" autocorrect="off" spellcheck="false" />
     <button id="bottomSearchClear" onclick="clearBottomSearch()" aria-label="Clear search">✕</button>
   </div>
 </div>
