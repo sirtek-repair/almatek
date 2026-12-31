@@ -5128,13 +5128,15 @@ function renderSearchPanel(q) {
     Object.keys(SCREEN_PRICES).forEach(function(key) {
       if (!key.includes(q)) return;
       var p = SCREEN_PRICES[key], label = key.replace(/\b\w/g, function(c) { return c.toUpperCase(); });
-      if (p.standard > 0) pRows.push({ label: label + ' · Standard Screen', price: '$' + withTax(fullPrice(p.standard, 'iphone_screen')) });
-      if (p.premium  > 0) pRows.push({ label: label + ' · Premium Screen',  price: '$' + withTax(fullPrice(p.premium,  'iphone_screen')) });
+      if (p.standard > 0) pRows.push({ key: key, tier: 'standard', label: label + ' · Standard Screen', price: '$' + withTax(fullPrice(p.standard, 'iphone_screen')) });
+      if (p.premium  > 0) pRows.push({ key: key, tier: 'premium',  label: label + ' · Premium Screen',  price: '$' + withTax(fullPrice(p.premium,  'iphone_screen')) });
     });
     if (pRows.length) {
-      html += '<div class="sp-section"><div class="sp-label">Pricing</div>';
+      html += '<div class="sp-section"><div class="sp-label">Pricing — tap to build quote</div>';
       pRows.slice(0,6).forEach(function(r) {
-        html += '<div class="sp-row"><div class="sp-name">' + r.label + '</div><span class="sp-price">' + r.price + '</span></div>';
+        html += '<div class="sp-row" onclick="pickPricingFromSearch(\'' + r.key.replace(/'/g,"\\'") + '\',\'' + r.tier + '\')" style="cursor:pointer;">'
+              + '<div class="sp-name">' + r.label + '</div><span class="sp-price">' + r.price + '</span>'
+              + '</div>';
       });
       html += '</div>';
     }
@@ -5154,12 +5156,15 @@ function renderSearchPanel(q) {
       iRows.push({ name: r.fields['fldWzYeFcqm0qnxD8'] || '—', qty: qty, isIn: isIn, isLow: isLow });
     });
     if (iRows.length) {
-      html += '<div class="sp-section"><div class="sp-label">Parts in Stock</div>';
+      html += '<div class="sp-section"><div class="sp-label">Parts</div>';
       iRows.slice(0,5).forEach(function(r) {
         var color = r.isLow ? '#f59e0b' : (r.isIn ? '#10b981' : '#7c7c86');
         var bg    = r.isLow ? 'rgba(245,158,11,.1)' : (r.isIn ? 'rgba(16,185,129,.1)' : 'rgba(124,124,134,.08)');
         var lbl   = r.isLow ? '⚠ ' + r.qty + ' left' : (r.isIn ? r.qty + ' in stock' : 'O.O.S.');
-        html += '<div class="sp-row" onclick="closeSearchPanel();switchTab(\'inventory\')"><div class="sp-name">' + r.name + '</div><span class="sp-stock" style="background:' + bg + ';color:' + color + ';">' + lbl + '</span></div>';
+        var right = r.isIn
+          ? '<span class="sp-stock" style="background:' + bg + ';color:' + color + ';">' + lbl + '</span>'
+          : '<button class="sp-btn review" style="font-size:11px;padding:4px 9px;" onclick="event.stopPropagation();closeSearchPanel();openSupplierSheetFor(\'' + r.name.replace(/'/g,"\\'") + '\')">Find Parts ↗</button>';
+        html += '<div class="sp-row" onclick="closeSearchPanel()"><div class="sp-name">' + r.name + '</div>' + right + '</div>';
       });
       html += '</div>';
     }
@@ -5208,6 +5213,40 @@ function closeSearchPanel() {
   var p = el('searchPanel'), b = el('searchBackdrop');
   if (p) p.style.display = 'none';
   if (b) b.style.display = 'none';
+}
+function pickPricingFromSearch(key, tier) {
+  closeSearchPanel();
+  var binp = el('bottomSearchInput'); if (binp) binp.value = '';
+  var bclr = el('bottomSearchClear'); if (bclr) bclr.style.display = 'none';
+  var qt = el('tabQuote'); if (qt && qt.classList.contains('hidden')) switchTab('quote');
+  var rt = el('repairType'); if (rt) { rt.value = 'iphone_screen'; onRepairChange(); }
+  setTimeout(function() {
+    var sel = el('modelSelect1');
+    if (sel) {
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value.toLowerCase() === key) { sel.value = sel.options[i].value; onModel1Change(); break; }
+      }
+    }
+    setTimeout(function() { selectTier1(tier); }, 60);
+  }, 80);
+}
+function openSupplierSheetFor(name, partLabel) {
+  var q = name + (partLabel ? ' ' + partLabel : '');
+  var SUPPLIERS = [
+    { name: 'Bros Phone Parts', loc: 'Brooklyn, NY', url: 'https://brosphoneparts.com/search?q=' + encodeURIComponent(q) },
+    { name: 'Parts4Cells', loc: 'Houston, TX', url: 'https://parts4cells.com/search?q=' + encodeURIComponent(q) },
+    { name: 'Mobile Sentrix', loc: 'Virginia', url: 'https://www.mobilesentrix.com/index.php?route=product/search&search=' + encodeURIComponent(q) },
+    { name: 'eBay', loc: '', url: 'https://www.ebay.com/sch/i.html?_nkw=' + encodeURIComponent(q + ' replacement') }
+  ];
+  el('supplierSheetModel').textContent = name + (partLabel ? ' — ' + partLabel : '');
+  el('supplierSheetLinks').innerHTML = SUPPLIERS.map(function(s) {
+    return '<a href="' + s.url + '" target="_blank" rel="noopener" class="supplier-link">'
+      + '<span class="supplier-name">' + s.name + '</span>'
+      + (s.loc ? '<span class="supplier-loc">' + s.loc + '</span>' : '')
+      + '<span class="supplier-arr">↗</span></a>';
+  }).join('');
+  el('supplierSheet').classList.remove('hidden');
+  el('supplierBackdrop').classList.remove('hidden');
 }
 function clearBottomSearch() {
   var binp = el('bottomSearchInput'); if (binp) binp.value = '';

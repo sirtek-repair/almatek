@@ -1,5 +1,5 @@
-// v36
-var CACHE = 'almatek-v36';
+// v37
+var CACHE = 'almatek-v37';
 self.addEventListener('install', function(e) { self.skipWaiting(); });
 self.addEventListener('activate', function(e) {
   e.waitUntil(
