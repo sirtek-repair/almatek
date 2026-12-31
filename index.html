@@ -2430,12 +2430,13 @@ function tryRenderQuote() {
   if (isAuth()) { el('quoteAmt').textContent = '$' + total; el('quoteAmt').className = 'qa'; el('taxIncludedLine').classList.remove('hidden'); const sub = el('mobileSubline'); if (mobileOpen) { sub.textContent = 'includes mobile service'; sub.classList.remove('hidden'); } else { sub.textContent = ''; sub.classList.add('hidden'); } }
   else { el('quoteAmt').textContent = 'part + tax + ❤️'; el('quoteAmt').className = 'qa demo-price'; el('taxIncludedLine').classList.add('hidden'); const sub = el('mobileSubline'); if (mobileOpen) { sub.innerHTML = ''; sub.classList.remove('hidden'); requestAnimationFrame(function(){ sub.innerHTML = '+ <span class="coffee-emoji">☕</span>'; }); } else { sub.innerHTML = ''; sub.classList.add('hidden'); } }
   el('quoteCard').classList.remove('hidden'); el('quoteNotesRow').classList.remove('hidden'); el('mobileToggleRow').classList.remove('hidden'); el('secondToggle').classList.remove('hidden');
+  var qbl = el('qbLabel'); if (qbl && model1) { var tn = ATL_TYPE_LABELS[type1]||type1; var tp = (type1==='iphone_screen'||type1==='ipad')?' · '+(tier1==='premium'?'Premium':'Standard'):''; qbl.textContent=model1+' · '+tn+tp; qbl.style.display=''; } else if (qbl) { qbl.style.display='none'; }
   var mc = el('modifiersCard'); if (mc && isAuth()) mc.classList.remove('hidden');
   if (isAuth()) { el('neighborhoodRow').classList.remove('hidden'); el('afterHoursRow').classList.remove('hidden'); el('skyMobileOrderRow').classList.remove('hidden'); }
   else { el('neighborhoodRow').classList.add('hidden'); el('afterHoursRow').classList.add('hidden'); el('skyMobileOrderRow').classList.add('hidden'); }
   if (secondOpen) renderDeal();
 }
-function hideQuote() { el('quoteCard').classList.add('hidden'); el('quoteNotesRow').classList.add('hidden'); el('secondToggle').classList.add('hidden'); var b = el('factoryScreenBadge'); if (b && !model1) b.classList.add('hidden'); }
+function hideQuote() { el('quoteCard').classList.add('hidden'); el('quoteNotesRow').classList.add('hidden'); el('secondToggle').classList.add('hidden'); var b = el('factoryScreenBadge'); if (b && !model1) b.classList.add('hidden'); var qbl = el('qbLabel'); if (qbl) qbl.style.display='none'; }
 function resetQuote() { var rt = el('repairType'); if (rt) rt.value = ''; onRepairChange(); var notes = el('quoteNotes'); if (notes) notes.value = ''; }
 
 var ATL_TYPE_LABELS = { iphone_screen:'iPhone Screen', back_glass:'Back Glass', back_glass_swap:'Frame Swap', battery:'Battery', small_part:'Small Part', ipad:'iPad', kimi:'Kimi Repair', skymobile:'SkyMobile Repair', king:'King Digital Soho', android:'Android', laptop:'Laptop' };
@@ -2643,6 +2644,7 @@ function switchTab(tab) {
   else if (isProfile) { loadBookerState(); setPayStructure(isOwner ? payStructure : currentUserStructure); switchProfileSubTab(profileSubTab || (isOwner ? 'tally' : 'settings')); }
   else if (isLeads) { switchLeadSubTab('leads'); }
   else if (isTools) { initPkrCalc(); }
+  updateSearchBarForTab(tab);
 }
 var profileSubTab = 'tally';
 function switchProfileSubTab(tab) {
@@ -5109,20 +5111,42 @@ function clearTicketSearch() {
   closeSearchPanel();
   renderTicketsList();
 }
+function updateSearchBarForTab(tab) {
+  var inp = el('bottomSearchInput'); if (!inp) return;
+  var placeholders = { quote: 'Search repairs, models…', leads: 'Search customers, tickets…', inventory: 'Search parts…' };
+  inp.placeholder = placeholders[tab] || 'Search…';
+  if (inp.value) {
+    inp.value = '';
+    var bclr = el('bottomSearchClear'); if (bclr) bclr.style.display = 'none';
+    closeSearchPanel();
+    ticketSearchQuery = '';
+    var tinp = el('ticketSearchInput'); if (tinp) tinp.value = '';
+    var tclr = el('ticketSearchClear'); if (tclr) tclr.style.display = 'none';
+  }
+}
 function bottomSearchAll(val) {
   val = val || '';
   var q = val.trim().toLowerCase();
-  ticketSearchQuery = q;
   var bclr = el('bottomSearchClear'); if (bclr) bclr.style.display = q ? '' : 'none';
-  var inp = el('ticketSearchInput'); if (inp && document.activeElement !== inp) inp.value = val;
-  var clr = el('ticketSearchClear'); if (clr) clr.style.display = q ? '' : 'none';
   if (!q) { closeSearchPanel(); return; }
-  renderSearchPanel(q);
+  if (!el('tabQuote').classList.contains('hidden')) {
+    renderSearchPanelPricing(q);
+  } else if (!el('tabLeads').classList.contains('hidden')) {
+    ticketSearchQuery = q;
+    var inp = el('ticketSearchInput'); if (inp && document.activeElement !== inp) inp.value = val;
+    var clr = el('ticketSearchClear'); if (clr) clr.style.display = q ? '' : 'none';
+    renderSearchPanelLeads(q);
+    if (typeof renderTicketsList === 'function') renderTicketsList();
+  } else if (!el('tabInventory').classList.contains('hidden')) {
+    closeSearchPanel();
+    var invS = el('invSearch'); if (invS) { invS.value = val; filterInventory(); }
+  } else {
+    closeSearchPanel();
+  }
 }
-function renderSearchPanel(q) {
+function renderSearchPanelPricing(q) {
   var panel = el('searchPanel'), backdrop = el('searchBackdrop'); if (!panel) return;
   var html = '';
-  // 1. Pricing (iPhone screens from SCREEN_PRICES)
   if (typeof SCREEN_PRICES !== 'undefined' && SCREEN_PRICES) {
     var pRows = [];
     Object.keys(SCREEN_PRICES).forEach(function(key) {
@@ -5132,63 +5156,40 @@ function renderSearchPanel(q) {
       if (p.premium  > 0) pRows.push({ key: key, tier: 'premium',  label: label + ' · Premium Screen',  price: '$' + withTax(fullPrice(p.premium,  'iphone_screen')) });
     });
     if (pRows.length) {
-      html += '<div class="sp-section"><div class="sp-label">Pricing — tap to build quote</div>';
-      pRows.slice(0,6).forEach(function(r) {
-        html += '<div class="sp-row" onclick="pickPricingFromSearch(\'' + r.key.replace(/'/g,"\\'") + '\',\'' + r.tier + '\')" style="cursor:pointer;">'
+      html += '<div class="sp-section"><div class="sp-label">Tap to build quote</div>';
+      pRows.slice(0,8).forEach(function(r) {
+        html += '<div class="sp-row" onclick="pickPricingFromSearch(\'' + r.key.replace(/'/g,"\\'") + '\',\'' + r.tier + '\')">'
               + '<div class="sp-name">' + r.label + '</div><span class="sp-price">' + r.price + '</span>'
               + '</div>';
       });
       html += '</div>';
     }
   }
-  // 2. Inventory
-  if (typeof allInvRecords !== 'undefined' && allInvRecords && allInvRecords.length) {
-    var iRows = [];
-    allInvRecords.forEach(function(r) {
-      var name = (r.fields['fldWzYeFcqm0qnxD8'] || '').toLowerCase();
-      var model = (r.fields['fldV0jSP3xJuinS8t'] || '').toLowerCase();
-      if (!name.includes(q) && !model.includes(q)) return;
-      var qty = r.fields['fldvwFFYSxAJlcFpp'] != null ? r.fields['fldvwFFYSxAJlcFpp'] : 0;
-      var min = r.fields['fldB16jlPFHm11tfW'] != null ? r.fields['fldB16jlPFHm11tfW'] : 0;
-      var status = selName(r.fields['fldZEvcZT2JnX5kwh']);
-      var isIn = status === 'In Stock' && qty > 0;
-      var isLow = isIn && min > 0 && qty <= min;
-      iRows.push({ name: r.fields['fldWzYeFcqm0qnxD8'] || '—', qty: qty, isIn: isIn, isLow: isLow });
-    });
-    if (iRows.length) {
-      html += '<div class="sp-section"><div class="sp-label">Parts</div>';
-      iRows.slice(0,5).forEach(function(r) {
-        var color = r.isLow ? '#f59e0b' : (r.isIn ? '#10b981' : '#7c7c86');
-        var bg    = r.isLow ? 'rgba(245,158,11,.1)' : (r.isIn ? 'rgba(16,185,129,.1)' : 'rgba(124,124,134,.08)');
-        var lbl   = r.isLow ? '⚠ ' + r.qty + ' left' : (r.isIn ? r.qty + ' in stock' : 'O.O.S.');
-        var right = r.isIn
-          ? '<span class="sp-stock" style="background:' + bg + ';color:' + color + ';">' + lbl + '</span>'
-          : '<button class="sp-btn review" style="font-size:11px;padding:4px 9px;" onclick="event.stopPropagation();closeSearchPanel();openSupplierSheetFor(\'' + r.name.replace(/'/g,"\\'") + '\')">Find Parts ↗</button>';
-        html += '<div class="sp-row" onclick="closeSearchPanel()"><div class="sp-name">' + r.name + '</div>' + right + '</div>';
-      });
-      html += '</div>';
-    }
-  }
-  // 3. Tickets (active)
+  if (!html) html = '<div style="padding:18px 14px;text-align:center;color:var(--muted);font-size:13px;">No repairs found for "' + q + '"</div>';
+  el('searchPanelInner').innerHTML = html;
+  panel.style.display = 'block';
+  backdrop.style.display = 'block';
+}
+function renderSearchPanelLeads(q) {
+  var panel = el('searchPanel'), backdrop = el('searchBackdrop'); if (!panel) return;
+  var html = '';
   if (typeof ticketsStorage !== 'undefined' && ticketsStorage) {
     var tRows = ticketsStorage.filter(function(t) {
-      if (t.status === 'completed' || t.status === 'cancelled') return false;
       return (t.name||'').toLowerCase().includes(q) || (t.phone||'').includes(q) || (t.device||'').toLowerCase().includes(q) || (t.issue||'').toLowerCase().includes(q);
     });
     if (tRows.length) {
       html += '<div class="sp-section"><div class="sp-label">Tickets</div>';
-      tRows.slice(0,4).forEach(function(t) {
+      tRows.slice(0,5).forEach(function(t) {
         var stages = t.flow==='in_stock' ? REPAIR_LABELS : (t.flow==='b2b_repair' ? B2B_LABELS : SO_LABELS);
         var statusTxt = stages[t.status] || t.status;
-        html += '<div class="sp-row" onclick="closeSearchPanel();(el(\'tabLeads\').classList.contains(\'hidden\')&&switchTab(\'leads\'));switchLeadSubTab(\'tickets\');setTimeout(function(){openTicketDetail(\'' + t.id + '\')},60)">' +
-          '<div style="flex:1;min-width:0;"><div class="sp-name">' + (t.name||'Unnamed') + '</div><div class="sp-sub">' + (t.phone||'') + (t.device ? ' · ' + t.device : '') + ' · ' + statusTxt + '</div></div>' +
-          '<button class="sp-btn review" onclick="event.stopPropagation();closeSearchPanel();addToReviewAskr(\'' + t.id + '\',\'bedstuy\')">⭐</button>' +
-          '</div>';
+        html += '<div class="sp-row" onclick="closeSearchPanel();switchLeadSubTab(\'tickets\');setTimeout(function(){openTicketDetail(\'' + t.id + '\')},60)">'
+          + '<div style="flex:1;min-width:0;"><div class="sp-name">' + (t.name||'Unnamed') + '</div><div class="sp-sub">' + (t.phone||'') + (t.device ? ' · ' + t.device : '') + ' · ' + statusTxt + '</div></div>'
+          + '<button class="sp-btn review" onclick="event.stopPropagation();closeSearchPanel();addToReviewAskr(\'' + t.id + '\',\'bedstuy\')">⭐</button>'
+          + '</div>';
       });
       html += '</div>';
     }
   }
-  // 4. Leads (non-archived)
   if (typeof leadsStorage !== 'undefined' && leadsStorage) {
     var lRows = leadsStorage.filter(function(l) {
       if (l.status === 'archived' || l.status === 'closed_lost') return false;
@@ -5196,15 +5197,15 @@ function renderSearchPanel(q) {
     });
     if (lRows.length) {
       html += '<div class="sp-section"><div class="sp-label">Leads</div>';
-      lRows.slice(0,4).forEach(function(l) {
-        html += '<div class="sp-row" onclick="closeSearchPanel();(el(\'tabLeads\').classList.contains(\'hidden\')&&switchTab(\'leads\'));switchLeadSubTab(\'leads\');setTimeout(function(){openLeadDetail(\'' + l.id + '\')},60)">' +
-          '<div style="flex:1;min-width:0;"><div class="sp-name">' + (l.name||'Unnamed') + '</div><div class="sp-sub">' + (l.phone||'') + (l.device ? ' · ' + l.device : '') + '</div></div>' +
-          '</div>';
+      lRows.slice(0,5).forEach(function(l) {
+        html += '<div class="sp-row" onclick="closeSearchPanel();switchLeadSubTab(\'leads\');setTimeout(function(){openLeadDetail(\'' + l.id + '\')},60)">'
+          + '<div style="flex:1;min-width:0;"><div class="sp-name">' + (l.name||'Unnamed') + '</div><div class="sp-sub">' + (l.phone||'') + (l.device ? ' · ' + l.device : '') + '</div></div>'
+          + '</div>';
       });
       html += '</div>';
     }
   }
-  if (!html) html = '<div style="padding:18px 14px;text-align:center;color:var(--muted);font-size:13px;">No results for "' + q + '"</div>';
+  if (!html) html = '<div style="padding:18px 14px;text-align:center;color:var(--muted);font-size:13px;">No customers found for "' + q + '"</div>';
   el('searchPanelInner').innerHTML = html;
   panel.style.display = 'block';
   backdrop.style.display = 'block';
@@ -6628,7 +6629,7 @@ function shareReport() {
 </script>
 <!-- Claude Chat Widget -->
 <div id="quoteBar" class="quote-bar" aria-live="polite">
-  <button type="button" class="qb-total" onclick="var c=el('quoteCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})"><small>Quote</small><b id="qbAmt">$—</b></button>
+  <button type="button" class="qb-total" onclick="var c=el('quoteCard');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})"><small>Quote</small><b id="qbAmt">$—</b><span id="qbLabel" style="display:none;font-size:10px;color:rgba(255,255,255,.6);line-height:1.3;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span></button>
   <button type="button" class="qb-btn" onclick="openCalc(el('qbAmt').textContent)">Calc</button>
   <button type="button" class="qb-btn" onclick="saveLeadFromQuote()">Lead</button>
   <button type="button" class="qb-btn" onclick="saveTicketFromQuote()">Ticket</button>
