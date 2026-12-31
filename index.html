@@ -3530,10 +3530,14 @@ function setPricingStatus(msg) { var el2 = el('pricingStatusLine'); if (el2) el2
 function refreshPricingIfStale() {
   if (!authd) { setPricingStatus('Not logged in'); return; }
   setPricingStatus('Fetching…');
-  atFetch(AT_BASE + '/skymobile/p4c-prices').then(function(data) {
-    if (data && data.prices && data.prices.length > 0) {
-      var norm = {};
-      data.prices.forEach(function(r) {
+  Promise.all([
+    atFetch(AT_BASE + '/skymobile/prices'),
+    atFetch(AT_BASE + '/skymobile/p4c-prices')
+  ]).then(function(results) {
+    var skyData = results[0], p4cData = results[1];
+    var norm = {};
+    function absorb(prices) {
+      (prices || []).forEach(function(r) {
         if (r.brand !== 'Apple' || r.part !== 'Screen' || r.cost == null) return;
         var key = r.device.trim().toLowerCase();
         norm[key] = norm[key] || {};
@@ -3541,18 +3545,19 @@ function refreshPricingIfStale() {
         if (q === 'incell' || q === 'copy') norm[key].standard = +r.cost;
         else if (q === 'soft oled' || q === 'oled') norm[key].premium = +r.cost;
       });
-      SCREEN_PRICES = norm;
-      localStorage.setItem('almatek_pricing', JSON.stringify({ prices: norm, ts: Date.now() }));
-      initGlassPriceTags();
-      var keys = Object.keys(norm);
-      setPricingStatus(keys.length + ' models loaded — e.g. "' + keys[0] + '"');
-      showToast('Pricing updated ✓', 3000);
-      if (model1 && type1 === 'iphone_screen') selectTier1(tier1 || 'standard');
-      if (model2 && type2 === 'iphone_screen') selectTier2(tier2 || 'standard');
-    } else {
-      setPricingStatus('No pricing data from server');
-      showToast('⚠️ Pricing unavailable', 5000);
     }
+    // SkyMobile loads first as the base layer, P4C overwrites where it has data
+    if (skyData && skyData.prices) absorb(skyData.prices);
+    if (p4cData && p4cData.prices) absorb(p4cData.prices);
+    var keys = Object.keys(norm);
+    if (!keys.length) { setPricingStatus('No pricing data from server'); showToast('⚠️ Pricing unavailable', 5000); return; }
+    SCREEN_PRICES = norm;
+    localStorage.setItem('almatek_pricing', JSON.stringify({ prices: norm, ts: Date.now() }));
+    initGlassPriceTags();
+    setPricingStatus(keys.length + ' models loaded — e.g. "' + keys[0] + '"');
+    showToast('Pricing updated ✓', 3000);
+    if (model1 && type1 === 'iphone_screen') selectTier1(tier1 || 'standard');
+    if (model2 && type2 === 'iphone_screen') selectTier2(tier2 || 'standard');
   }).catch(function(err) {
     setPricingStatus('Network error: ' + err);
     showToast('⚠️ Pricing network error — see Settings', 5000);
