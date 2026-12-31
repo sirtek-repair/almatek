@@ -1844,7 +1844,6 @@ window.addEventListener('load',hide);setTimeout(hide,3000);})();
     <div id="adminSubViewStaff">
       <div id="adminNoScriptMsg" class="hidden" style="color:var(--muted);font-size:13px;text-align:center;padding:20px 0;">No script connected — configure it in Settings</div>
       <div id="staffMainSection" class="hidden"><div id="staffUserList"><p style="color:var(--muted);font-size:13px;">Loading…</p></div><div style="margin-top:16px;"><div class="staff-section-title">Add User</div><div class="staff-add-row"><input type="text" id="newUserName" placeholder="Name" autocomplete="off" /><input type="password" id="newUserPass" placeholder="Temp password" autocomplete="off" /></div><div style="display:flex;gap:6px;margin-top:8px;"><button id="newStructStandard" class="need-sub-btn active" style="font-size:12px;" onclick="el('newStructStandard').classList.add('active');el('newStructFlat').classList.remove('active');">Standard</button><button id="newStructFlat" class="need-sub-btn" style="font-size:12px;" onclick="el('newStructFlat').classList.add('active');el('newStructStandard').classList.remove('active');">Flat Rate</button><button class="staff-add-btn" style="margin-left:auto;" onclick="addStaffUser()">Add</button></div><div id="addUserErr" class="chpass-err"></div></div></div>
-      <div class="card" style="margin-top:16px;"><div class="staff-section-title">Reset a Password</div><p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Override any user's password without knowing their current one.</p><div class="staff-add-row"><input type="text" id="resetUserName" placeholder="Name" autocomplete="off" /><input type="password" id="resetUserPass" placeholder="New password" autocomplete="off" /><button class="staff-add-btn" onclick="resetUserPassword()">Reset</button></div><div id="resetPassErr" class="chpass-err"></div></div>
     </div>
     <div id="adminSubViewReports" class="hidden">
       <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
@@ -5914,10 +5913,11 @@ function renderStaffTab() {
     if (!users.length) { el('staffUserList').innerHTML = '<p style="color:var(--muted);font-size:13px;">No staff users yet.</p>'; return; }
     el('staffUserList').innerHTML = users.map(function(u) {
       var safeName = u.name.replace(/'/g,"\\'");
+      var rowId = 'srow-' + u.name.replace(/[^a-z0-9]/gi,'_');
       var structLabel = (u.structure||'standard') === 'flat' ? 'Flat Rate' : 'Standard';
       var rateHtml = ' · <span style="color:var(--muted);">$</span><input type="number" value="' + getStaffRate(u.name) + '" min="0" step="1" style="width:54px;padding:2px 6px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;font-family:inherit;text-align:center;" onchange="saveStaffRate(\'' + safeName + '\',parseFloat(this.value)||25)" /><span style="font-size:11px;color:var(--muted);">/repair</span>';
-      return '<div class="staff-user-row"><div style="flex:1;min-width:0;"><div class="staff-user-name">' + u.name + '</div><div style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:2px;">' + structLabel + rateHtml + '</div></div>'
-        + '<button class="staff-del-btn" onclick="deleteStaffUser(\'' + safeName + '\')">Remove</button></div>';
+      return '<div class="staff-user-row" id="' + rowId + '"><div style="flex:1;min-width:0;"><div class="staff-user-name">' + u.name + '</div><div style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:2px;">' + structLabel + rateHtml + '</div></div>'
+        + '<div style="display:flex;gap:6px;"><button class="staff-del-btn" style="background:rgba(99,102,241,.12);border-color:rgba(99,102,241,.3);color:#818cf8;" onclick="editStaffUser(\'' + safeName + '\',\'' + rowId + '\')">Edit</button><button class="staff-del-btn" onclick="deleteStaffUser(\'' + safeName + '\')">Remove</button></div></div>';
     }).join('');
   }).catch(function(err) { el('staffUserList').innerHTML = '<p style="color:#ef4444;font-size:13px;">Network error: ' + (err && err.message ? err.message : 'CORS or connection failed') + '</p>'; });
 }
@@ -5970,6 +5970,35 @@ function deleteStaffUser(name) {
     if (data && data.ok) { renderStaffTab(); showToast(name + ' removed'); }
     else { showToast('Error removing user'); }
   }).catch(function() { showToast('Network error'); });
+}
+function editStaffUser(name, rowId) {
+  var row = el(rowId); if (!row) return;
+  var iStyle = 'flex:1;min-width:0;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;outline:none;box-sizing:border-box;';
+  var safeName = name.replace(/'/g,"\\'");
+  row.innerHTML =
+    '<div style="flex:1;display:flex;flex-direction:column;gap:6px;">'
+      + '<input id="en-' + rowId + '" value="' + name.replace(/"/g,'&quot;') + '" placeholder="Name" style="' + iStyle + '" />'
+      + '<input id="ep-' + rowId + '" type="password" placeholder="New password (leave blank to keep)" style="' + iStyle + '" />'
+    + '</div>'
+    + '<div style="display:flex;flex-direction:column;gap:4px;margin-left:8px;flex-shrink:0;">'
+      + '<button class="staff-add-btn" style="padding:7px 14px;font-size:13px;" onclick="saveStaffEdit(\'' + safeName + '\',\'' + rowId + '\')">Save</button>'
+      + '<button class="staff-del-btn" onclick="renderStaffTab()">Cancel</button>'
+    + '</div>';
+}
+function saveStaffEdit(oldName, rowId) {
+  var nameEl = el('en-' + rowId), passEl = el('ep-' + rowId);
+  if (!nameEl) return;
+  var newName = nameEl.value.trim(), newPass = passEl ? passEl.value.trim() : '';
+  if (!newName) { showToast('Name cannot be empty'); return; }
+  var body = {};
+  if (newName !== oldName) body.name = newName;
+  if (newPass) body.pass = newPass;
+  if (!Object.keys(body).length) { renderStaffTab(); return; }
+  atFetch(AT_BASE + '/auth/users/' + encodeURIComponent(oldName), { method: 'PATCH', body: JSON.stringify(body) })
+    .then(function(data) {
+      if (data && data.ok) { renderStaffTab(); showToast('Updated ✓'); }
+      else { showToast((data && data.error) || 'Error updating'); }
+    }).catch(function() { showToast('Network error'); });
 }
 
 function resetUserPassword() {

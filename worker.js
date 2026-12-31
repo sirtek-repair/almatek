@@ -321,9 +321,12 @@ If both tiers are asked about, give both. These notes are for the owner only, ne
         }
         if (request.method === 'PATCH' && subId) {
           const body = await request.json().catch(() => ({}));
-          if (!body.pass) return json({ ok: false, error: 'pass required' }, 400);
+          const update = {};
+          if (body.pass) update.pass = body.pass;
+          if (body.name) update.name = body.name;
+          if (!Object.keys(update).length) return json({ ok: false, error: 'name or pass required' }, 400);
           const { ok, data } = await sb(`staff_users?name=eq.${encodeURIComponent(subId)}`,
-            { method: 'PATCH', body: JSON.stringify({ pass: body.pass }) });
+            { method: 'PATCH', body: JSON.stringify(update) });
           if (!ok) return json({ ok: false, error: data }, 500);
           return json({ ok: true });
         }
