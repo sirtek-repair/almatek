@@ -5201,8 +5201,8 @@ function renderSearchPanel(q) {
   }
   if (!html) html = '<div style="padding:18px 14px;text-align:center;color:var(--muted);font-size:13px;">No results for "' + q + '"</div>';
   el('searchPanelInner').innerHTML = html;
-  panel.style.display = '';
-  backdrop.style.display = '';
+  panel.style.display = 'block';
+  backdrop.style.display = 'block';
 }
 function closeSearchPanel() {
   var p = el('searchPanel'), b = el('searchBackdrop');
