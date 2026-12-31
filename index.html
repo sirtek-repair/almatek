@@ -3752,7 +3752,7 @@ function atLeadFields(l) {
 }
 function atTicketFields(t) {
   var f = { name: _s(t.name), id: _s(t.id), phone: _s(t.phone), email: _s(t.email), device: _s(t.device), issue: _s(t.issue), flow: _s(t.flow)||'in_stock', status: _s(t.status)||'waiting_for_repair', tier: _s(t.tier)||'standard', repairType: _s(t.repairType), repairModel: _s(t.repairModel), quote: Number(t.quote)||0, deposit: Number(t.deposit)||0, mobileFee: Number(t.mobileFee)||0, mobileFeeMiles: Number(t.mobileFeeMiles)||0, address: _s(t.address), supplier: _s(t.supplier), orderRef: _s(t.orderRef), items: JSON.stringify(t.items||[]), notes: JSON.stringify(t.notes||[]), createdBy: _s(t.createdBy), fromLeadId: _s(t.fromLeadId), b2bVendor: _s(t.b2bVendor), b2bImei: _s(t.b2bImei), b2bColor: _s(t.b2bColor), b2bPassword: _s(t.b2bPassword), deviceImei: _s(t.deviceImei) };
-  ['createdAt','updatedAt'].forEach(function(k) { var d = _atDate(t[k]); if (d) f[k] = d; });
+  ['createdAt','updatedAt','closedAt'].forEach(function(k) { var d = _atDate(t[k]); if (d) f[k] = d; });
   return f;
 }
 function atToLead(rec) {
@@ -3767,7 +3767,7 @@ function atToTicket(rec) {
   var f = rec.fields || {};
   var existingId = (f.id || '').trim();
   if (!existingId) { var cached = ticketsStorage.find(function(x) { return x._atId === rec.id; }); if (cached) existingId = cached.id; }
-  var t = { _atId: rec.id, id: existingId || ('ticket_at_'+rec.id), name: f.name||'', phone: f.phone||'', email: f.email||'', device: f.device||'', issue: f.issue||'', flow: f.flow||'in_stock', status: f.status||'waiting_for_repair', tier: f.tier||'standard', repairType: f.repairType||'', repairModel: f.repairModel||'', quote: Number(f.quote)||0, deposit: Number(f.deposit)||0, mobileFee: Number(f.mobileFee)||0, mobileFeeMiles: Number(f.mobileFeeMiles)||0, address: f.address||'', supplier: f.supplier||'', orderRef: f.orderRef||'', createdBy: f.createdBy||'', createdAt: f.createdAt||'', updatedAt: f.updatedAt||'', fromLeadId: f.fromLeadId||'', b2bVendor: f.b2bVendor||'', b2bImei: f.b2bImei||'', b2bColor: f.b2bColor||'', b2bPassword: f.b2bPassword||'', deviceImei: f.deviceImei || f.b2bImei || '' };
+  var t = { _atId: rec.id, id: existingId || ('ticket_at_'+rec.id), name: f.name||'', phone: f.phone||'', email: f.email||'', device: f.device||'', issue: f.issue||'', flow: f.flow||'in_stock', status: f.status||'waiting_for_repair', tier: f.tier||'standard', repairType: f.repairType||'', repairModel: f.repairModel||'', quote: Number(f.quote)||0, deposit: Number(f.deposit)||0, mobileFee: Number(f.mobileFee)||0, mobileFeeMiles: Number(f.mobileFeeMiles)||0, address: f.address||'', supplier: f.supplier||'', orderRef: f.orderRef||'', createdBy: f.createdBy||'', createdAt: f.createdAt||'', updatedAt: f.updatedAt||'', fromLeadId: f.fromLeadId||'', b2bVendor: f.b2bVendor||'', b2bImei: f.b2bImei||'', b2bColor: f.b2bColor||'', b2bPassword: f.b2bPassword||'', deviceImei: f.deviceImei || f.b2bImei || '', closedAt: f.closedAt||'' };
   try { t.items = JSON.parse(f.items||'[]'); } catch(e) { t.items = []; }
   try { t.notes = JSON.parse(f.notes||'[]'); } catch(e) { t.notes = []; }
   return t;
@@ -3900,6 +3900,7 @@ function syncFromSheets() {
       updateTicketsBadge(); updateFollowUpBadge();
       if (typeof renderTicketsList === 'function') renderTicketsList();
       if (ticketSubView === 'closed' && typeof renderPickedUpList === 'function') renderPickedUpList();
+      if (leadSubTab === 'closed' && typeof renderClosedTab === 'function') renderClosedTab();
       if (leadSubTab === 'followup') renderFollowUpTab();
       renderSpecialOrdersList();
     }
